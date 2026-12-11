@@ -15,7 +15,6 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
-  AWS_REGION: ${{ vars.AWS_REGION || 'us-east-1' }}
   DIST_DIR: dist/ong-sementes-amanha/browser
 
 jobs:
@@ -57,7 +56,21 @@ jobs:
       contents: read
       id-token: write
 
+    env:
+      AWS_REGION: ${{ vars.AWS_REGION }}
+      FRONTEND_S3_BUCKET: ${{ secrets.FRONTEND_S3_BUCKET || vars.FRONTEND_S3_BUCKET }}
+      CLOUDFRONT_DISTRIBUTION_ID: ${{ secrets.CLOUDFRONT_DISTRIBUTION_ID || vars.CLOUDFRONT_DISTRIBUTION_ID }}
+
     steps:
+      - name: Validate required environment configuration
+        run: |
+          for var_name in AWS_REGION FRONTEND_S3_BUCKET CLOUDFRONT_DISTRIBUTION_ID; do
+            if [ -z "${!var_name}" ]; then
+              echo "::error::Missing required GitHub environment variable/secret: $var_name"
+              exit 1
+            fi
+          done
+
       - name: Download build artifact
         uses: actions/download-artifact@v4
         with:
@@ -71,8 +84,6 @@ jobs:
           aws-region: ${{ env.AWS_REGION }}
 
       - name: Sync static assets to S3 (immutable cache)
-        env:
-          FRONTEND_S3_BUCKET: ${{ secrets.FRONTEND_S3_BUCKET || vars.FRONTEND_S3_BUCKET }}
         run: |
           aws s3 sync "$DIST_DIR" "s3://$FRONTEND_S3_BUCKET" \
             --delete \
@@ -80,16 +91,12 @@ jobs:
             --cache-control "public, max-age=31536000, immutable"
 
       - name: Upload index.html to S3 (no-cache)
-        env:
-          FRONTEND_S3_BUCKET: ${{ secrets.FRONTEND_S3_BUCKET || vars.FRONTEND_S3_BUCKET }}
         run: |
           aws s3 cp "$DIST_DIR/index.html" "s3://$FRONTEND_S3_BUCKET/index.html" \
             --cache-control "no-cache, no-store, must-revalidate" \
             --content-type "text/html; charset=utf-8"
 
       - name: Invalidate CloudFront cache
-        env:
-          CLOUDFRONT_DISTRIBUTION_ID: ${{ secrets.CLOUDFRONT_DISTRIBUTION_ID || vars.CLOUDFRONT_DISTRIBUTION_ID }}
         run: |
           aws cloudfront create-invalidation \
             --distribution-id "$CLOUDFRONT_DISTRIBUTION_ID" \
