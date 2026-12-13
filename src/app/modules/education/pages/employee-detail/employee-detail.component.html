@@ -27,7 +27,7 @@
       <span>{{ errorMessage() }}</span>
     </div>
   } @else if (employee(); as currentEmployee) {
-    <div class="space-y-6">
+    <div class="flex flex-col gap-6">
       <!-- Dados Pessoais -->
       <app-card contentClass="p-6">
         <app-section-header (edit)="editData('personal')">
