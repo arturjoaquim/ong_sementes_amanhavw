@@ -43,6 +43,21 @@
             </ng-select>
           </div>
 
+          <div class="col-span-2">
+            <label class="app-label pb-1">Usuário do Sistema (Obrigatório)</label>
+            <ng-select
+              class="app-select"
+              [items]="usersOptions"
+              bindLabel="username"
+              bindValue="id"
+              formControlName="systemUserId"
+              [clearable]="false"
+              placeholder="Selecione um usuário ativo sem vínculo"
+              required
+            >
+            </ng-select>
+          </div>
+
           <div>
             <label class="app-label pb-1">Nome da Mãe</label>
             <input class="app-input" type="text" formControlName="motherName" />

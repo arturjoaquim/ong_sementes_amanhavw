@@ -10,6 +10,8 @@ import { FormArray, FormControl, FormGroup, FormsModule, ReactiveFormsModule, Va
 import { ButtonDirective } from '../../../../shared/directives/button.directive';
 import { EmployeeService } from '../../services/employee.service';
 import { CreateEmployeeDTO } from '../../types/dtos/create-employee.dto';
+import { UserManagementService } from '../../../admin/services/user-management.service';
+import { SystemUser } from '../../../admin/types/user-management.type';
 import { NgSelectComponent } from '@ng-select/ng-select';
 import { CommonModule } from '@angular/common';
 import { TabsComponent } from '../../../../shared/components/tab/tabs.component';
@@ -36,8 +38,10 @@ import {DocumentTypeMap, PositionType, PositionTypeMap} from '../../../../shared
 export class EmployeeCreationDialogComponent implements OnInit {
   dialogRef = inject<DialogRef<boolean>>(DialogRef);
   private employeeService = inject(EmployeeService);
+  private userService = inject(UserManagementService);
 
   positionsOptions!: PositionType[];
+  usersOptions: SystemUser[] = [];
 
   tabs: Tab[] = [
     { id: 'personal', label: 'Dados Pessoais' },
@@ -52,6 +56,7 @@ export class EmployeeCreationDialogComponent implements OnInit {
         name: new FormControl('', [Validators.required]),
         birthDate: new FormControl('', [Validators.required]),
         positionId: new FormControl(null, [Validators.required]),
+        systemUserId: new FormControl<number | null>(null, [Validators.required]),
         motherName: new FormControl(''),
         fatherName: new FormControl(''),
         sexId: new FormControl(null),
@@ -88,6 +93,14 @@ export class EmployeeCreationDialogComponent implements OnInit {
   ngOnInit() {
       this.positionsOptions = Object.values(PositionTypeMap).map((position) => (
         {id: position.id, name: position.name}));
+      this.userService.getAll().subscribe({
+        next: (users) => {
+          this.usersOptions = users.filter((u) => u.active && !u.employeeId);
+        },
+        error: () => {
+          this.usersOptions = [];
+        },
+      });
   }
 
   onTabChange(tabId: string) {
@@ -130,7 +143,8 @@ export class EmployeeCreationDialogComponent implements OnInit {
                   active: true
               }))
           },
-          positionId: formValue.personal.positionId!
+          positionId: formValue.personal.positionId!,
+          systemUserId: formValue.personal.systemUserId!
       };
 
       this.employeeService.createEmployee(dto).subscribe({
