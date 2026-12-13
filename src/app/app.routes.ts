@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { authGuard } from './core/guards/auth.guard';
+import { adminGuard } from './core/guards/admin.guard';
 
 export const routes: Routes = [
   {
@@ -53,6 +54,12 @@ export const routes: Routes = [
         path: 'employees/:id',
         loadComponent: () =>
           import('./modules/education/pages/employee-detail/employee-detail.component').then((m) => m.EmployeeDetailComponent),
+      },
+      {
+        path: 'users',
+        canActivate: [adminGuard],
+        loadComponent: () =>
+          import('./modules/admin/pages/users/users.component').then((m) => m.UsersComponent),
       },
     ]
   },

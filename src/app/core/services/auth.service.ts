@@ -4,11 +4,21 @@ import { Observable, of } from 'rxjs';
 import { catchError, map, tap } from 'rxjs/operators';
 import { environment } from '../../../environments/environment';
 
+export interface AccessGroup {
+  id: number;
+  name: string;
+  description?: string;
+}
+
 export interface User {
   id: number;
   username: string;
-  email: string;
-  role: 'admin' | 'user';
+  email?: string;
+  active?: boolean;
+  role?: 'admin' | 'user';
+  accessGroups?: AccessGroup[];
+  employeeId?: number | null;
+  employeeName?: string | null;
 }
 
 @Injectable({
@@ -22,6 +32,15 @@ export class AuthService {
 
   getUser() {
     return this.currentUser();
+  }
+
+  isAdmin(): boolean {
+    const user = this.currentUser();
+    if (!user) return false;
+    if (user.accessGroups && user.accessGroups.length > 0) {
+      return user.accessGroups.some((g) => g.name?.toUpperCase() === 'ADMIN');
+    }
+    return user.role === 'admin';
   }
 
   /**
