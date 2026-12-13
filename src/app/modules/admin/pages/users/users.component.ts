@@ -5,16 +5,14 @@ import {
   LucideAngularModule,
   Shield,
   UserPlus,
-  Plus,
   Pencil,
-  Trash2,
-  KeyRound,
   UserCheck,
   UserX,
   Briefcase,
+  Mail,
   X,
 } from 'lucide-angular';
-import { ConfirmationService, MessageService } from 'primeng/api';
+import { MessageService } from 'primeng/api';
 import { PageLayoutComponent } from '../../../../shared/components/page-layout/page-layout.component';
 import { TabsComponent } from '../../../../shared/components/tab/tabs.component';
 import { CardComponent } from '../../../../shared/components/card/card.component';
@@ -47,18 +45,15 @@ export class UsersComponent implements OnInit {
   private accessGroupService = inject(AccessGroupService);
   private employeeService = inject(EmployeeService);
   private messageService = inject(MessageService);
-  private confirmationService = inject(ConfirmationService);
 
   icons = {
     shield: Shield,
     userPlus: UserPlus,
-    plus: Plus,
     pencil: Pencil,
-    trash: Trash2,
-    key: KeyRound,
     userCheck: UserCheck,
     userX: UserX,
     briefcase: Briefcase,
+    mail: Mail,
     x: X,
   };
 
@@ -78,18 +73,10 @@ export class UsersComponent implements OnInit {
   editingUser = signal<SystemUser | null>(null);
   userForm = {
     login: '',
-    password: '',
+    email: '',
     active: true,
     employeeId: null as number | null,
     selectedGroupIds: new Set<number>(),
-  };
-
-  // Modal Role
-  roleModalOpen = signal<boolean>(false);
-  editingRole = signal<AccessGroup | null>(null);
-  roleForm = {
-    name: '',
-    description: '',
   };
 
   ngOnInit(): void {
@@ -136,13 +123,11 @@ export class UsersComponent implements OnInit {
     this.activeTab.set(tabId);
   }
 
-  // --- Gerenciamento de Usuários ---
-
   openCreateUserModal(): void {
     this.editingUser.set(null);
     this.userForm = {
       login: '',
-      password: '',
+      email: '',
       active: true,
       employeeId: null,
       selectedGroupIds: new Set<number>(),
@@ -154,7 +139,7 @@ export class UsersComponent implements OnInit {
     this.editingUser.set(user);
     this.userForm = {
       login: user.username,
-      password: '',
+      email: '',
       active: user.active,
       employeeId: user.employeeId ?? null,
       selectedGroupIds: new Set<number>((user.accessGroups || []).map((g) => g.id)),
@@ -179,31 +164,40 @@ export class UsersComponent implements OnInit {
   }
 
   saveUser(): void {
-    const login = this.userForm.login.trim();
-    if (!login) {
-      this.messageService.add({ severity: 'warn', summary: 'Atenção', detail: 'Informe o login do usuário.' });
-      return;
-    }
-
     const editing = this.editingUser();
     const groupIds = Array.from(this.userForm.selectedGroupIds);
 
     if (!editing) {
-      if (!this.userForm.password.trim()) {
-        this.messageService.add({ severity: 'warn', summary: 'Atenção', detail: 'Informe a senha inicial do usuário.' });
+      const login = this.userForm.login.trim();
+      const email = this.userForm.email.trim();
+
+      if (!login) {
+        this.messageService.add({ severity: 'warn', summary: 'Atenção', detail: 'Informe o login do usuário.' });
+        return;
+      }
+      if (!email || !email.includes('@')) {
+        this.messageService.add({
+          severity: 'warn',
+          summary: 'Atenção',
+          detail: 'Informe um e-mail válido para o envio da senha inicial.',
+        });
         return;
       }
 
       this.userService
         .create({
           login,
-          password: this.userForm.password,
+          email,
           groupIds,
           employeeId: this.userForm.employeeId ? Number(this.userForm.employeeId) : null,
         })
         .subscribe({
           next: () => {
-            this.messageService.add({ severity: 'success', summary: 'Sucesso', detail: 'Usuário criado com sucesso.' });
+            this.messageService.add({
+              severity: 'success',
+              summary: 'Sucesso',
+              detail: 'Usuário criado e senha inicial enviada para o e-mail informado.',
+            });
             this.closeUserModal();
             this.loadAll();
           },
@@ -221,8 +215,6 @@ export class UsersComponent implements OnInit {
 
       this.userService
         .update(editing.id, {
-          login,
-          password: this.userForm.password.trim() || undefined,
           active: this.userForm.active,
           groupIds,
           employeeId: newEmployeeId,
@@ -230,7 +222,11 @@ export class UsersComponent implements OnInit {
         })
         .subscribe({
           next: () => {
-            this.messageService.add({ severity: 'success', summary: 'Sucesso', detail: 'Usuário atualizado com sucesso.' });
+            this.messageService.add({
+              severity: 'success',
+              summary: 'Sucesso',
+              detail: 'Permissões e dados do usuário atualizados com sucesso.',
+            });
             this.closeUserModal();
             this.loadAll();
           },
@@ -264,96 +260,5 @@ export class UsersComponent implements OnInit {
         });
       },
     });
-  }
-
-  // --- Gerenciamento de Roles (Permissões) ---
-
-  openCreateRoleModal(): void {
-    this.editingRole.set(null);
-    this.roleForm = { name: '', description: '' };
-    this.roleModalOpen.set(true);
-  }
-
-  openEditRoleModal(role: AccessGroup): void {
-    this.editingRole.set(role);
-    this.roleForm = { name: role.name, description: role.description || '' };
-    this.roleModalOpen.set(true);
-  }
-
-  closeRoleModal(): void {
-    this.roleModalOpen.set(false);
-  }
-
-  saveRole(): void {
-    const name = this.roleForm.name.trim();
-    if (!name) {
-      this.messageService.add({ severity: 'warn', summary: 'Atenção', detail: 'Informe o nome da role.' });
-      return;
-    }
-
-    const editing = this.editingRole();
-    if (!editing) {
-      this.accessGroupService
-        .create({ name, description: this.roleForm.description.trim() })
-        .subscribe({
-          next: () => {
-            this.messageService.add({ severity: 'success', summary: 'Sucesso', detail: 'Role criada com sucesso.' });
-            this.closeRoleModal();
-            this.loadAll();
-          },
-          error: (err) => {
-            this.messageService.add({
-              severity: 'error',
-              summary: 'Erro',
-              detail: err?.error?.message || 'Erro ao criar role.',
-            });
-          },
-        });
-    } else {
-      this.accessGroupService
-        .update(editing.id, { name, description: this.roleForm.description.trim() })
-        .subscribe({
-          next: () => {
-            this.messageService.add({ severity: 'success', summary: 'Sucesso', detail: 'Role atualizada com sucesso.' });
-            this.closeRoleModal();
-            this.loadAll();
-          },
-          error: (err) => {
-            this.messageService.add({
-              severity: 'error',
-              summary: 'Erro',
-              detail: err?.error?.message || 'Erro ao atualizar role.',
-            });
-          },
-        });
-    }
-  }
-
-  confirmDeleteRole(role: AccessGroup): void {
-    this.confirmationService.confirm({
-      message: `Tem certeza que deseja excluir a role "${role.name}"?`,
-      header: 'Confirmar Exclusão',
-      acceptLabel: 'Excluir',
-      rejectLabel: 'Cancelar',
-      accept: () => {
-        this.accessGroupService.delete(role.id).subscribe({
-          next: () => {
-            this.messageService.add({ severity: 'success', summary: 'Sucesso', detail: 'Role excluída com sucesso.' });
-            this.loadAll();
-          },
-          error: (err) => {
-            this.messageService.add({
-              severity: 'error',
-              summary: 'Erro',
-              detail: err?.error?.message || 'Não foi possível excluir a role.',
-            });
-          },
-        });
-      },
-    });
-  }
-
-  isAdminRole(role: AccessGroup): boolean {
-    return role.name?.toUpperCase() === 'ADMIN';
   }
 }

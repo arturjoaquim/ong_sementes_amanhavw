@@ -1,6 +1,6 @@
 <app-page-layout
   title="Usuários e Permissões"
-  description="Gerencie usuários do sistema, vínculos com funcionários e roles de permissão"
+  description="Visualize usuários, crie novos acessos e gerencie a atribuição de roles de permissão"
 >
   <lucide-icon page-icon [img]="icons.shield" [size]="24" class="text-green-600" />
 
@@ -13,15 +13,6 @@
       >
         <lucide-icon [img]="icons.userPlus" [size]="18" />
         Novo Usuário
-      </button>
-    } @else {
-      <button
-        appButton
-        (click)="openCreateRoleModal()"
-        class="bg-green-600 hover:bg-green-700 flex items-center gap-2 cursor-pointer"
-      >
-        <lucide-icon [img]="icons.plus" [size]="18" />
-        Nova Role
       </button>
     }
   </div>
@@ -92,7 +83,7 @@
                       <button
                         (click)="openEditUserModal(user)"
                         class="text-blue-600 hover:text-blue-800 p-1.5 rounded hover:bg-blue-50 transition-colors cursor-pointer"
-                        title="Editar usuário e permissões"
+                        title="Gerenciar permissões e vínculo"
                       >
                         <lucide-icon [img]="icons.pencil" [size]="16" />
                       </button>
@@ -123,16 +114,20 @@
       </app-card>
     }
 
-    <!-- Aba: Roles (Permissões) -->
+    <!-- Aba: Roles (Permissões) - Somente Leitura -->
     @if (activeTab() === 'roles') {
       <app-card contentClass="p-0 overflow-hidden">
+        <div class="px-6 py-4 bg-gray-50 border-b border-gray-200">
+          <p class="text-xs text-gray-600">
+            Catálogo de permissões suportadas pelo sistema. As roles são definidas pela aplicação e podem ser atribuídas aos usuários na aba <strong>Usuários</strong>.
+          </p>
+        </div>
         <div class="overflow-x-auto">
           <table class="w-full text-sm text-left">
             <thead class="bg-gray-50 border-b border-gray-200 text-xs uppercase text-gray-500">
               <tr>
                 <th class="px-6 py-3">Role (Permissão)</th>
                 <th class="px-6 py-3">Descrição</th>
-                <th class="px-6 py-3 text-right">Ações</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-gray-200">
@@ -146,31 +141,11 @@
                   <td class="px-6 py-4 text-gray-700">
                     {{ role.description || 'Sem descrição' }}
                   </td>
-                  <td class="px-6 py-4 text-right">
-                    <div class="inline-flex items-center gap-2">
-                      <button
-                        (click)="openEditRoleModal(role)"
-                        class="text-blue-600 hover:text-blue-800 p-1.5 rounded hover:bg-blue-50 transition-colors cursor-pointer"
-                        title="Editar role"
-                      >
-                        <lucide-icon [img]="icons.pencil" [size]="16" />
-                      </button>
-                      @if (!isAdminRole(role)) {
-                        <button
-                          (click)="confirmDeleteRole(role)"
-                          class="text-red-600 hover:text-red-800 p-1.5 rounded hover:bg-red-50 transition-colors cursor-pointer"
-                          title="Excluir role"
-                        >
-                          <lucide-icon [img]="icons.trash" [size]="16" />
-                        </button>
-                      }
-                    </div>
-                  </td>
                 </tr>
               } @empty {
                 <tr>
-                  <td colspan="3" class="px-6 py-8 text-center text-gray-500 italic">
-                    Nenhuma role cadastrada.
+                  <td colspan="2" class="px-6 py-8 text-center text-gray-500 italic">
+                    Nenhuma role cadastrada no sistema.
                   </td>
                 </tr>
               }
@@ -187,7 +162,7 @@
       <div class="bg-white rounded-xl shadow-xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-6 space-y-5">
         <div class="flex items-center justify-between border-b pb-3">
           <h3 class="text-lg font-semibold text-gray-900">
-            {{ editingUser() ? 'Editar Usuário e Permissões' : 'Novo Usuário' }}
+            {{ editingUser() ? 'Gerenciar Permissões do Usuário' : 'Novo Usuário' }}
           </h3>
           <button (click)="closeUserModal()" class="text-gray-400 hover:text-gray-600 cursor-pointer">
             <lucide-icon [img]="icons.x" [size]="20" />
@@ -200,22 +175,34 @@
             <input
               type="text"
               [(ngModel)]="userForm.login"
+              [disabled]="editingUser() !== null"
               placeholder="ex: maria.silva"
-              class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-500"
+              class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-500 disabled:bg-gray-100 disabled:text-gray-500"
             />
+            @if (editingUser()) {
+              <p class="text-xs text-gray-500 mt-1">
+                Por segurança e auditoria, o nome de usuário e a senha não podem ser alterados.
+              </p>
+            }
           </div>
 
-          <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1">
-              {{ editingUser() ? 'Nova Senha (deixe em branco para manter)' : 'Senha' }}
-            </label>
-            <input
-              type="password"
-              [(ngModel)]="userForm.password"
-              placeholder="••••••••"
-              class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-500"
-            />
-          </div>
+          @if (!editingUser()) {
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">E-mail do Usuário</label>
+              <div class="relative">
+                <input
+                  type="email"
+                  [(ngModel)]="userForm.email"
+                  placeholder="ex: maria.silva@sementesdoamanha.org.br"
+                  class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-500"
+                />
+              </div>
+              <p class="text-xs text-gray-500 mt-1 flex items-center gap-1.5">
+                <lucide-icon [img]="icons.mail" [size]="13" class="text-green-600 shrink-0" />
+                Uma senha forte será gerada automaticamente e enviada diretamente para este e-mail.
+              </p>
+            </div>
+          }
 
           <div>
             <label class="block text-sm font-medium text-gray-700 mb-1">Funcionário Vinculado (Opcional)</label>
@@ -270,55 +257,6 @@
         <div class="flex justify-end gap-3 pt-4 border-t">
           <button appButton variant="outline" (click)="closeUserModal()">Cancelar</button>
           <button appButton (click)="saveUser()" class="bg-green-600 hover:bg-green-700">
-            Salvar
-          </button>
-        </div>
-      </div>
-    </div>
-  }
-
-  <!-- Modal Criar/Editar Role -->
-  @if (roleModalOpen()) {
-    <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-      <div class="bg-white rounded-xl shadow-xl w-full max-w-md p-6 space-y-5">
-        <div class="flex items-center justify-between border-b pb-3">
-          <h3 class="text-lg font-semibold text-gray-900">
-            {{ editingRole() ? 'Editar Role (Permissão)' : 'Nova Role (Permissão)' }}
-          </h3>
-          <button (click)="closeRoleModal()" class="text-gray-400 hover:text-gray-600 cursor-pointer">
-            <lucide-icon [img]="icons.x" [size]="20" />
-          </button>
-        </div>
-
-        <div class="space-y-4">
-          <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1">Nome da Role</label>
-            <input
-              type="text"
-              [(ngModel)]="roleForm.name"
-              [disabled]="editingRole() !== null && isAdminRole(editingRole()!)"
-              placeholder="ex: ESTUDANTE_ESCRITA ou ESTUDANTE_LEITURA_SENSIVEL"
-              class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm font-mono uppercase focus:outline-none focus:ring-2 focus:ring-green-500 disabled:bg-gray-100"
-            />
-            <p class="text-xs text-gray-500 mt-1">
-              Será normalizada automaticamente para MAIÚSCULAS_COM_UNDERSCORE.
-            </p>
-          </div>
-
-          <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1">Descrição</label>
-            <textarea
-              [(ngModel)]="roleForm.description"
-              rows="3"
-              placeholder="Descreva o que esta permissão libera no sistema"
-              class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-500"
-            ></textarea>
-          </div>
-        </div>
-
-        <div class="flex justify-end gap-3 pt-4 border-t">
-          <button appButton variant="outline" (click)="closeRoleModal()">Cancelar</button>
-          <button appButton (click)="saveRole()" class="bg-green-600 hover:bg-green-700">
             Salvar
           </button>
         </div>

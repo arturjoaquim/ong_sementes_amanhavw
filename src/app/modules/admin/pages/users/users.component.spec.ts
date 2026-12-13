@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideZonelessChangeDetection } from '@angular/core';
 import { of } from 'rxjs';
-import { ConfirmationService, MessageService } from 'primeng/api';
+import { MessageService } from 'primeng/api';
 import { UsersComponent } from './users.component';
 import { UserManagementService } from '../../services/user-management.service';
 import { AccessGroupService } from '../../services/access-group.service';
@@ -16,7 +16,7 @@ describe('UsersComponent', () => {
 
   beforeEach(async () => {
     userServiceSpy = jasmine.createSpyObj('UserManagementService', ['getAll', 'create', 'update']);
-    accessGroupServiceSpy = jasmine.createSpyObj('AccessGroupService', ['getAll', 'create', 'update', 'delete']);
+    accessGroupServiceSpy = jasmine.createSpyObj('AccessGroupService', ['getAll']);
     employeeServiceSpy = jasmine.createSpyObj('EmployeeService', ['getEmployeesPreview']);
 
     userServiceSpy.getAll.and.returnValue(
@@ -44,7 +44,6 @@ describe('UsersComponent', () => {
       providers: [
         provideZonelessChangeDetection(),
         MessageService,
-        ConfirmationService,
         { provide: UserManagementService, useValue: userServiceSpy },
         { provide: AccessGroupService, useValue: accessGroupServiceSpy },
         { provide: EmployeeService, useValue: employeeServiceSpy },
