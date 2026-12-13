@@ -5,19 +5,16 @@ import { MessageService } from 'primeng/api';
 import { UsersComponent } from './users.component';
 import { UserManagementService } from '../../services/user-management.service';
 import { AccessGroupService } from '../../services/access-group.service';
-import { EmployeeService } from '../../../education/services/employee.service';
 
 describe('UsersComponent', () => {
   let component: UsersComponent;
   let fixture: ComponentFixture<UsersComponent>;
   let userServiceSpy: jasmine.SpyObj<UserManagementService>;
   let accessGroupServiceSpy: jasmine.SpyObj<AccessGroupService>;
-  let employeeServiceSpy: jasmine.SpyObj<EmployeeService>;
 
   beforeEach(async () => {
     userServiceSpy = jasmine.createSpyObj('UserManagementService', ['getAll', 'create', 'update']);
     accessGroupServiceSpy = jasmine.createSpyObj('AccessGroupService', ['getAll']);
-    employeeServiceSpy = jasmine.createSpyObj('EmployeeService', ['getEmployeesPreview']);
 
     userServiceSpy.getAll.and.returnValue(
       of([
@@ -37,7 +34,6 @@ describe('UsersComponent', () => {
         { id: 2, name: 'ESTUDANTE_ESCRITA', description: 'Permite criar/editar estudantes' },
       ]),
     );
-    employeeServiceSpy.getEmployeesPreview.and.returnValue(of([]));
 
     await TestBed.configureTestingModule({
       imports: [UsersComponent],
@@ -46,7 +42,6 @@ describe('UsersComponent', () => {
         MessageService,
         { provide: UserManagementService, useValue: userServiceSpy },
         { provide: AccessGroupService, useValue: accessGroupServiceSpy },
-        { provide: EmployeeService, useValue: employeeServiceSpy },
       ],
     }).compileComponents();
 

@@ -22,8 +22,6 @@ import { Tab } from '../../../../shared/types/tab.type';
 import { UserManagementService } from '../../services/user-management.service';
 import { AccessGroupService } from '../../services/access-group.service';
 import { AccessGroup, SystemUser } from '../../types/user-management.type';
-import { EmployeeService } from '../../../education/services/employee.service';
-import { EmployeePreview } from '../../../education/types/employee-preview.type';
 
 @Component({
   selector: 'app-users',
@@ -43,7 +41,6 @@ import { EmployeePreview } from '../../../education/types/employee-preview.type'
 export class UsersComponent implements OnInit {
   private userService = inject(UserManagementService);
   private accessGroupService = inject(AccessGroupService);
-  private employeeService = inject(EmployeeService);
   private messageService = inject(MessageService);
 
   icons = {
@@ -65,7 +62,6 @@ export class UsersComponent implements OnInit {
 
   users = signal<SystemUser[]>([]);
   roles = signal<AccessGroup[]>([]);
-  employees = signal<EmployeePreview[]>([]);
   loading = signal<boolean>(false);
 
   // Modal Usuário
@@ -75,7 +71,6 @@ export class UsersComponent implements OnInit {
     login: '',
     email: '',
     active: true,
-    employeeId: null as number | null,
     selectedGroupIds: new Set<number>(),
   };
 
@@ -110,13 +105,6 @@ export class UsersComponent implements OnInit {
         });
       },
     });
-
-    this.employeeService.getEmployeesPreview().subscribe({
-      next: (data) => this.employees.set(data),
-      error: () => {
-        // Lista de funcionários é opcional para vínculo
-      },
-    });
   }
 
   onTabChange(tabId: string): void {
@@ -129,7 +117,6 @@ export class UsersComponent implements OnInit {
       login: '',
       email: '',
       active: true,
-      employeeId: null,
       selectedGroupIds: new Set<number>(),
     };
     this.userModalOpen.set(true);
@@ -141,7 +128,6 @@ export class UsersComponent implements OnInit {
       login: user.username,
       email: '',
       active: user.active,
-      employeeId: user.employeeId ?? null,
       selectedGroupIds: new Set<number>((user.accessGroups || []).map((g) => g.id)),
     };
     this.userModalOpen.set(true);
@@ -189,7 +175,6 @@ export class UsersComponent implements OnInit {
           login,
           email,
           groupIds,
-          employeeId: this.userForm.employeeId ? Number(this.userForm.employeeId) : null,
         })
         .subscribe({
           next: () => {
@@ -210,15 +195,10 @@ export class UsersComponent implements OnInit {
           },
         });
     } else {
-      const hadEmployee = editing.employeeId != null;
-      const newEmployeeId = this.userForm.employeeId ? Number(this.userForm.employeeId) : null;
-
       this.userService
         .update(editing.id, {
           active: this.userForm.active,
           groupIds,
-          employeeId: newEmployeeId,
-          unlinkEmployee: hadEmployee && newEmployeeId === null,
         })
         .subscribe({
           next: () => {

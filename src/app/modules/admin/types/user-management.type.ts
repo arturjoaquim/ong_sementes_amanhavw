@@ -17,12 +17,9 @@ export interface CreateUserDTO {
   login: string;
   email: string;
   groupIds: number[];
-  employeeId?: number | null;
 }
 
 export interface UpdateUserDTO {
   active?: boolean;
   groupIds?: number[];
-  employeeId?: number | null;
-  unlinkEmployee?: boolean;
 }
