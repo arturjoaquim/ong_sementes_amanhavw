@@ -17,8 +17,6 @@ export interface User {
   active?: boolean;
   role?: 'admin' | 'user';
   accessGroups?: AccessGroup[];
-  employeeId?: number | null;
-  employeeName?: string | null;
 }
 
 @Injectable({

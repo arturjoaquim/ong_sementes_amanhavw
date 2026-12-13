@@ -23,8 +23,6 @@ describe('UsersComponent', () => {
           username: 'admin',
           active: true,
           accessGroups: [{ id: 1, name: 'ADMIN', description: 'Administrador' }],
-          employeeId: 10,
-          employeeName: 'Ana Paula',
         },
       ]),
     );

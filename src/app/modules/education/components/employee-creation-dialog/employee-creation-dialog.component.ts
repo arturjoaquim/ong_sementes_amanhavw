@@ -95,7 +95,7 @@ export class EmployeeCreationDialogComponent implements OnInit {
         {id: position.id, name: position.name}));
       this.userService.getAll().subscribe({
         next: (users) => {
-          this.usersOptions = users.filter((u) => u.active && !u.employeeId);
+          this.usersOptions = users.filter((u) => u.active);
         },
         error: () => {
           this.usersOptions = [];

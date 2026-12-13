@@ -32,7 +32,6 @@
             <thead class="bg-gray-50 border-b border-gray-200 text-xs uppercase text-gray-500">
               <tr>
                 <th class="px-6 py-3">Login</th>
-                <th class="px-6 py-3">Funcionário Vinculado</th>
                 <th class="px-6 py-3">Roles / Permissões</th>
                 <th class="px-6 py-3">Status</th>
                 <th class="px-6 py-3 text-right">Ações</th>
@@ -42,16 +41,6 @@
               @for (user of users(); track user.id) {
                 <tr class="hover:bg-gray-50 transition-colors">
                   <td class="px-6 py-4 font-medium text-gray-900">{{ user.username }}</td>
-                  <td class="px-6 py-4 text-gray-700">
-                    @if (user.employeeName) {
-                      <span class="inline-flex items-center gap-1.5">
-                        <lucide-icon [img]="icons.briefcase" [size]="14" class="text-gray-400" />
-                        {{ user.employeeName }}
-                      </span>
-                    } @else {
-                      <span class="text-gray-400 italic">Sem vínculo</span>
-                    }
-                  </td>
                   <td class="px-6 py-4">
                     <div class="flex flex-wrap gap-1.5">
                       @for (role of user.accessGroups; track role.id) {
@@ -103,7 +92,7 @@
                 </tr>
               } @empty {
                 <tr>
-                  <td colspan="5" class="px-6 py-8 text-center text-gray-500 italic">
+                  <td colspan="4" class="px-6 py-8 text-center text-gray-500 italic">
                     Nenhum usuário encontrado.
                   </td>
                 </tr>
