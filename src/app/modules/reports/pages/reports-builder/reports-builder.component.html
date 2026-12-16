@@ -1,0 +1,335 @@
+<app-page-layout
+  title="Relatórios"
+  description="Monte consultas personalizadas, visualize em tela e exporte planilhas CSV"
+>
+  <lucide-icon page-icon [img]="icons.fileText" size="24" class="text-green-600" />
+
+  <div page-actions class="flex items-center gap-2">
+    <button
+      appButton
+      variant="outline"
+      (click)="openSaveTemplateDialog()"
+      [disabled]="!selectedDatasetKey() || selectedColumns().length === 0"
+      class="flex items-center gap-2"
+    >
+      <lucide-icon [img]="icons.save" [size]="16" />
+      Salvar Modelo
+    </button>
+    <button
+      appButton
+      (click)="exportCsv()"
+      [disabled]="exporting() || !selectedDatasetKey() || selectedColumns().length === 0"
+      class="flex items-center gap-2"
+    >
+      <lucide-icon [img]="icons.download" [size]="16" />
+      {{ exporting() ? 'Exportando...' : 'Exportar CSV' }}
+    </button>
+  </div>
+
+  <div class="flex flex-col gap-6">
+    @if (errorMessage()) {
+      <div class="p-4 bg-red-50 border border-red-200 rounded-lg text-sm text-red-700">
+        {{ errorMessage() }}
+      </div>
+    }
+
+    <!-- Bloco 1: Modelos Salvos -->
+    <app-card contentClass="p-5">
+      <div class="flex flex-col md:flex-row md:items-center gap-4 justify-between">
+        <div class="flex items-center gap-2 text-sm font-medium text-foreground">
+          <lucide-icon [img]="icons.bookmark" [size]="18" class="text-green-600" />
+          <span>Meus Relatórios Salvos</span>
+        </div>
+
+        <div class="flex flex-1 max-w-xl items-center gap-2">
+          <ng-select
+            class="app-select flex-1"
+            [items]="templates()"
+            bindLabel="name"
+            bindValue="id"
+            [ngModel]="selectedTemplateId()"
+            (ngModelChange)="applyTemplate($event)"
+            placeholder="Selecione um modelo salvo..."
+            [clearable]="true"
+          />
+          @if (selectedTemplate()?.owner) {
+            <button
+              appButton
+              variant="outline"
+              size="sm"
+              (click)="deleteSelectedTemplate()"
+              class="text-red-600 hover:text-red-700"
+              title="Excluir modelo"
+            >
+              <lucide-icon [img]="icons.trash2" [size]="16" />
+            </button>
+          }
+        </div>
+      </div>
+    </app-card>
+
+    <!-- Bloco 2: Construtor de Consulta -->
+    <app-card contentClass="p-6">
+      <div class="space-y-6">
+        <!-- Fonte de Dados -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-end">
+          <div>
+            <label for="report-dataset" class="block text-sm font-medium text-foreground mb-1.5">Fonte de Dados</label>
+            <ng-select
+              labelForId="report-dataset"
+              class="app-select"
+              [items]="datasets()"
+              bindLabel="label"
+              bindValue="key"
+              [ngModel]="selectedDatasetKey()"
+              (ngModelChange)="selectDataset($event)"
+              [clearable]="false"
+              placeholder="Escolha os dados..."
+            />
+          </div>
+          @if (currentDataset(); as ds) {
+            <p class="text-xs text-muted-foreground pb-2">{{ ds.description }}</p>
+          }
+        </div>
+
+        <!-- Seleção de Colunas -->
+        @if (currentDataset(); as ds) {
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-sm font-medium text-foreground">
+                Colunas do Relatório ({{ selectedColumns().length }} selecionadas)
+              </span>
+              <button
+                type="button"
+                (click)="restoreDefaultColumns()"
+                class="text-xs text-green-700 hover:underline cursor-pointer"
+              >
+                Restaurar padrão
+              </button>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              @for (col of ds.columns; track col.key) {
+                <button
+                  type="button"
+                  (click)="toggleColumn(col.key)"
+                  [ngClass]="{
+                    'px-3 py-1.5 rounded-full text-xs font-medium border transition-colors cursor-pointer': true,
+                    'bg-green-600 text-white border-green-600': selectedColumns().includes(col.key),
+                    'bg-white text-gray-700 border-gray-300 hover:bg-gray-50': !selectedColumns().includes(col.key)
+                  }"
+                >
+                  {{ col.label }}
+                </button>
+              }
+            </div>
+          </div>
+
+          <!-- Filtros Dinâmicos -->
+          @if (ds.filters.length > 0) {
+            <div class="pt-4 border-t border-border">
+              <div class="flex items-center gap-2 mb-3">
+                <lucide-icon [img]="icons.filter" [size]="16" class="text-muted-foreground" />
+                <span class="text-sm font-medium text-foreground">Filtros</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                @for (f of ds.filters; track f.key) {
+                  <div>
+                    <label [for]="'filter-' + f.key" class="block text-xs text-muted-foreground mb-1">{{ f.label }}</label>
+                    @if (f.type === 'BOOLEAN') {
+                      <ng-select
+                        [labelForId]="'filter-' + f.key"
+                        class="app-select"
+                        [items]="f.options"
+                        bindLabel="label"
+                        bindValue="value"
+                        [ngModel]="filters()[f.key] ?? null"
+                        (ngModelChange)="updateFilter(f.key, $event ?? '')"
+                        placeholder="Todos"
+                        [clearable]="true"
+                      />
+                    } @else if (f.type === 'DATE') {
+                      <input
+                        [id]="'filter-' + f.key"
+                        type="date"
+                        [ngModel]="filters()[f.key] ?? ''"
+                        (ngModelChange)="updateFilter(f.key, $event)"
+                        class="app-input"
+                      />
+                    } @else {
+                      <input
+                        [id]="'filter-' + f.key"
+                        type="text"
+                        [ngModel]="filters()[f.key] ?? ''"
+                        (ngModelChange)="updateFilter(f.key, $event)"
+                        (keyup.enter)="runPreview()"
+                        placeholder="Digite para filtrar..."
+                        class="app-input"
+                      />
+                    }
+                  </div>
+                }
+              </div>
+            </div>
+          }
+
+          <!-- Ações do Construtor -->
+          <div class="flex flex-wrap items-center justify-end gap-3 pt-2">
+            <button appButton variant="outline" (click)="clearFilters()" class="flex items-center gap-2">
+              <lucide-icon [img]="icons.rotateCcw" [size]="16" />
+              Limpar Filtros
+            </button>
+            <button
+              appButton
+              (click)="runPreview()"
+              [disabled]="loadingPreview() || selectedColumns().length === 0"
+              class="flex items-center gap-2"
+            >
+              <lucide-icon [img]="icons.play" [size]="16" />
+              {{ loadingPreview() ? 'Consultando...' : 'Gerar Pré-visualização' }}
+            </button>
+          </div>
+        }
+      </div>
+    </app-card>
+
+    <!-- Bloco 3: Tabela de Pré-visualização -->
+    <app-card contentClass="p-6">
+      @if (loadingPreview()) {
+        <div class="flex items-center justify-center py-12">
+          <div class="animate-spin rounded-full h-7 w-7 border-b-2 border-green-600"></div>
+          <span class="ml-3 text-sm text-muted-foreground">Gerando relatório...</span>
+        </div>
+      } @else if (previewResult(); as result) {
+        <div class="flex items-center justify-between mb-4">
+          <p class="text-sm font-medium text-foreground">
+            {{ result.totalElements }} registro(s) encontrado(s)
+          </p>
+          @if (result.totalPages > 1) {
+            <span class="text-xs text-muted-foreground">
+              Página {{ result.page + 1 }} de {{ result.totalPages }}
+            </span>
+          }
+        </div>
+
+        <div class="overflow-x-auto border border-border rounded-lg">
+          <table class="min-w-full divide-y divide-border text-sm">
+            <thead class="bg-muted/50">
+              <tr>
+                @for (col of result.columns; track col.key) {
+                  <th
+                    class="px-4 py-3 text-left font-medium text-foreground whitespace-nowrap"
+                    [class.cursor-pointer]="col.sortable"
+                    (click)="toggleSort(col.key, col.sortable)"
+                  >
+                    <div class="flex items-center gap-1.5">
+                      <span>{{ col.label }}</span>
+                      @if (col.sortable) {
+                        <lucide-icon [img]="icons.arrowDownUp" [size]="13" class="text-muted-foreground" />
+                      }
+                    </div>
+                  </th>
+                }
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-border bg-white">
+              @for (row of result.rows; track $index) {
+                <tr class="hover:bg-muted/30">
+                  @for (col of result.columns; track col.key) {
+                    <td class="px-4 py-2.5 text-foreground whitespace-nowrap">
+                      {{ formatCell(row[col.key], col.type) }}
+                    </td>
+                  }
+                </tr>
+              } @empty {
+                <tr>
+                  <td [attr.colspan]="result.columns.length" class="px-4 py-10 text-center text-muted-foreground">
+                    Nenhum registro encontrado com os filtros selecionados.
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        @if (result.totalPages > 1) {
+          <div class="flex items-center justify-end gap-2 mt-4">
+            <button
+              appButton
+              variant="outline"
+              size="sm"
+              (click)="goToPage(result.page - 1)"
+              [disabled]="result.page === 0"
+            >
+              <lucide-icon [img]="icons.chevronLeft" [size]="16" />
+              Anterior
+            </button>
+            <button
+              appButton
+              variant="outline"
+              size="sm"
+              (click)="goToPage(result.page + 1)"
+              [disabled]="result.page + 1 >= result.totalPages"
+            >
+              Próxima
+              <lucide-icon [img]="icons.chevronRight" [size]="16" />
+            </button>
+          </div>
+        }
+      } @else {
+        <div class="text-center py-10 text-sm text-muted-foreground">
+          Escolha a fonte de dados, marque as colunas desejadas e clique em
+          <strong>Gerar Pré-visualização</strong>.
+        </div>
+      }
+    </app-card>
+  </div>
+
+  <!-- Modal simples para Salvar Modelo -->
+  @if (showSaveDialog()) {
+    <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+      <div class="bg-white rounded-xl border border-border shadow-lg w-full max-w-md p-6 space-y-4">
+        <h3 class="text-lg font-semibold text-foreground">Salvar Modelo de Relatório</h3>
+        <div>
+          <label for="template-name" class="block text-sm font-medium text-foreground mb-1">Nome do Modelo *</label>
+          <input
+            id="template-name"
+            type="text"
+            [ngModel]="templateName()"
+            (ngModelChange)="templateName.set($event)"
+            placeholder="Ex: Alunos Ativos com WhatsApp"
+            class="app-input"
+          />
+        </div>
+        <div>
+          <label for="template-description" class="block text-sm font-medium text-foreground mb-1">Descrição</label>
+          <input
+            id="template-description"
+            type="text"
+            [ngModel]="templateDescription()"
+            (ngModelChange)="templateDescription.set($event)"
+            placeholder="Opcional"
+            class="app-input"
+          />
+        </div>
+        <label class="flex items-center gap-2 text-sm text-foreground cursor-pointer">
+          <input
+            type="checkbox"
+            [ngModel]="templateShared()"
+            (ngModelChange)="templateShared.set($event)"
+          />
+          Compartilhar este modelo com toda a equipe
+        </label>
+        <div class="flex justify-end gap-2 pt-2">
+          <button appButton variant="outline" (click)="showSaveDialog.set(false)">Cancelar</button>
+          <button
+            appButton
+            (click)="saveTemplate()"
+            [disabled]="savingTemplate() || !templateName().trim()"
+          >
+            {{ savingTemplate() ? 'Salvando...' : 'Salvar' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+</app-page-layout>
