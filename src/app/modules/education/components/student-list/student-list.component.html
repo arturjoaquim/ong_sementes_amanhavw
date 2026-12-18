@@ -77,4 +77,13 @@
       </tbody>
     </table>
   </div>
+
+  <div class="mt-4">
+    <app-pagination
+      [page]="page()"
+      [totalElements]="totalElements()"
+      [totalPages]="totalPages()"
+      (pageChange)="pageChange.emit($event)"
+    />
+  </div>
 </div>

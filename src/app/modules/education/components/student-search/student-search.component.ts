@@ -9,6 +9,7 @@ import { StudentService } from '../../services/student.service';
 import { StudentPreview } from '../../types/student-preview.type';
 import { ButtonDirective } from '../../../../shared/directives/button.directive';
 import { ActivatedRoute, Router } from '@angular/router';
+import { PagedResponse } from '../../../../shared/types/paged-response.type';
 
 @Component({
   selector: 'app-student-search',
@@ -24,7 +25,7 @@ import { ActivatedRoute, Router } from '@angular/router';
   standalone: true,
 })
 export class StudentSearchComponent implements OnInit {
-  searchCompleted = output<StudentPreview[]>();
+  searchCompleted = output<PagedResponse<StudentPreview>>();
 
   icons = {
     search: Search,
@@ -107,13 +108,19 @@ export class StudentSearchComponent implements OnInit {
     });
   }
 
-  search(filters: StudentFilters = this.filters(), syncUrl = true) {
+  search(filters: StudentFilters = this.filters(), syncUrl = true, page = 0, size = 10) {
     if (syncUrl) {
       this.updateQueryParams(filters);
     }
-    this.studentService.searchStudentsPreview(filters).subscribe((students: StudentPreview[]) => {
-      this.searchCompleted.emit(students);
-    });
+    this.studentService
+      .searchStudentsPreview(filters, page, size)
+      .subscribe((result: PagedResponse<StudentPreview>) => {
+        this.searchCompleted.emit(result);
+      });
+  }
+
+  loadPage(page: number, size = 10) {
+    this.search(this.filters(), false, page, size);
   }
 
   resetFilters() {

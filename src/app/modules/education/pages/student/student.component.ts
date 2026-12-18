@@ -10,6 +10,7 @@ import { StudentPreview } from '../../types/student-preview.type';
 import { ButtonDirective } from '../../../../shared/directives/button.directive';
 import { StudentCreationDialogComponent } from '../../components/student-creation-dialog/student-creation-dialog.component';
 import { PageLayoutComponent } from '../../../../shared/components/page-layout/page-layout.component';
+import { PagedResponse } from '../../../../shared/types/paged-response.type';
 
 @Component({
   selector: 'app-student',
@@ -35,9 +36,19 @@ export class StudentComponent {
 
   searchComponent = viewChild(StudentSearchComponent);
   students = signal<StudentPreview[]>([]);
+  page = signal<number>(0);
+  totalElements = signal<number>(0);
+  totalPages = signal<number>(0);
 
-  setStudentPreviewList(students: StudentPreview[]) {
-    this.students.set(students);
+  setStudentPreviewList(result: PagedResponse<StudentPreview>) {
+    this.students.set(result.content);
+    this.page.set(result.page);
+    this.totalElements.set(result.totalElements);
+    this.totalPages.set(result.totalPages);
+  }
+
+  onPageChange(nextPage: number) {
+    this.searchComponent()?.loadPage(nextPage);
   }
 
   showStudentDetails(studentPreview: StudentPreview) {

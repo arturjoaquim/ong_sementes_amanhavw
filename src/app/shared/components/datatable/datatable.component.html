@@ -2,9 +2,13 @@
   <p-table
     [value]="items()"
     [columns]="columns()"
-    [paginator]="paginator() && items().length > rows()"
+    [lazy]="lazy()"
+    [totalRecords]="lazy() ? totalRecords() : items().length"
+    [first]="first()"
+    [paginator]="paginator() && (lazy() ? totalRecords() > 0 : items().length > rows())"
     [rows]="rows()"
     [rowsPerPageOptions]="rowsPerPageOptions()"
+    (onPage)="onPage($event)"
     [tableStyle]="{ 'min-width': '50rem' }"
     styleClass="p-datatable-sm p-datatable-striped"
   >

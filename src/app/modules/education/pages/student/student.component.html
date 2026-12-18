@@ -17,5 +17,12 @@
     </app-student-search>
   </div>
 
-  <app-student-list [students]="students()" (viewStudentDetail)="showStudentDetails($event)" />
+  <app-student-list
+    [students]="students()"
+    [page]="page()"
+    [totalElements]="totalElements()"
+    [totalPages]="totalPages()"
+    (viewStudentDetail)="showStudentDetails($event)"
+    (pageChange)="onPageChange($event)"
+  />
 </app-page-layout>

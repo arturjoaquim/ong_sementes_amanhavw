@@ -54,4 +54,11 @@
       </app-card>
     }
   }
+
+  <app-pagination
+    [page]="page()"
+    [totalElements]="totalElements()"
+    [totalPages]="totalPages()"
+    (pageChange)="pageChange.emit($event)"
+  />
 </div>
