@@ -135,7 +135,7 @@
                 @for (f of ds.filters; track f.key) {
                   <div>
                     <label [for]="'filter-' + f.key" class="block text-xs text-muted-foreground mb-1">{{ f.label }}</label>
-                    @if (f.type === 'BOOLEAN') {
+                    @if (f.type === 'BOOLEAN' || f.type === 'SELECT') {
                       <ng-select
                         [labelForId]="'filter-' + f.key"
                         class="app-select"
@@ -143,9 +143,33 @@
                         bindLabel="label"
                         bindValue="value"
                         [ngModel]="filters()[f.key] ?? null"
-                        (ngModelChange)="updateFilter(f.key, $event ?? '')"
+                        (ngModelChange)="updateFilter(f.key, $event)"
                         placeholder="Todos"
                         [clearable]="true"
+                      />
+                    } @else if (f.type === 'MULTI_SELECT') {
+                      <ng-select
+                        [labelForId]="'filter-' + f.key"
+                        class="app-select"
+                        [items]="f.options"
+                        bindLabel="label"
+                        bindValue="value"
+                        [multiple]="true"
+                        [closeOnSelect]="false"
+                        [ngModel]="filters()[f.key] ?? []"
+                        (ngModelChange)="updateFilter(f.key, $event)"
+                        placeholder="Selecione..."
+                        [clearable]="true"
+                      />
+                    } @else if (f.type === 'NUMBER') {
+                      <input
+                        [id]="'filter-' + f.key"
+                        type="number"
+                        [ngModel]="filters()[f.key] ?? ''"
+                        (ngModelChange)="updateFilter(f.key, $event)"
+                        (keyup.enter)="runPreview()"
+                        placeholder="Digite um valor..."
+                        class="app-input"
                       />
                     } @else if (f.type === 'DATE') {
                       <input

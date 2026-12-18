@@ -21,6 +21,7 @@ import { CardComponent } from '../../../../shared/components/card/card.component
 import { PageLayoutComponent } from '../../../../shared/components/page-layout/page-layout.component';
 import {
   DatasetMetadata,
+  FilterValue,
   ReportPreviewResponse,
   ReportQueryRequest,
   SavedReportTemplate,
@@ -64,7 +65,7 @@ export class ReportsBuilderComponent implements OnInit {
 
   selectedDatasetKey = signal<string>('');
   selectedColumns = signal<string[]>([]);
-  filters = signal<Record<string, string | undefined>>({});
+  filters = signal<Record<string, string | string[] | undefined>>({});
   sortField = signal<string | null>(null);
   sortDirection = signal<'ASC' | 'DESC'>('ASC');
   page = signal<number>(0);
@@ -144,13 +145,15 @@ export class ReportsBuilderComponent implements OnInit {
 
     this.selectedDatasetKey.set(tpl.datasetKey);
     this.selectedColumns.set([...tpl.columns]);
-    const stringFilters: Record<string, string> = {};
+    const parsedFilters: Record<string, string | string[]> = {};
     for (const [k, v] of Object.entries(tpl.filters ?? {})) {
-      if (v !== null && v !== undefined) {
-        stringFilters[k] = String(v);
+      if (Array.isArray(v)) {
+        parsedFilters[k] = v.map(String);
+      } else if (v !== null && v !== undefined) {
+        parsedFilters[k] = String(v);
       }
     }
-    this.filters.set(stringFilters);
+    this.filters.set(parsedFilters);
     this.sortField.set(tpl.sortField);
     this.sortDirection.set(tpl.sortDirection || 'ASC');
     this.page.set(0);
@@ -174,8 +177,11 @@ export class ReportsBuilderComponent implements OnInit {
     }
   }
 
-  updateFilter(key: string, value: string): void {
-    this.filters.update((prev) => ({ ...prev, [key]: value }));
+  updateFilter(key: string, value: string | string[] | null): void {
+    this.filters.update((prev) => ({
+      ...prev,
+      [key]: value ?? undefined,
+    }));
   }
 
   clearFilters(): void {
@@ -317,10 +323,14 @@ export class ReportsBuilderComponent implements OnInit {
     };
   }
 
-  private cleanedFilters(): Record<string, string | boolean | null> {
-    const out: Record<string, string | boolean | null> = {};
+  private cleanedFilters(): Record<string, FilterValue> {
+    const out: Record<string, FilterValue> = {};
     for (const [k, v] of Object.entries(this.filters())) {
-      if (v !== null && v !== undefined && String(v).trim() !== '') {
+      if (Array.isArray(v)) {
+        if (v.length > 0) {
+          out[k] = v;
+        }
+      } else if (v !== null && v !== undefined && String(v).trim() !== '') {
         out[k] = String(v).trim();
       }
     }

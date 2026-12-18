@@ -1,5 +1,6 @@
 export type ColumnType = 'STRING' | 'NUMBER' | 'DATE' | 'BOOLEAN';
-export type FilterType = 'STRING' | 'DATE' | 'BOOLEAN';
+export type FilterType = 'STRING' | 'NUMBER' | 'DATE' | 'BOOLEAN' | 'SELECT' | 'MULTI_SELECT';
+export type FilterValue = string | boolean | string[] | null;
 
 export interface ColumnMetadata {
   key: string;
@@ -36,7 +37,7 @@ export interface ReportMetadataResponse {
 export interface ReportQueryRequest {
   datasetKey: string;
   columns: string[];
-  filters: Record<string, string | boolean | null>;
+  filters: Record<string, FilterValue>;
   sortField: string | null;
   sortDirection: 'ASC' | 'DESC';
   page: number;
@@ -58,7 +59,7 @@ export interface SaveReportTemplateRequest {
   description?: string;
   datasetKey: string;
   columns: string[];
-  filters: Record<string, string | boolean | null>;
+  filters: Record<string, FilterValue>;
   sortField: string | null;
   sortDirection: 'ASC' | 'DESC';
   shared: boolean;
@@ -70,7 +71,7 @@ export interface SavedReportTemplate {
   description?: string;
   datasetKey: string;
   columns: string[];
-  filters: Record<string, string | boolean | null>;
+  filters: Record<string, FilterValue>;
   sortField: string | null;
   sortDirection: 'ASC' | 'DESC';
   shared: boolean;
