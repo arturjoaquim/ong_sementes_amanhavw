@@ -19,6 +19,7 @@ import { WorkshopSessionFormDialogComponent } from '../workshop-session-form-dia
 import { StudentService } from '../../services/student.service';
 import { StudentPreview } from '../../types/student-preview.type';
 import { WorkshopPresenceDialogComponent } from '../workshop-presence-dialog/workshop-presence-dialog.component';
+import { downloadSessionAttendanceList } from '../../utils/attendance-list.util';
 
 @Component({
   selector: 'app-workshop-detail-dialog',
@@ -128,28 +129,21 @@ export class WorkshopDetailDialogComponent {
   }
 
   editSession(session: WorkshopSession) {
-      const formConfig = [
-          { name: 'description', label: 'Descrição', type: 'text', required: true },
-          { name: 'attendanceListLink', label: 'Link Lista de Presença', type: 'text' }
-      ];
+    const dialogRef = this.dialog.open(WorkshopSessionFormDialogComponent, {
+      data: { workshopId: this.workshop().id, session },
+      width: '90vw',
+      maxWidth: '500px',
+    });
 
-      const dialogRef = this.dialog.open(DynamicFormDialogComponent, {
-          data: {
-              title: 'Editar Sessão',
-              formConfig,
-              initialData: {
-                  description: session.description,
-                  attendanceListLink: session.attendanceListLink
-              }
-          }
-      });
+    dialogRef.closed.subscribe((result: any) => {
+      if (result) {
+        this.reloadWorkshop();
+      }
+    });
+  }
 
-      dialogRef.closed.subscribe((result: any) => {
-          if (result) {
-              console.log('Update session not implemented yet', result);
-              alert('Edição de sessão não implementada no backend ainda.');
-          }
-      });
+  downloadAttendanceList(session: WorkshopSession) {
+    downloadSessionAttendanceList(this.workshopService, session);
   }
 
   deleteSession(sessionId: number) {

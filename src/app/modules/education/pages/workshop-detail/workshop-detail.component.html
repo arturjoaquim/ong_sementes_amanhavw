@@ -178,10 +178,14 @@
 
               @if (session.attendanceListLink) {
                 <div class="mt-3">
-                  <a [href]="session.attendanceListLink" target="_blank" class="text-xs text-primary hover:underline flex items-center gap-1">
+                  <button
+                    type="button"
+                    (click)="downloadAttendanceList(session)"
+                    class="text-xs text-primary hover:underline flex items-center gap-1 cursor-pointer"
+                  >
                     <lucide-icon [img]="icons.link" [size]="12"></lucide-icon>
                     Lista de Presença Digital
-                  </a>
+                  </button>
                 </div>
               }
 
