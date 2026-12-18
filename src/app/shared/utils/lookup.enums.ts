@@ -120,18 +120,21 @@ export const DocumentType = {
 export type DocumentType = (typeof DocumentType)[keyof typeof DocumentType];
 
 export const SchoolGrade = {
-  FUNDAMENTAL_1_ANO: { id: 1, descricao: '1º Ano Fundamental' },
-  FUNDAMENTAL_2_ANO: { id: 2, descricao: '2º Ano Fundamental' },
-  FUNDAMENTAL_3_ANO: { id: 3, descricao: '3º Ano Fundamental' },
-  FUNDAMENTAL_4_ANO: { id: 4, descricao: '4º Ano Fundamental' },
-  FUNDAMENTAL_5_ANO: { id: 5, descricao: '5º Ano Fundamental' },
-  FUNDAMENTAL_6_ANO: { id: 6, descricao: '6º Ano Fundamental' },
-  FUNDAMENTAL_7_ANO: { id: 7, descricao: '7º Ano Fundamental' },
-  FUNDAMENTAL_8_ANO: { id: 8, descricao: '8º Ano Fundamental' },
-  FUNDAMENTAL_9_ANO: { id: 9, descricao: '9º Ano Fundamental' },
-  MEDIO_1_ANO: { id: 10, descricao: '1º Ano Médio' },
-  MEDIO_2_ANO: { id: 11, descricao: '2º Ano Médio' },
-  MEDIO_3_ANO: { id: 12, descricao: '3º Ano Médio' },
+  EDUCACAO_INFANTIL: { id: 1, descricao: 'Educação Infantil' },
+  FUNDAMENTAL_1_ANO: { id: 2, descricao: '1º Ano Fundamental' },
+  FUNDAMENTAL_2_ANO: { id: 3, descricao: '2º Ano Fundamental' },
+  FUNDAMENTAL_3_ANO: { id: 4, descricao: '3º Ano Fundamental' },
+  FUNDAMENTAL_4_ANO: { id: 5, descricao: '4º Ano Fundamental' },
+  FUNDAMENTAL_5_ANO: { id: 6, descricao: '5º Ano Fundamental' },
+  FUNDAMENTAL_6_ANO: { id: 7, descricao: '6º Ano Fundamental' },
+  FUNDAMENTAL_7_ANO: { id: 8, descricao: '7º Ano Fundamental' },
+  FUNDAMENTAL_8_ANO: { id: 9, descricao: '8º Ano Fundamental' },
+  FUNDAMENTAL_9_ANO: { id: 10, descricao: '9º Ano Fundamental' },
+  MEDIO_1_ANO: { id: 13, descricao: '1º Ano Médio' },
+  MEDIO_2_ANO: { id: 14, descricao: '2º Ano Médio' },
+  MEDIO_3_ANO: { id: 15, descricao: '3º Ano Médio' },
+  ENSINO_MEDIO: { id: 11, descricao: 'Ensino Médio (Geral)' },
+  ENSINO_SUPERIOR: { id: 12, descricao: 'Ensino Superior' },
 };
 export type SchoolGrade = (typeof SchoolGrade)[keyof typeof SchoolGrade];
 
