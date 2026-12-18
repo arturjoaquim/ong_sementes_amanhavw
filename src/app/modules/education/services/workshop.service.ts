@@ -1,13 +1,17 @@
 import { Injectable, inject } from '@angular/core';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { Workshop, WorkshopSession } from '../types/workshop.type';
-import { HttpClient, HttpResponse } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { WorkshopPreviewDTO } from '../types/dtos/workshop-preview.dto';
 import { CreateWorkshopDTO } from '../types/dtos/create-workshop.dto';
 import { CreateWorkshopSessionDTO } from '../types/dtos/create-workshop-session.dto';
 import { UpdateWorkshopSessionDTO } from '../types/dtos/update-workshop-session.dto';
 import { UpdateWorkshopDTO } from '../types/dtos/update-workshop.dto';
 import { environment } from '../../../../environments/environment';
+
+export interface AttendanceListDownloadResponse {
+  url: string;
+}
 
 @Injectable({
   providedIn: 'root',
@@ -53,11 +57,10 @@ export class WorkshopService {
     );
   }
 
-  downloadSessionAttendanceList(sessionId: number): Observable<HttpResponse<Blob>> {
-    return this.http.get(`${this.apiUrl}/sessions/${sessionId}/attendance-list`, {
-      responseType: 'blob',
-      observe: 'response',
-    });
+  downloadSessionAttendanceList(sessionId: number): Observable<AttendanceListDownloadResponse> {
+    return this.http.get<AttendanceListDownloadResponse>(
+      `${this.apiUrl}/sessions/${sessionId}/attendance-list`
+    );
   }
 
   enrollStudent(workshopId: number, studentId: number): Observable<void> {
