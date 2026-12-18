@@ -1,3 +1,4 @@
+import { environment } from '../../../../environments/environment';
 import { WorkshopService } from '../services/workshop.service';
 import { WorkshopSession } from '../types/workshop.type';
 
@@ -29,7 +30,10 @@ export function downloadSessionAttendanceList(
         return;
       }
 
-      window.open(res.url, '_blank', 'noopener,noreferrer');
+      const targetUrl = res.url.startsWith('/')
+        ? `${environment.apiUrl}${res.url}`
+        : res.url;
+      window.open(targetUrl, '_blank', 'noopener,noreferrer');
     },
     error: (err) => {
       console.error('Erro ao baixar lista de presença', err);
