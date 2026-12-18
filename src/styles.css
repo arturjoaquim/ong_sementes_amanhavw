@@ -208,7 +208,7 @@ html {
     @apply text-gray-400;
   }
 
-  .app-select.ng-has-value .ng-placeholder,
+  .app-select .ng-has-value .ng-placeholder,
   .app-select.ng-select-filtered .ng-placeholder {
     display: none;
   }
