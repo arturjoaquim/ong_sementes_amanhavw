@@ -6,12 +6,67 @@
     </app-dialog-description>
   </app-dialog-header>
 
-  <app-tabs
-    class="overflow-x-auto"
-    [tabs]="tabs"
-    [activeTab]="activeTab"
-    (tabChange)="onTabChange($event)"
-  ></app-tabs>
+  <!-- Stepper visual por etapas -->
+  <nav aria-label="Etapas do cadastro" class="mt-2">
+    <ol class="flex items-center justify-between gap-2 overflow-x-auto pb-2 border-b border-gray-200">
+      @for (tab of tabs; track tab.id; let i = $index) {
+        <li class="flex-1 min-w-[110px]">
+          <button
+            type="button"
+            (click)="onTabChange(tab.id)"
+            class="w-full flex flex-col items-center gap-1 px-2 py-2 rounded-md text-xs font-medium transition-colors"
+            [class.bg-primary/10]="activeTab === tab.id"
+            [class.text-primary]="activeTab === tab.id"
+            [class.text-emerald-700]="i < currentStepIndex"
+            [class.text-gray-500]="i > currentStepIndex"
+          >
+            <span
+              class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-semibold border"
+              [class.bg-primary]="activeTab === tab.id"
+              [class.text-white]="activeTab === tab.id || i < currentStepIndex"
+              [class.border-primary]="activeTab === tab.id"
+              [class.bg-emerald-600]="i < currentStepIndex"
+              [class.border-emerald-600]="i < currentStepIndex"
+              [class.border-gray-300]="i > currentStepIndex"
+            >
+              {{ i < currentStepIndex ? '✓' : i + 1 }}
+            </span>
+            <span class="truncate max-w-full">{{ tab.label }}</span>
+          </button>
+        </li>
+      }
+    </ol>
+  </nav>
+
+  @if (stepValidationErrors.length > 0) {
+    <div
+      role="alert"
+      class="mt-4 rounded-md border border-red-300 bg-red-50 p-3 text-sm text-red-800"
+    >
+      <p class="font-semibold mb-1">Preencha ou corrija os campos obrigatórios antes de continuar:</p>
+      <ul class="list-disc list-inside space-y-0.5">
+        @for (err of stepValidationErrors; track err) {
+          <li>{{ err }}</li>
+        }
+      </ul>
+    </div>
+  }
+
+  @if (apiErrorMessage) {
+    <div
+      role="alert"
+      class="mt-4 rounded-md border border-red-300 bg-red-50 p-3 text-sm text-red-800"
+    >
+      <p class="font-semibold">{{ apiErrorMessage }}</p>
+      @if (apiFieldErrorList.length > 0) {
+        <ul class="list-disc list-inside mt-1 space-y-0.5">
+          @for (fieldErr of apiFieldErrorList; track fieldErr) {
+            <li>{{ fieldErr }}</li>
+          }
+        </ul>
+      }
+    </div>
+  }
 
   <form [formGroup]="studentForm" (ngSubmit)="onSubmit()" class="mt-6">
     <div formGroupName="personData" class="space-y-4">
@@ -20,19 +75,36 @@
         <h4 class="font-semibold text-gray-900">Dados Pessoais</h4>
         <div class="grid grid-cols-2 gap-4">
           <div class="w-full mb-2 col-span-2">
-            <label class="app-label pb-1" for="name-input">Nome Completo</label>
-            <input class="app-input" id="name-input" formControlName="name" required />
+            <label class="app-label pb-1" for="name-input"
+              >Nome Completo <span class="text-red-500">*</span></label
+            >
+            <input
+              class="app-input"
+              id="name-input"
+              formControlName="name"
+              required
+              [class.!border-red-500]="isControlInvalid('personData.name')"
+            />
+            @if (isControlInvalid('personData.name')) {
+              <span class="text-xs text-red-600 mt-1 block">Nome completo é obrigatório.</span>
+            }
           </div>
 
           <div class="w-full mb-2">
-            <label class="app-label pb-1" for="birthDate-input">Data de Nascimento</label>
+            <label class="app-label pb-1" for="birthDate-input"
+              >Data de Nascimento <span class="text-red-500">*</span></label
+            >
             <input
               class="app-input"
               type="date"
               id="birthDate-input"
               formControlName="birthDate"
               required
+              [class.!border-red-500]="isControlInvalid('personData.birthDate')"
             />
+            @if (isControlInvalid('personData.birthDate')) {
+              <span class="text-xs text-red-600 mt-1 block">Data de nascimento é obrigatória.</span>
+            }
           </div>
 
           <div class="w-full mb-2">
@@ -86,7 +158,13 @@
                   class="app-input"
                   id="documentNumber-input-{{ $index }}"
                   formControlName="documentNumber"
+                  [placeholder]="doc.value.documentTypeId === 1 ? '000.000.000-00' : ''"
+                  (input)="onDocumentNumberInput($index, $event)"
+                  [class.!border-red-500]="isDocumentInvalid($index)"
                 />
+                @if (isDocumentInvalid($index)) {
+                  <span class="text-xs text-red-600 mt-1 block">CPF inválido.</span>
+                }
               </div>
             </div>
           }
@@ -97,7 +175,13 @@
           <div class="grid grid-cols-2 gap-4">
             <div class="w-full mb-2">
               <label class="app-label pb-1" for="zipCode-input">CEP</label>
-              <input class="app-input" id="zipCode-input" formControlName="zipCode" />
+              <input
+                class="app-input"
+                id="zipCode-input"
+                formControlName="zipCode"
+                placeholder="00000-000"
+                (input)="onZipCodeInput($event)"
+              />
             </div>
             <div class="w-full mb-2">
               <label class="app-label pb-1" for="street-input">Rua</label>
@@ -182,14 +266,20 @@
       <div formGroupName="enrollmentData" class="space-y-4">
         <div class="grid grid-cols-2 gap-4">
           <div class="w-full mb-2">
-            <label class="app-label pb-1" for="enrollmentDate-input">Data de Matrícula</label>
+            <label class="app-label pb-1" for="enrollmentDate-input"
+              >Data de Matrícula <span class="text-red-500">*</span></label
+            >
             <input
               class="app-input"
               type="date"
               id="enrollmentDate-input"
               formControlName="enrollmentDate"
               required
+              [class.!border-red-500]="isControlInvalid('enrollmentData.enrollmentDate')"
             />
+            @if (isControlInvalid('enrollmentData.enrollmentDate')) {
+              <span class="text-xs text-red-600 mt-1 block">Data de matrícula é obrigatória.</span>
+            }
           </div>
 
           <div class="w-full mb-2">
@@ -431,7 +521,9 @@
           </div>
 
           <div class="mt-6 border-t pt-4">
-            <h4 class="font-semibold text-gray-900 mb-4">Responsável Legal</h4>
+            <h4 class="font-semibold text-gray-900 mb-4">
+              Responsável Legal <span class="text-red-500">*</span>
+            </h4>
             <div class="flex justify-end">
               <button appButton type="button" variant="outline" (click)="addGuardian()">
                 Adicionar Responsável
@@ -514,9 +606,32 @@
       </div>
     }
 
-    <div class="flex justify-end gap-3 pt-4 mt-6 border-t">
-      <button appButton type="button" variant="outline" (click)="cancel()">Cancelar</button>
-      <button appButton type="submit" [disabled]="!studentForm.valid">Criar Estudante</button>
+    <div class="flex items-center justify-between gap-3 pt-4 mt-6 border-t">
+      <button appButton type="button" variant="outline" [disabled]="isSubmitting" (click)="cancel()">
+        Cancelar
+      </button>
+
+      <div class="flex items-center gap-3">
+        @if (!isFirstStep) {
+          <button
+            appButton
+            type="button"
+            variant="outline"
+            [disabled]="isSubmitting"
+            (click)="previousStep()"
+          >
+            Anterior
+          </button>
+        }
+
+        @if (!isLastStep) {
+          <button appButton type="button" (click)="nextStep()">Próximo</button>
+        } @else {
+          <button appButton type="submit" [disabled]="isSubmitting">
+            {{ isSubmitting ? 'Salvando...' : 'Criar Estudante' }}
+          </button>
+        }
+      </div>
     </div>
   </form>
 </app-dialog>
