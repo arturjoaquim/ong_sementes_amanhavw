@@ -22,7 +22,7 @@ import { Observable, Subject, of, concat } from 'rxjs';
 import { catchError, debounceTime, distinctUntilChanged, finalize, switchMap, tap } from 'rxjs/operators';
 import { StudentPreview } from '../../types/student-preview.type';
 import { Download, FileText, LucideAngularModule, Trash2, Upload, X } from 'lucide-angular';
-import { downloadSessionAttendanceList } from '../../utils/attendance-list.util';
+import { downloadSessionAttendanceList, extractApiErrorMessage } from '../../utils/attendance-list.util';
 
 const MAX_ATTENDANCE_FILE_SIZE_BYTES = 10 * 1024 * 1024; // 10MB
 const ALLOWED_ATTENDANCE_MIME_TYPES = ['application/pdf', 'image/jpeg', 'image/png'];
@@ -262,7 +262,7 @@ export class WorkshopSessionFormDialogComponent implements OnInit {
           },
           error: (err) => {
             console.error('Erro ao atualizar sessão', err);
-            alert('Erro ao atualizar sessão.');
+            alert(extractApiErrorMessage(err, 'Erro ao atualizar sessão.'));
           },
         });
       return;
@@ -297,7 +297,7 @@ export class WorkshopSessionFormDialogComponent implements OnInit {
         },
         error: (err) => {
           console.error('Erro ao criar sessão', err);
-          alert('Erro ao criar sessão.');
+          alert(extractApiErrorMessage(err, 'Erro ao criar sessão.'));
         },
       });
   }
