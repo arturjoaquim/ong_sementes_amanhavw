@@ -1,11 +1,12 @@
 import { Injectable, inject } from '@angular/core';
 import { BehaviorSubject, Observable } from 'rxjs';
-import { Workshop } from '../types/workshop.type';
-import { HttpClient } from '@angular/common/http';
+import { Workshop, WorkshopSession } from '../types/workshop.type';
+import { HttpClient, HttpResponse } from '@angular/common/http';
 import { WorkshopPreviewDTO } from '../types/dtos/workshop-preview.dto';
 import { CreateWorkshopDTO } from '../types/dtos/create-workshop.dto';
 import { CreateWorkshopSessionDTO } from '../types/dtos/create-workshop-session.dto';
-import {UpdateWorkshopDTO} from '../types/dtos/update-workshop.dto';
+import { UpdateWorkshopSessionDTO } from '../types/dtos/update-workshop-session.dto';
+import { UpdateWorkshopDTO } from '../types/dtos/update-workshop.dto';
 import { environment } from '../../../../environments/environment';
 
 @Injectable({
@@ -35,8 +36,28 @@ export class WorkshopService {
     return this.http.post<Workshop>(this.apiUrl, dto);
   }
 
-  createSession(dto: CreateWorkshopSessionDTO): Observable<any> {
-      return this.http.post(`${this.apiUrl}/sessions`, dto);
+  createSession(dto: CreateWorkshopSessionDTO): Observable<WorkshopSession> {
+    return this.http.post<WorkshopSession>(`${this.apiUrl}/sessions`, dto);
+  }
+
+  updateSession(sessionId: number, dto: UpdateWorkshopSessionDTO): Observable<WorkshopSession> {
+    return this.http.patch<WorkshopSession>(`${this.apiUrl}/sessions/${sessionId}`, dto);
+  }
+
+  uploadSessionAttendanceList(sessionId: number, file: File): Observable<WorkshopSession> {
+    const formData = new FormData();
+    formData.append('file', file);
+    return this.http.post<WorkshopSession>(
+      `${this.apiUrl}/sessions/${sessionId}/attendance-list`,
+      formData
+    );
+  }
+
+  downloadSessionAttendanceList(sessionId: number): Observable<HttpResponse<Blob>> {
+    return this.http.get(`${this.apiUrl}/sessions/${sessionId}/attendance-list`, {
+      responseType: 'blob',
+      observe: 'response',
+    });
   }
 
   enrollStudent(workshopId: number, studentId: number): Observable<void> {
