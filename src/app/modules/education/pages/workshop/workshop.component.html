@@ -14,6 +14,10 @@
 
   <app-workshop-list
     [workshops]="workshops()"
+    [page]="page()"
+    [totalElements]="totalElements()"
+    [totalPages]="totalPages()"
     (viewWorkshopDetail)="showWorkshopDetails($event)"
+    (pageChange)="onPageChange($event)"
   ></app-workshop-list>
 </app-page-layout>

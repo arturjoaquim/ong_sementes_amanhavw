@@ -17,7 +17,7 @@ import { NgSelectComponent } from '@ng-select/ng-select';
 import { CommonModule } from '@angular/common';
 import { StudentService } from '../../services/student.service';
 import { Observable, Subject, of, concat } from 'rxjs';
-import { catchError, debounceTime, distinctUntilChanged, switchMap, tap } from 'rxjs/operators';
+import { catchError, debounceTime, distinctUntilChanged, map, switchMap, tap } from 'rxjs/operators';
 import { StudentPreview } from '../../types/student-preview.type';
 import { LucideAngularModule, Trash2 } from 'lucide-angular';
 
@@ -69,8 +69,8 @@ export class WorkshopSessionFormDialogComponent implements OnInit {
 
   ngOnInit() {
     // Carregar oficinas para o select
-    this.workshopService.getWorkshopsPreview().subscribe((data) => {
-      this.workshops = data;
+    this.workshopService.getWorkshopsPreview(0, 100).subscribe((data) => {
+      this.workshops = data.content;
       if (this.data?.workshopId) {
         this.sessionForm.patchValue({ workshopId: this.data.workshopId });
         this.sessionForm.get('workshopId')?.disable();
@@ -113,7 +113,8 @@ export class WorkshopSessionFormDialogComponent implements OnInit {
             this.loadingStudents = false;
             return of([]);
           }
-          return this.studentService.searchStudentsPreview({ studentName: term, limit: 10 }).pipe(
+          return this.studentService.searchStudentsPreview({ studentName: term }, 0, 10).pipe(
+            map((res) => res.content),
             catchError(() => of([])),
             tap(() => this.loadingStudents = false)
           );

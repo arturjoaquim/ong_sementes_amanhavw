@@ -14,6 +14,7 @@ import { SectionHeaderComponent } from '../../components/student-detail-dialog/s
 import { DynamicFormDialogComponent } from '../../../../shared/components/dynamic-form-dialog/dynamic-form-dialog.component';
 import { WorkshopSessionFormDialogComponent } from '../../components/workshop-session-form-dialog/workshop-session-form-dialog.component';
 import { WorkshopPresenceDialogComponent } from '../../components/workshop-presence-dialog/workshop-presence-dialog.component';
+import { PaginationComponent } from '../../../../shared/components/pagination/pagination.component';
 
 @Component({
   selector: 'app-workshop-detail',
@@ -27,6 +28,7 @@ import { WorkshopPresenceDialogComponent } from '../../components/workshop-prese
     BadgeComponent,
     ButtonDirective,
     SectionHeaderComponent,
+    PaginationComponent,
   ],
   templateUrl: './workshop-detail.component.html',
 })
@@ -38,6 +40,11 @@ export class WorkshopDetailComponent implements OnInit {
   private studentService = inject(StudentService);
 
   workshop = signal<Workshop | null>(null);
+  sessions = signal<WorkshopSession[]>([]);
+  sessionsPage = signal<number>(0);
+  sessionsTotalElements = signal<number>(0);
+  sessionsTotalPages = signal<number>(0);
+  readonly sessionsPageSize = 10;
   loading = signal<boolean>(true);
   errorMessage = signal<string | null>(null);
 
@@ -74,6 +81,7 @@ export class WorkshopDetailComponent implements OnInit {
       next: (data) => {
         this.workshop.set(data);
         this.loading.set(false);
+        this.loadSessions(id, 0);
       },
       error: (err) => {
         console.error('Erro ao carregar detalhes da oficina', err);
@@ -83,12 +91,31 @@ export class WorkshopDetailComponent implements OnInit {
     });
   }
 
+  loadSessions(workshopId: number, page: number): void {
+    this.workshopService.getWorkshopSessions(workshopId, page, this.sessionsPageSize).subscribe({
+      next: (res) => {
+        this.sessions.set(res.content);
+        this.sessionsPage.set(res.page);
+        this.sessionsTotalElements.set(res.totalElements);
+        this.sessionsTotalPages.set(res.totalPages);
+      },
+    });
+  }
+
+  onSessionsPageChange(nextPage: number): void {
+    const current = this.workshop();
+    if (current) {
+      this.loadSessions(current.id, nextPage);
+    }
+  }
+
   reloadWorkshop(): void {
     const current = this.workshop();
     if (current) {
       this.workshopService.getWorkshopById(current.id).subscribe((w) => {
         this.workshop.set(w);
       });
+      this.loadSessions(current.id, this.sessionsPage());
     }
   }
 
@@ -199,8 +226,8 @@ export class WorkshopDetailComponent implements OnInit {
     const w = this.workshop();
     if (!w) return;
 
-    this.studentService.searchStudentsPreview({}).subscribe((students) => {
-      const studentOptions = students.map((s) => ({ value: s.id, viewValue: s.name }));
+    this.studentService.searchStudentsPreview({}, 0, 100).subscribe((res) => {
+      const studentOptions = res.content.map((s) => ({ value: s.id, viewValue: s.name }));
 
       const formConfig = [
         {

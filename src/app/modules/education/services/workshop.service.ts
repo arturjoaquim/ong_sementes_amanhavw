@@ -1,7 +1,8 @@
 import { Injectable, inject } from '@angular/core';
 import { BehaviorSubject, Observable } from 'rxjs';
-import { Workshop } from '../types/workshop.type';
-import { HttpClient } from '@angular/common/http';
+import { Workshop, WorkshopSession } from '../types/workshop.type';
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { PagedResponse } from '../../../shared/types/paged-response.type';
 import { WorkshopPreviewDTO } from '../types/dtos/workshop-preview.dto';
 import { CreateWorkshopDTO } from '../types/dtos/create-workshop.dto';
 import { CreateWorkshopSessionDTO } from '../types/dtos/create-workshop-session.dto';
@@ -18,8 +19,24 @@ export class WorkshopService {
   private workshopsSubject = new BehaviorSubject<Workshop[]>([]);
   public workshops$ = this.workshopsSubject.asObservable();
 
-  getWorkshopsPreview(): Observable<WorkshopPreviewDTO[]> {
-    return this.http.get<WorkshopPreviewDTO[]>(`${this.apiUrl}/preview`);
+  getWorkshopsPreview(page = 0, size = 10): Observable<PagedResponse<WorkshopPreviewDTO>> {
+    const params = new HttpParams()
+      .set('page', page.toString())
+      .set('size', size.toString());
+    return this.http.get<PagedResponse<WorkshopPreviewDTO>>(`${this.apiUrl}/preview`, { params });
+  }
+
+  getWorkshopSessions(
+    workshopId: number,
+    page = 0,
+    size = 10,
+  ): Observable<PagedResponse<WorkshopSession>> {
+    const params = new HttpParams()
+      .set('page', page.toString())
+      .set('size', size.toString());
+    return this.http.get<PagedResponse<WorkshopSession>>(`${this.apiUrl}/${workshopId}/sessions`, {
+      params,
+    });
   }
 
   getWorkshopById(id: number): Observable<Workshop> {

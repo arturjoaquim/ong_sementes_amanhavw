@@ -135,7 +135,7 @@
         </div>
 
         <div class="space-y-4">
-          @for (session of currentWorkshop.sessions; track session.id) {
+          @for (session of sessions(); track session.id) {
             <div class="p-4 bg-muted/30 rounded-lg border border-border">
               <div class="flex justify-between items-start mb-2">
                 <h5 class="text-sm font-semibold text-foreground">{{ session.description }}</h5>
@@ -201,6 +201,15 @@
           } @empty {
             <p class="text-sm text-muted-foreground italic text-center py-6">Nenhuma sessão registrada nesta oficina.</p>
           }
+        </div>
+
+        <div class="mt-4">
+          <app-pagination
+            [page]="sessionsPage()"
+            [totalElements]="sessionsTotalElements()"
+            [totalPages]="sessionsTotalPages()"
+            (pageChange)="onSessionsPageChange($event)"
+          />
         </div>
       </app-card>
     </div>

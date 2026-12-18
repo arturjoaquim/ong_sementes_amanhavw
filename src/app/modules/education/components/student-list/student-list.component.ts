@@ -8,6 +8,7 @@ import {
 import { StudentPreview } from '../../types/student-preview.type';
 import { ButtonDirective } from '../../../../shared/directives/button.directive';
 import { DecimalPipe } from '@angular/common';
+import { PaginationComponent } from '../../../../shared/components/pagination/pagination.component';
 
 @Component({
   selector: 'app-student-list',
@@ -20,6 +21,7 @@ import { DecimalPipe } from '@angular/common';
     AvatarComponent,
     AvatarFallbackComponent,
     DecimalPipe,
+    PaginationComponent,
   ],
 })
 export class StudentListComponent {
@@ -29,7 +31,11 @@ export class StudentListComponent {
   };
 
   students = input<StudentPreview[]>([]);
+  page = input<number>(0);
+  totalElements = input<number>(0);
+  totalPages = input<number>(0);
   viewStudentDetail = output<StudentPreview>();
+  pageChange = output<number>();
 
   viewDetails(student: StudentPreview) {
     this.viewStudentDetail.emit(student);
