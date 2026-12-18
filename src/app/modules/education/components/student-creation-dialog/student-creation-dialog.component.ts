@@ -19,7 +19,6 @@ import { CommonModule } from '@angular/common';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { ButtonDirective } from '../../../../shared/directives/button.directive';
 import { Tab } from '../../../../shared/types/tab.type';
-import { TabsComponent } from '../../../../shared/components/tab/tabs.component';
 import { FormField } from '../../../../shared/types/form-field.type';
 import { DynamicFormDialogComponent } from '../../../../shared/components/dynamic-form-dialog/dynamic-form-dialog.component';
 import {
@@ -36,14 +35,20 @@ import {
 import { StudentService } from '../../services/student.service';
 import { GuardianService } from '../../services/guardian.service';
 import { forkJoin, of } from 'rxjs';
-import { switchMap, map } from 'rxjs/operators';
+import { finalize, switchMap, map } from 'rxjs/operators';
+import {
+  cpfValidator,
+  formatCep,
+  formatCpf,
+  phoneValidator,
+} from '../../../../shared/utils/brazilian-masks.util';
+import { parseApiError } from '../../../../shared/utils/http-error.util';
 
 @Component({
   selector: 'app-student-form-dialog',
   templateUrl: './student-creation-dialog.component.html',
   standalone: true,
   imports: [
-    TabsComponent,
     CommonModule,
     DialogHeaderComponent,
     DialogComponent,
@@ -79,6 +84,10 @@ export class StudentCreationDialogComponent implements OnInit {
     { id: 'health', label: 'Dados de Saúde' },
   ];
   activeTab = 'personal';
+  stepValidationErrors: string[] = [];
+  apiErrorMessage: string | null = null;
+  apiFieldErrorList: string[] = [];
+  isSubmitting = false;
 
   studentForm = new FormGroup({
     personData: new FormGroup({
@@ -101,7 +110,7 @@ export class StudentCreationDialogComponent implements OnInit {
       documents: new FormArray([
         new FormGroup({
           documentTypeId: new FormControl(1),
-          documentNumber: new FormControl(''),
+          documentNumber: new FormControl('', [cpfValidator()]),
         }),
         new FormGroup({
           documentTypeId: new FormControl(2),
@@ -179,135 +188,276 @@ export class StudentCreationDialogComponent implements OnInit {
     })) as DwellingType[];
   }
 
-  onTabChange(tabId: string) {
-    this.activeTab = tabId;
+  get currentStepIndex(): number {
+    return this.tabs.findIndex((t) => t.id === this.activeTab);
+  }
+
+  get isFirstStep(): boolean {
+    return this.currentStepIndex <= 0;
+  }
+
+  get isLastStep(): boolean {
+    return this.currentStepIndex === this.tabs.length - 1;
+  }
+
+  onTabChange(tabId: string): void {
+    const targetIndex = this.tabs.findIndex((t) => t.id === tabId);
+    if (targetIndex < 0) return;
+
+    if (targetIndex <= this.currentStepIndex || this.validateStep(this.activeTab)) {
+      this.stepValidationErrors = [];
+      this.activeTab = tabId;
+    }
+  }
+
+  previousStep(): void {
+    if (!this.isFirstStep) {
+      this.stepValidationErrors = [];
+      this.activeTab = this.tabs[this.currentStepIndex - 1].id;
+    }
+  }
+
+  nextStep(): void {
+    if (this.validateStep(this.activeTab) && !this.isLastStep) {
+      this.stepValidationErrors = [];
+      this.activeTab = this.tabs[this.currentStepIndex + 1].id;
+    }
+  }
+
+  onDocumentNumberInput(index: number, event: Event): void {
+    const docGroup = (this.studentForm.get('personData.documents') as FormArray).at(index);
+    if (docGroup.get('documentTypeId')?.value !== 1) return;
+
+    const input = event.target as HTMLInputElement;
+    const formatted = formatCpf(input.value);
+    if (formatted !== input.value) {
+      input.value = formatted;
+    }
+    docGroup.get('documentNumber')?.setValue(formatted, { emitEvent: false });
+  }
+
+  onZipCodeInput(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const formatted = formatCep(input.value);
+    if (formatted !== input.value) {
+      input.value = formatted;
+    }
+    this.studentForm.get('personData.address.zipCode')?.setValue(formatted, { emitEvent: false });
+  }
+
+  isControlInvalid(path: string): boolean {
+    const control = this.studentForm.get(path);
+    return Boolean(control && control.invalid && (control.touched || control.dirty));
+  }
+
+  isDocumentInvalid(index: number): boolean {
+    const control = (this.studentForm.get('personData.documents') as FormArray)
+      .at(index)
+      ?.get('documentNumber');
+    return Boolean(control && control.invalid && (control.touched || control.dirty));
+  }
+
+  validateStep(stepId: string): boolean {
+    const errors: string[] = [];
+
+    if (stepId === 'personal') {
+      const personGroup = this.studentForm.get('personData') as FormGroup;
+      personGroup.markAllAsTouched();
+
+      if (personGroup.get('name')?.invalid) {
+        errors.push('Nome Completo (obrigatório)');
+      }
+      if (personGroup.get('birthDate')?.invalid) {
+        errors.push('Data de Nascimento (obrigatória)');
+      }
+      const cpfControl = (personGroup.get('documents') as FormArray).at(0)?.get('documentNumber');
+      if (cpfControl?.errors?.['invalidCpf']) {
+        errors.push('CPF do estudante inválido');
+      }
+    } else if (stepId === 'subscribe') {
+      const enrollmentGroup = this.studentForm.get('enrollmentData') as FormGroup;
+      enrollmentGroup.markAllAsTouched();
+
+      if (enrollmentGroup.get('enrollmentDate')?.invalid) {
+        errors.push('Data de Matrícula (obrigatória)');
+      }
+    } else if (stepId === 'family') {
+      if (this.guardians.length === 0) {
+        errors.push('Pelo menos um Responsável Legal (obrigatório)');
+      }
+    }
+
+    this.stepValidationErrors = errors;
+    return errors.length === 0;
+  }
+
+  private validateAllSteps(): boolean {
+    for (const tab of this.tabs) {
+      if (!this.validateStep(tab.id)) {
+        this.activeTab = tab.id;
+        return false;
+      }
+    }
+    return true;
   }
 
   onSubmit() {
-    if (this.studentForm.valid) {
-      const formValue = this.studentForm.getRawValue();
+    this.apiErrorMessage = null;
+    this.apiFieldErrorList = [];
 
-      // 1. Criar Guardiões primeiro usando GuardianService
-      const guardianObservables = formValue.guardians.map((guardianForm: any) => {
-        return this.guardianService.createGuardian(guardianForm).pipe(
-            map(createdGuardian => ({
-                guardianId: createdGuardian.id,
-                kinshipId: guardianForm.kinshipDegreeId
-            }))
-        );
-      });
-
-      const guardians$ = guardianObservables.length > 0 ? forkJoin(guardianObservables) : of([]);
-
-      guardians$.pipe(
-        switchMap((createdGuardians: any[]) => {
-            // 2. Montar DTO do Estudante
-            const createDto: any = {
-                person: {
-                    personName: formValue.personData.name,
-                    birthDate: formValue.personData.birthDate,
-                    sexId: formValue.personData.sexId,
-                    fatherName: formValue.personData.fatherName,
-                    motherName: formValue.personData.motherName,
-                    raceId: formValue.personData.raceId,
-                    naturalnessId: formValue.personData.naturalnessId,
-                    address: {
-                        street: formValue.personData.address.street,
-                        streetNumber: formValue.personData.address.number,
-                        complement: formValue.personData.address.complement,
-                        neighborhood: formValue.personData.address.neighborhood,
-                        city: formValue.personData.address.city,
-                        uf: formValue.personData.address.state,
-                        cep: formValue.personData.address.zipCode
-                    },
-                    contact: {
-                        telephone: '',
-                        mobilePhone: '',
-                        hasWhatsApp: false,
-                        email: ''
-                    },
-                    documents: formValue.personData.documents.map((doc: any) => ({
-                        documentTypeId: doc.documentTypeId,
-                        number: doc.documentNumber
-                    })),
-                    education: {
-                        institution: formValue.personData.education.institutionName,
-                        periodId: formValue.personData.education.academicPeriodId,
-                        educationLevelId: formValue.personData.education.studyLevelId,
-                        educationStatusId: formValue.personData.education.educationStatusId
-                    }
-                },
-                studentData: {
-                    registrationOriginId: formValue.enrollmentData.enrollmentOrigin,
-                    periodId: formValue.enrollmentData.periodId,
-                    hasTransportAutonomy: formValue.enrollmentData.accompaniedStatus,
-                    transportResponsibleName: formValue.enrollmentData.transportGuardianName
-                },
-                guardians: createdGuardians,
-                registrationDate: formValue.enrollmentData.enrollmentDate,
-
-                // Mapeamento de HealthData
-                healthData: {
-                    ubsReference: formValue.healthData.ubsName,
-                    wearsGlasses: formValue.healthData.flagUseGlasses,
-                    infoExpirationDate: new Date(new Date().setFullYear(new Date().getFullYear() + 1)), // Default: 1 ano
-
-                    // medicalNotes -> medications (StudentMedication)
-                    medications: formValue.healthData.medicalNotes.map((n: any) => ({
-                        medicationName: n.medicationName,
-                        frequency: n.frequency,
-                        dosage: n.dosage
-                    })),
-
-                    // medicalTreatments -> treatments (MedicalTreatment)
-                    treatments: formValue.healthData.medicalTreatments.map((t: any) => ({
-                        treatmentDescription: t.description,
-                        observations: t.observations,
-                        monitoringLocationId: t.monitoringLocationId
-                    }))
-                },
-
-                // Mapeamento de DwellingCondition
-                dwellingCondition: {
-                    parentsMaritalStatusId: formValue.dwellingCondition.parentsMaritalStatusId,
-                    keepsContactWithSpouse: formValue.dwellingCondition.hasSeparatedParentContact,
-                    staysAloneAtHome: formValue.dwellingCondition.staysHomeAlone,
-                    description: formValue.dwellingCondition.description,
-                    family: {
-                        domicileTypeId: formValue.dwellingCondition.family.typeDwellingId,
-                        referenceCras: formValue.dwellingCondition.family.crasName,
-                        members: formValue.dwellingCondition.family.familyMembers.map((m: any) => ({
-                            name: m.name,
-                            profession: m.profession,
-                            monthlyIncome: m.income,
-                            kinshipId: m.kinshipDegreeId
-                        }))
-                    }
-                }
-            };
-
-            return this.studentService.createStudent(createDto);
-        })
-      ).subscribe({
-        next: () => {
-            alert('Estudante criado com sucesso!');
-            this.dialogRef.close(true);
-        },
-        error: (err) => {
-            console.error('Erro ao criar estudante', err);
-            alert('Erro ao criar estudante. Verifique os dados e tente novamente.');
-        }
-      });
+    if (this.isSubmitting) {
+      return;
     }
+
+    if (!this.validateAllSteps() || !this.studentForm.valid) {
+      return;
+    }
+
+    const formValue = this.studentForm.getRawValue();
+    this.isSubmitting = true;
+
+    // 1. Criar Guardiões primeiro usando GuardianService
+    const guardianObservables = formValue.guardians.map((guardianForm: any) => {
+      return this.guardianService.createGuardian(guardianForm).pipe(
+          map(createdGuardian => ({
+              guardianId: createdGuardian.id,
+              kinshipId: guardianForm.kinshipDegreeId
+          }))
+      );
+    });
+
+    const guardians$ = guardianObservables.length > 0 ? forkJoin(guardianObservables) : of([]);
+
+    guardians$.pipe(
+      switchMap((createdGuardians: any[]) => {
+          // 2. Montar DTO do Estudante
+          const createDto: any = {
+              person: {
+                  personName: formValue.personData.name,
+                  birthDate: formValue.personData.birthDate,
+                  sexId: formValue.personData.sexId,
+                  fatherName: formValue.personData.fatherName,
+                  motherName: formValue.personData.motherName,
+                  raceId: formValue.personData.raceId,
+                  naturalnessId: formValue.personData.naturalnessId,
+                  address: {
+                      street: formValue.personData.address.street,
+                      streetNumber: formValue.personData.address.number,
+                      complement: formValue.personData.address.complement,
+                      neighborhood: formValue.personData.address.neighborhood,
+                      city: formValue.personData.address.city,
+                      uf: formValue.personData.address.state,
+                      cep: formValue.personData.address.zipCode
+                  },
+                  contact: {
+                      telephone: '',
+                      mobilePhone: '',
+                      hasWhatsApp: false,
+                      email: ''
+                  },
+                  documents: formValue.personData.documents.map((doc: any) => ({
+                      documentTypeId: doc.documentTypeId,
+                      number: doc.documentNumber
+                  })),
+                  education: {
+                      institution: formValue.personData.education.institutionName,
+                      periodId: formValue.personData.education.academicPeriodId,
+                      educationLevelId: formValue.personData.education.studyLevelId,
+                      educationStatusId: formValue.personData.education.educationStatusId
+                  }
+              },
+              studentData: {
+                  registrationOriginId: formValue.enrollmentData.enrollmentOrigin,
+                  periodId: formValue.enrollmentData.periodId,
+                  hasTransportAutonomy: formValue.enrollmentData.accompaniedStatus,
+                  transportResponsibleName: formValue.enrollmentData.transportGuardianName
+              },
+              guardians: createdGuardians,
+              registrationDate: formValue.enrollmentData.enrollmentDate,
+
+              // Mapeamento de HealthData
+              healthData: {
+                  ubsReference: formValue.healthData.ubsName,
+                  wearsGlasses: formValue.healthData.flagUseGlasses,
+                  infoExpirationDate: new Date(new Date().setFullYear(new Date().getFullYear() + 1)), // Default: 1 ano
+
+                  // medicalNotes -> medications (StudentMedication)
+                  medications: formValue.healthData.medicalNotes.map((n: any) => ({
+                      medicationName: n.medicationName,
+                      frequency: n.frequency,
+                      dosage: n.dosage
+                  })),
+
+                  // medicalTreatments -> treatments (MedicalTreatment)
+                  treatments: formValue.healthData.medicalTreatments.map((t: any) => ({
+                      treatmentDescription: t.description,
+                      observations: t.observations,
+                      monitoringLocationId: t.monitoringLocationId
+                  }))
+              },
+
+              // Mapeamento de DwellingCondition
+              dwellingCondition: {
+                  parentsMaritalStatusId: formValue.dwellingCondition.parentsMaritalStatusId,
+                  keepsContactWithSpouse: formValue.dwellingCondition.hasSeparatedParentContact,
+                  staysAloneAtHome: formValue.dwellingCondition.staysHomeAlone,
+                  description: formValue.dwellingCondition.description,
+                  family: {
+                      domicileTypeId: formValue.dwellingCondition.family.typeDwellingId,
+                      referenceCras: formValue.dwellingCondition.family.crasName,
+                      members: formValue.dwellingCondition.family.familyMembers.map((m: any) => ({
+                          name: m.name,
+                          profession: m.profession,
+                          monthlyIncome: m.income,
+                          kinshipId: m.kinshipDegreeId
+                      }))
+                  }
+              }
+          };
+
+          return this.studentService.createStudent(createDto);
+      }),
+      finalize(() => {
+        this.isSubmitting = false;
+      })
+    ).subscribe({
+      next: () => {
+          alert('Estudante criado com sucesso!');
+          this.dialogRef.close(true);
+      },
+      error: (err) => {
+          console.error('Erro ao criar estudante', err);
+          const parsed = parseApiError(err);
+          this.apiErrorMessage = parsed.message;
+          this.apiFieldErrorList = parsed.fieldErrors
+            ? Object.entries(parsed.fieldErrors).map(([field, msg]) => `${field}: ${msg}`)
+            : [];
+      }
+    });
   }
 
   addGuardian(): void {
     const formConfig: FormField[] = [
       { name: 'name', label: 'Nome Completo', type: 'text', required: true },
       { name: 'birthDate', label: 'Data de Nascimento', type: 'date', required: true },
-      { name: 'phone', label: 'Telefone', type: 'text', required: true },
+      {
+        name: 'phone',
+        label: 'Telefone',
+        type: 'text',
+        required: true,
+        mask: 'phone',
+        placeholder: '(00) 00000-0000',
+        validators: [phoneValidator()],
+      },
       { name: 'email', label: 'E-mail', type: 'text', required: false },
-      { name: 'cpf', label: 'CPF', type: 'text' },
+      {
+        name: 'cpf',
+        label: 'CPF',
+        type: 'text',
+        mask: 'cpf',
+        placeholder: '000.000.000-00',
+        validators: [cpfValidator()],
+      },
       {
         name: 'kinshipDegreeId',
         label: 'Grau de Parentesco',
