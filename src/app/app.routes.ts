@@ -61,6 +61,11 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./modules/admin/pages/users/users.component').then((m) => m.UsersComponent),
       },
+      {
+        path: 'reports',
+        loadComponent: () =>
+          import('./modules/reports/pages/reports-builder/reports-builder.component').then((m) => m.ReportsBuilderComponent),
+      },
     ]
   },
   // Rota coringa para redirecionar qualquer URL desconhecida para o login ou dashboard

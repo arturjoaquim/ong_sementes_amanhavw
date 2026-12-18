@@ -208,6 +208,11 @@ html {
     @apply text-gray-400;
   }
 
+  .app-select .ng-has-value .ng-placeholder,
+  .app-select.ng-select-filtered .ng-placeholder {
+    display: none;
+  }
+
   /* TEXTO DO ITEM SELECIONADO */
   .app-select .ng-value {
     @apply text-gray-900 /*font-medium*/;
