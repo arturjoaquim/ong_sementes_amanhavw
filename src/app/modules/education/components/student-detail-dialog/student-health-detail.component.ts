@@ -1,8 +1,8 @@
-import { Component, Input, WritableSignal, inject } from '@angular/core';
+import { Component, Input, WritableSignal, effect, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Dialog } from '@angular/cdk/dialog';
 import { CardComponent } from '../../../../shared/components/card/card.component';
-import { Student, StudentMedicalTreatment } from '../../types/student.type';
+import { Student, StudentMedicalTreatment, StudentMedication } from '../../types/student.type';
 import {
   AccordionBodyComponent,
   AccordionComponent,
@@ -21,6 +21,8 @@ import { MedicalLocation, MedicalLocationMap } from '../../../../shared/utils/lo
 import { StudentService } from '../../services/student.service';
 import { StudentHealthService } from '../../services/student-health.service';
 import { FormField } from '../../../../shared/types/form-field.type';
+import { PaginationComponent } from '../../../../shared/components/pagination/pagination.component';
+import { createPaginationState } from '../../../../shared/utils/pagination-state';
 
 @Component({
   selector: 'app-student-health-detail',
@@ -34,6 +36,7 @@ import { FormField } from '../../../../shared/types/form-field.type';
     DetailFieldComponent,
     SectionHeaderComponent,
     ButtonDirective,
+    PaginationComponent,
   ],
   templateUrl: './student-health-detail.component.html',
 })
@@ -42,6 +45,28 @@ export class StudentHealthDetailComponent {
   private dialog = inject(Dialog);
   private studentService = inject(StudentService);
   private studentHealthService = inject(StudentHealthService);
+  private lastLoadedStudentId: number | null = null;
+
+  readonly medicationsPagination = createPaginationState<StudentMedication>({
+    pageSize: 5,
+    fetcher: (page, size) => this.studentHealthService.getMedications(this.student().id, page, size),
+  });
+
+  readonly treatmentsPagination = createPaginationState<StudentMedicalTreatment>({
+    pageSize: 5,
+    fetcher: (page, size) => this.studentHealthService.getTreatments(this.student().id, page, size),
+  });
+
+  constructor() {
+    effect(() => {
+      const studentId = this.student()?.id;
+      if (studentId && studentId !== this.lastLoadedStudentId) {
+        this.lastLoadedStudentId = studentId;
+        this.medicationsPagination.loadPage(0);
+        this.treatmentsPagination.loadPage(0);
+      }
+    });
+  }
 
   icons = {
     house: House,
@@ -76,7 +101,7 @@ export class StudentHealthDetailComponent {
             this.studentHealthService.addMedication(this.student().id, result).subscribe({
                 next: () => {
                     alert('Medicamento adicionado com sucesso!');
-                    this.studentService.getStudentDetailsById(this.student().id).subscribe(s => this.student.set(s));
+                    this.medicationsPagination.reload();
                 },
                 error: (err) => {
                     console.error('Erro ao adicionar medicamento', err);
@@ -122,7 +147,7 @@ export class StudentHealthDetailComponent {
             this.studentHealthService.addTreatment(this.student().id, result).subscribe({
                 next: () => {
                     alert('Tratamento adicionado com sucesso!');
-                    this.studentService.getStudentDetailsById(this.student().id).subscribe(s => this.student.set(s));
+                    this.treatmentsPagination.reload();
                 },
                 error: (err) => {
                     console.error('Erro ao adicionar tratamento', err);
@@ -151,7 +176,7 @@ export class StudentHealthDetailComponent {
             this.studentHealthService.updateMedication(this.student().id, medication.id, result).subscribe({
                 next: () => {
                     alert('Medicamento atualizado com sucesso!');
-                    this.studentService.getStudentDetailsById(this.student().id).subscribe(s => this.student.set(s));
+                    this.medicationsPagination.reload();
                 },
                 error: (err) => {
                     console.error('Erro ao atualizar medicamento', err);
@@ -167,7 +192,7 @@ export class StudentHealthDetailComponent {
         this.studentHealthService.removeMedication(this.student().id, medicationId).subscribe({
             next: () => {
                 alert('Medicamento removido com sucesso!');
-                this.studentService.getStudentDetailsById(this.student().id).subscribe(s => this.student.set(s));
+                this.medicationsPagination.reload();
             },
             error: (err) => {
                 console.error('Erro ao remover medicamento', err);
@@ -218,7 +243,7 @@ export class StudentHealthDetailComponent {
             this.studentHealthService.updateTreatment(this.student().id, treatment.id, result).subscribe({
                 next: () => {
                     alert('Tratamento atualizado com sucesso!');
-                    this.studentService.getStudentDetailsById(this.student().id).subscribe(s => this.student.set(s));
+                    this.treatmentsPagination.reload();
                 },
                 error: (err) => {
                     console.error('Erro ao atualizar tratamento', err);
@@ -234,7 +259,7 @@ export class StudentHealthDetailComponent {
         this.studentHealthService.removeTreatment(this.student().id, treatmentId).subscribe({
             next: () => {
                 alert('Tratamento removido com sucesso!');
-                this.studentService.getStudentDetailsById(this.student().id).subscribe(s => this.student.set(s));
+                this.treatmentsPagination.reload();
             },
             error: (err) => {
                 console.error('Erro ao remover tratamento', err);

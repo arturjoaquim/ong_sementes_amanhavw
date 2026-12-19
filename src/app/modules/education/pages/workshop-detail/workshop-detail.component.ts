@@ -43,10 +43,12 @@ export class WorkshopDetailComponent implements OnInit {
 
   workshop = signal<Workshop | null>(null);
   readonly sessionsPagination = createPaginationState<WorkshopSession>({
+    pageSize: 5,
     fetcher: (page, size) =>
       this.workshopService.getWorkshopSessions(this.workshop()!.id, page, size),
   });
   readonly enrollmentsPagination = createPaginationState<WorkshopParticipant>({
+    pageSize: 5,
     fetcher: (page, size) =>
       this.workshopService.getWorkshopEnrollments(this.workshop()!.id, page, size),
   });

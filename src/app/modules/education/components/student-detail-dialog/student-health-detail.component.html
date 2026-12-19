@@ -31,8 +31,8 @@
       Medicamentos
     </app-section-header>
     <div class="space-y-4">
-      @if (student().healthData?.medications?.length) {
-        @for (medication of student().healthData!.medications; track medication.id) {
+      @if (medicationsPagination.items().length) {
+        @for (medication of medicationsPagination.items(); track medication.id) {
           <app-accordion-item
             [isOpen]="openMedicationIndex === $index"
             (toggled)="toggleMedication($index)"
@@ -69,6 +69,7 @@
       } @else {
         <p class="text-sm text-gray-600">Nenhum medicamento registrado.</p>
       }
+      <app-pagination [state]="medicationsPagination" />
     </div>
     <div class="flex justify-end">
       <button appButton (click)="addMedication()" class="cursor-pointer" variant="outline">
@@ -82,9 +83,9 @@
       Tratamentos Médicos
     </app-section-header>
     <div class="space-y-4">
-      @if (student().healthData?.treatments?.length) {
+      @if (treatmentsPagination.items().length) {
         @for (
-          treatment of student().healthData!.treatments;
+          treatment of treatmentsPagination.items();
           track treatment.id
         ) {
           <app-accordion-item
@@ -117,6 +118,7 @@
       } @else {
         <p class="text-sm text-gray-600">Nenhum tratamento médico registrado.</p>
       }
+      <app-pagination [state]="treatmentsPagination" />
     </div>
     <div class="flex justify-end">
       <button appButton (click)="addTreatment()" class="cursor-pointer" variant="outline">
