@@ -5,13 +5,22 @@ import { EmployeePreview } from '../../types/employee-preview.type';
 import { CommonModule } from '@angular/common';
 import { ButtonDirective } from '../../../../shared/directives/button.directive';
 import { BadgeComponent } from '../../../../shared/components/badge/badge.component';
+import { PaginationComponent } from '../../../../shared/components/pagination/pagination.component';
 import { PositionTypeMap } from '../../../../shared/utils/lookup.enums';
+import { PaginationState } from '../../../../shared/utils/pagination-state';
 
 @Component({
   selector: 'app-employee-list',
   templateUrl: './employee-list.component.html',
   standalone: true,
-  imports: [CommonModule, LucideAngularModule, ButtonDirective, CardComponent, BadgeComponent],
+  imports: [
+    CommonModule,
+    LucideAngularModule,
+    ButtonDirective,
+    CardComponent,
+    BadgeComponent,
+    PaginationComponent,
+  ],
 })
 export class EmployeeListComponent {
   icons = {
@@ -21,7 +30,7 @@ export class EmployeeListComponent {
     phone: Phone,
   };
 
-  employees = input<EmployeePreview[]>([]);
+  pagination = input.required<PaginationState<EmployeePreview>>();
   viewEmployeeDetail = output<EmployeePreview>();
 
   viewDetails(employee: EmployeePreview) {

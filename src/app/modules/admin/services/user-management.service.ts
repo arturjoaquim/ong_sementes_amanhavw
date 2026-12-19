@@ -1,8 +1,9 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { CreateUserDTO, SystemUser, UpdateUserDTO } from '../types/user-management.type';
+import { PagedResponse } from '../../../shared/types/paged-response.type';
 
 @Injectable({
   providedIn: 'root',
@@ -11,8 +12,14 @@ export class UserManagementService {
   private http = inject(HttpClient);
   private apiUrl = `${environment.apiUrl}/users`;
 
-  getAll(): Observable<SystemUser[]> {
-    return this.http.get<SystemUser[]>(this.apiUrl, { withCredentials: true });
+  getAll(page = 0, size = 10): Observable<PagedResponse<SystemUser>> {
+    const params = new HttpParams()
+      .set('page', page.toString())
+      .set('size', size.toString());
+    return this.http.get<PagedResponse<SystemUser>>(this.apiUrl, {
+      params,
+      withCredentials: true,
+    });
   }
 
   getById(id: number): Observable<SystemUser> {

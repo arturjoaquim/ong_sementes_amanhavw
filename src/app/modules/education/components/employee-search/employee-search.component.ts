@@ -9,6 +9,7 @@ import { EmployeePreview } from '../../types/employee-preview.type';
 import { ButtonDirective } from '../../../../shared/directives/button.directive';
 import { EmployeeFilterDialogComponent } from '../employee-filter-dialog/employee-filter-dialog.component';
 import { ActivatedRoute, Router } from '@angular/router';
+import { PagedResponse } from '../../../../shared/types/paged-response.type';
 
 @Component({
   selector: 'app-employee-search',
@@ -24,7 +25,7 @@ import { ActivatedRoute, Router } from '@angular/router';
   standalone: true,
 })
 export class EmployeeSearchComponent implements OnInit {
-  searchCompleted = output<EmployeePreview[]>();
+  searchCompleted = output<PagedResponse<EmployeePreview>>();
   createEmployee = output<void>();
 
   icons = {
@@ -98,19 +99,26 @@ export class EmployeeSearchComponent implements OnInit {
     });
   }
 
-  search(filters: EmployeeFilters = this.filters(), syncUrl = true) {
+  search(filters: EmployeeFilters = this.filters(), syncUrl = true, page = 0, size = 10) {
     if (syncUrl) {
       this.updateQueryParams(filters);
     }
-    this.employeeService.searchEmployees(filters).subscribe((employees) => {
-      let filtered = employees;
+    this.employeeService.searchEmployees(filters, page, size).subscribe((result) => {
+      let filtered = result.content;
       if (filters.nameSearch) {
         filtered = filtered.filter((e) =>
           e.name.toLowerCase().includes(filters.nameSearch!.toLowerCase()),
         );
       }
-      this.searchCompleted.emit(filtered);
+      this.searchCompleted.emit({
+        ...result,
+        content: filtered,
+      });
     });
+  }
+
+  loadPage(page: number, size = 10) {
+    this.search(this.filters(), false, page, size);
   }
 
   resetFilters() {

@@ -6,13 +6,13 @@
 
   <div page-filters>
     <app-employee-search
-      (searchCompleted)="showListResult($event)"
+      (searchCompleted)="pagination.setResult($event)"
       (createEmployee)="openCreationDialog()"
     ></app-employee-search>
   </div>
 
   <app-employee-list
-    [employees]="employees()"
+    [pagination]="pagination"
     (viewEmployeeDetail)="showEmployeeDetails($event)"
   ></app-employee-list>
 </app-page-layout>

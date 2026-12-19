@@ -93,9 +93,9 @@ export class EmployeeCreationDialogComponent implements OnInit {
   ngOnInit() {
       this.positionsOptions = Object.values(PositionTypeMap).map((position) => (
         {id: position.id, name: position.name}));
-      this.userService.getAll().subscribe({
-        next: (users) => {
-          this.usersOptions = users.filter((u) => u.active && !u.employeeId);
+      this.userService.getAll(0, 100).subscribe({
+        next: (res) => {
+          this.usersOptions = res.content.filter((u) => u.active && !u.employeeId);
         },
         error: () => {
           this.usersOptions = [];

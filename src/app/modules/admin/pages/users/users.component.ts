@@ -13,12 +13,15 @@ import {
   X,
 } from 'lucide-angular';
 import { MessageService } from 'primeng/api';
+import { tap, catchError, EMPTY } from 'rxjs';
 import { PageLayoutComponent } from '../../../../shared/components/page-layout/page-layout.component';
 import { TabsComponent } from '../../../../shared/components/tab/tabs.component';
 import { CardComponent } from '../../../../shared/components/card/card.component';
 import { BadgeComponent } from '../../../../shared/components/badge/badge.component';
+import { PaginationComponent } from '../../../../shared/components/pagination/pagination.component';
 import { ButtonDirective } from '../../../../shared/directives/button.directive';
 import { Tab } from '../../../../shared/types/tab.type';
+import { createPaginationState } from '../../../../shared/utils/pagination-state';
 import { UserManagementService } from '../../services/user-management.service';
 import { AccessGroupService } from '../../services/access-group.service';
 import { AccessGroup, SystemUser } from '../../types/user-management.type';
@@ -34,6 +37,7 @@ import { AccessGroup, SystemUser } from '../../types/user-management.type';
     TabsComponent,
     CardComponent,
     BadgeComponent,
+    PaginationComponent,
     ButtonDirective,
   ],
   templateUrl: './users.component.html',
@@ -60,8 +64,35 @@ export class UsersComponent implements OnInit {
   ];
   activeTab = signal<string>('users');
 
-  users = signal<SystemUser[]>([]);
-  roles = signal<AccessGroup[]>([]);
+  readonly usersPagination = createPaginationState<SystemUser>({
+    fetcher: (page, size) =>
+      this.userService.getAll(page, size).pipe(
+        tap(() => this.loading.set(false)),
+        catchError(() => {
+          this.loading.set(false);
+          this.messageService.add({
+            severity: 'error',
+            summary: 'Erro',
+            detail: 'Não foi possível carregar os usuários.',
+          });
+          return EMPTY;
+        }),
+      ),
+  });
+  readonly rolesPagination = createPaginationState<AccessGroup>({
+    fetcher: (page, size) =>
+      this.accessGroupService.getAll(page, size).pipe(
+        catchError(() => {
+          this.messageService.add({
+            severity: 'error',
+            summary: 'Erro',
+            detail: 'Não foi possível carregar as roles.',
+          });
+          return EMPTY;
+        }),
+      ),
+  });
+  availableRoles = signal<AccessGroup[]>([]);
   loading = signal<boolean>(false);
 
   // Modal Usuário
@@ -80,23 +111,11 @@ export class UsersComponent implements OnInit {
 
   loadAll(): void {
     this.loading.set(true);
-    this.userService.getAll().subscribe({
-      next: (data) => {
-        this.users.set(data);
-        this.loading.set(false);
-      },
-      error: () => {
-        this.loading.set(false);
-        this.messageService.add({
-          severity: 'error',
-          summary: 'Erro',
-          detail: 'Não foi possível carregar os usuários.',
-        });
-      },
-    });
+    this.usersPagination.loadPage(0);
+    this.rolesPagination.loadPage(0);
 
-    this.accessGroupService.getAll().subscribe({
-      next: (data) => this.roles.set(data),
+    this.accessGroupService.getAll(0, 100).subscribe({
+      next: (data) => this.availableRoles.set(data.content),
       error: () => {
         this.messageService.add({
           severity: 'error',

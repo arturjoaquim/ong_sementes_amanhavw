@@ -69,7 +69,7 @@
             <div>
               <p class="text-xs text-muted-foreground">Matriculados Atualmente</p>
               <p class="text-base font-semibold text-foreground mt-0.5">
-                {{ currentWorkshop.enrolledStudents ? currentWorkshop.enrolledStudents.length : 0 }}
+                {{ enrollmentsPagination.totalElements() }}
               </p>
             </div>
           </div>
@@ -93,7 +93,7 @@
         </div>
 
         <div class="space-y-2">
-          @for (student of currentWorkshop.enrolledStudents; track student.id) {
+          @for (student of enrollmentsPagination.items(); track student.id) {
             <div class="flex items-center justify-between p-3 bg-muted/40 hover:bg-muted/60 transition-colors rounded-lg border border-border">
               <div class="flex items-center gap-3">
                 <div class="bg-blue-100 p-2 rounded-full">
@@ -115,6 +115,10 @@
           } @empty {
             <p class="text-sm text-muted-foreground italic text-center py-6">Nenhum aluno matriculado nesta oficina.</p>
           }
+        </div>
+
+        <div class="mt-4">
+          <app-pagination [state]="enrollmentsPagination" />
         </div>
       </app-card>
 
