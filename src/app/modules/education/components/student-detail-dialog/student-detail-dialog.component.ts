@@ -20,6 +20,7 @@ import { StudentGeneralDetailComponent } from './student-general-detail.componen
 import { StudentFamilyDetailComponent } from './student-family-detail.component';
 import { StudentHealthDetailComponent } from './student-health-detail.component';
 import { StudentAcademicDetailComponent } from './student-academic-detail.component';
+import { StudentEnrollmentDetailComponent } from './student-enrollment-detail.component';
 import { StudentSocialDetailComponent } from './student-social-detail.component';
 import {PeriodMap, SchoolGradeMap} from '../../../../shared/utils/lookup.enums';
 
@@ -40,6 +41,7 @@ import {PeriodMap, SchoolGradeMap} from '../../../../shared/utils/lookup.enums';
     StudentFamilyDetailComponent,
     StudentHealthDetailComponent,
     StudentAcademicDetailComponent,
+    StudentEnrollmentDetailComponent,
     StudentSocialDetailComponent,
     TabsComponent,
   ],
@@ -54,6 +56,7 @@ export class StudentDetailDialogComponent {
 
   public dialogTabs: Tab[] = [
     { id: 'general', label: 'Dados Gerais' },
+    { id: 'enrollment', label: 'Matrícula e Oficinas' },
     { id: 'family', label: 'Família' },
     { id: 'health', label: 'Saúde' },
     { id: 'academic', label: 'Acadêmico' },

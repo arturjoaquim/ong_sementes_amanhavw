@@ -66,6 +66,11 @@
       <app-student-general-detail [student]="student"></app-student-general-detail>
     }
 
+    <!-- Tab: Matrícula e Oficinas -->
+    @if (activeTab === 'enrollment') {
+      <app-student-enrollment-detail [student]="student"></app-student-enrollment-detail>
+    }
+
     <!-- Tab: Família -->
     @if (activeTab === 'family') {
       <app-student-family-detail [student]="student"></app-student-family-detail>
