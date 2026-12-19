@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { FormField } from '../../types/form-field.type';
 import { NgSelectModule } from '@ng-select/ng-select';
+import { formatCep, formatCpf, formatPhone } from '../../utils/brazilian-masks.util';
 
 @Component({
   selector: 'app-dynamic-form',
@@ -15,6 +16,9 @@ import { NgSelectModule } from '@ng-select/ng-select';
           <div class="flex flex-col">
             <label [for]="field.name" class="app-label text-sm font-medium text-gray-700 mb-1">
               {{ field.label }}
+              @if (field.required) {
+                <span class="text-red-500">*</span>
+              }
             </label>
 
             @switch (field.type) {
@@ -23,7 +27,10 @@ import { NgSelectModule } from '@ng-select/ng-select';
                   [id]="field.name"
                   type="text"
                   [formControlName]="field.name"
+                  [placeholder]="field.placeholder ?? ''"
+                  (input)="onMaskedInput(field, $event)"
                   class="app-input"
+                  [class.!border-red-500]="isFieldInvalid(field.name)"
                 />
               }
               @case ('date') {
@@ -32,6 +39,7 @@ import { NgSelectModule } from '@ng-select/ng-select';
                   type="date"
                   [formControlName]="field.name"
                   class="form-input app-input"
+                  [class.!border-red-500]="isFieldInvalid(field.name)"
                 />
               }
               @case ('select') {
@@ -47,6 +55,9 @@ import { NgSelectModule } from '@ng-select/ng-select';
                 >
                 </ng-select>
               }
+            }
+            @if (isFieldInvalid(field.name)) {
+              <span class="text-xs text-red-600 mt-1">{{ getFieldError(field.name) }}</span>
             }
           </div>
         }
@@ -66,7 +77,10 @@ export class DynamicFormComponent implements OnInit {
     const controls: Record<string, any> = {};
     const data = this.initialData();
     for (const field of this.formConfig()) {
-      const validators = field.required ? [Validators.required] : [];
+      const validators = [
+        ...(field.required ? [Validators.required] : []),
+        ...(field.validators ?? []),
+      ];
       let value = data ? data[field.name] : '';
 
       if (field.type === 'date' && value instanceof Date) {
@@ -76,6 +90,34 @@ export class DynamicFormComponent implements OnInit {
       controls[field.name] = [value, validators];
     }
     this.form = this.fb.group(controls);
+  }
+
+  onMaskedInput(field: FormField, event: Event): void {
+    if (!field.mask) return;
+    const input = event.target as HTMLInputElement;
+    let formatted = input.value;
+    if (field.mask === 'cpf') formatted = formatCpf(input.value);
+    else if (field.mask === 'phone') formatted = formatPhone(input.value);
+    else if (field.mask === 'cep') formatted = formatCep(input.value);
+
+    if (formatted !== input.value) {
+      input.value = formatted;
+    }
+    this.form.get(field.name)?.setValue(formatted, { emitEvent: false });
+  }
+
+  isFieldInvalid(name: string): boolean {
+    const control = this.form.get(name);
+    return Boolean(control && control.invalid && (control.touched || control.dirty));
+  }
+
+  getFieldError(name: string): string {
+    const errors = this.form.get(name)?.errors;
+    if (!errors) return '';
+    if (errors['required']) return 'Campo obrigatório.';
+    if (errors['invalidCpf']) return 'CPF inválido.';
+    if (errors['invalidPhone']) return 'Telefone inválido. Use (00) 0000-0000 ou (00) 00000-0000.';
+    return 'Valor inválido.';
   }
 
   private formatDateForInput(date: Date): string {
