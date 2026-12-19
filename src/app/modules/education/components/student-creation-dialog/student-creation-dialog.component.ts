@@ -92,43 +92,43 @@ export class StudentCreationDialogComponent implements OnInit {
     personData: new FormGroup({
       name: new FormControl('', [Validators.required]),
       birthDate: new FormControl('', [Validators.required]),
-      sexId: new FormControl<number | null>(null),
+      sexId: new FormControl<number | null>(null, [Validators.required]),
       fatherName: new FormControl(''),
       motherName: new FormControl(''),
-      raceId: new FormControl<number | null>(null),
+      raceId: new FormControl<number | null>(null, [Validators.required]),
       naturalnessId: new FormControl<number | null>(null),
       address: new FormGroup({
-        street: new FormControl(''),
-        number: new FormControl(''),
+        street: new FormControl('', [Validators.required]),
+        number: new FormControl('', [Validators.required]),
         complement: new FormControl(''),
-        neighborhood: new FormControl(''),
-        city: new FormControl(''),
-        state: new FormControl(''),
-        zipCode: new FormControl(''),
+        neighborhood: new FormControl('', [Validators.required]),
+        city: new FormControl('', [Validators.required]),
+        state: new FormControl('', [Validators.required]),
+        zipCode: new FormControl('', [Validators.required]),
       }),
       documents: new FormArray([
         new FormGroup({
           documentTypeId: new FormControl(1),
-          documentNumber: new FormControl('', [cpfValidator()]),
+          documentNumber: new FormControl('', [Validators.required, cpfValidator()]),
         }),
         new FormGroup({
           documentTypeId: new FormControl(2),
-          documentNumber: new FormControl(''),
+          documentNumber: new FormControl('', [Validators.required]),
         }),
       ]),
       education: new FormGroup({
-        institutionName: new FormControl(''),
-        studyLevelId: new FormControl<number | null>(null),
-        academicPeriodId: new FormControl<number | null>(null),
-        educationStatusId: new FormControl<number | null>(null),
+        institutionName: new FormControl('', [Validators.required]),
+        studyLevelId: new FormControl<number | null>(null, [Validators.required]),
+        academicPeriodId: new FormControl<number | null>(null, [Validators.required]),
+        educationStatusId: new FormControl<number | null>(null, [Validators.required]),
       }),
     }),
     enrollmentData: new FormGroup({
       enrollmentDate: new FormControl('', [Validators.required]),
-      periodId: new FormControl<number | null>(null),
-      enrollmentOrigin: new FormControl(''),
+      periodId: new FormControl<number | null>(null, [Validators.required]),
+      enrollmentOrigin: new FormControl('', [Validators.required]),
       accompaniedStatus: new FormControl(true),
-      transportGuardianName: new FormControl(''),
+      transportGuardianName: new FormControl('', [Validators.required]),
     }),
     healthData: new FormGroup({
       ubsName: new FormControl(''),
@@ -256,20 +256,46 @@ export class StudentCreationDialogComponent implements OnInit {
     return Boolean(control && control.invalid && (control.touched || control.dirty));
   }
 
-  private readonly stepControlPaths: Record<string, string> = {
-    personal: 'personData',
-    subscribe: 'enrollmentData',
-    family: 'guardians',
+  getDocumentError(index: number): string {
+    const docGroup = (this.studentForm.get('personData.documents') as FormArray).at(index);
+    const errors = docGroup?.get('documentNumber')?.errors;
+    if (!errors) return '';
+    if (errors['required']) {
+      return `${this.getDocumentTypeName(docGroup.get('documentTypeId')?.value)} é obrigatório.`;
+    }
+    if (errors['invalidCpf']) return 'CPF inválido.';
+    return 'Documento inválido.';
+  }
+
+  private readonly stepControlPaths: Record<string, string[]> = {
+    personal: [
+      'personData.name',
+      'personData.birthDate',
+      'personData.sexId',
+      'personData.raceId',
+      'personData.address',
+      'personData.documents',
+    ],
+    subscribe: ['enrollmentData'],
+    family: ['guardians'],
+    academic: ['personData.education'],
   };
 
   validateStep(stepId: string): boolean {
-    const path = this.stepControlPaths[stepId];
-    const control = path ? this.studentForm.get(path) : null;
-    if (!control) return true;
+    const paths = this.stepControlPaths[stepId];
+    if (!paths) return true;
 
-    control.markAllAsTouched();
+    let hasInvalid = false;
+    for (const path of paths) {
+      const control = this.studentForm.get(path);
+      if (!control) continue;
+      control.markAllAsTouched();
+      if (control.invalid) {
+        hasInvalid = true;
+      }
+    }
 
-    if (control.invalid) {
+    if (hasInvalid) {
       this.stepValidationErrors = ['Preencha ou corrija os campos destacados antes de continuar.'];
       return false;
     }
