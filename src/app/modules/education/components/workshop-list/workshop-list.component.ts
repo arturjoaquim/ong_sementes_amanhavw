@@ -6,6 +6,7 @@ import { WorkshopPreview } from '../../types/workshop-preview.type';
 import { CommonModule } from '@angular/common';
 import { ButtonDirective } from '../../../../shared/directives/button.directive';
 import { PaginationComponent } from '../../../../shared/components/pagination/pagination.component';
+import { PaginationState } from '../../../../shared/utils/pagination-state';
 
 @Component({
   selector: 'app-workshop-list',
@@ -20,12 +21,8 @@ export class WorkshopListComponent {
     clock: Clock,
   };
 
-  workshops = input<WorkshopPreview[]>([]);
-  page = input<number>(0);
-  totalElements = input<number>(0);
-  totalPages = input<number>(0);
+  pagination = input.required<PaginationState<WorkshopPreview>>();
   viewWorkshopDetail = output<WorkshopPreview>();
-  pageChange = output<number>();
 
   viewDetails(workshop: WorkshopPreview) {
     this.viewWorkshopDetail.emit(workshop);

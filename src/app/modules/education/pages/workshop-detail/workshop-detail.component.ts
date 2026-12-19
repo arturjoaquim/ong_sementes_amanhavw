@@ -15,6 +15,7 @@ import { DynamicFormDialogComponent } from '../../../../shared/components/dynami
 import { WorkshopSessionFormDialogComponent } from '../../components/workshop-session-form-dialog/workshop-session-form-dialog.component';
 import { WorkshopPresenceDialogComponent } from '../../components/workshop-presence-dialog/workshop-presence-dialog.component';
 import { PaginationComponent } from '../../../../shared/components/pagination/pagination.component';
+import { createPaginationState } from '../../../../shared/utils/pagination-state';
 import { downloadSessionAttendanceList } from '../../utils/attendance-list.util';
 
 @Component({
@@ -41,11 +42,10 @@ export class WorkshopDetailComponent implements OnInit {
   private studentService = inject(StudentService);
 
   workshop = signal<Workshop | null>(null);
-  sessions = signal<WorkshopSession[]>([]);
-  sessionsPage = signal<number>(0);
-  sessionsTotalElements = signal<number>(0);
-  sessionsTotalPages = signal<number>(0);
-  readonly sessionsPageSize = 10;
+  readonly sessionsPagination = createPaginationState<WorkshopSession>({
+    fetcher: (page, size) =>
+      this.workshopService.getWorkshopSessions(this.workshop()!.id, page, size),
+  });
   loading = signal<boolean>(true);
   errorMessage = signal<string | null>(null);
 
@@ -82,7 +82,7 @@ export class WorkshopDetailComponent implements OnInit {
       next: (data) => {
         this.workshop.set(data);
         this.loading.set(false);
-        this.loadSessions(id, 0);
+        this.sessionsPagination.loadPage(0);
       },
       error: (err) => {
         console.error('Erro ao carregar detalhes da oficina', err);
@@ -92,31 +92,13 @@ export class WorkshopDetailComponent implements OnInit {
     });
   }
 
-  loadSessions(workshopId: number, page: number): void {
-    this.workshopService.getWorkshopSessions(workshopId, page, this.sessionsPageSize).subscribe({
-      next: (res) => {
-        this.sessions.set(res.content);
-        this.sessionsPage.set(res.page);
-        this.sessionsTotalElements.set(res.totalElements);
-        this.sessionsTotalPages.set(res.totalPages);
-      },
-    });
-  }
-
-  onSessionsPageChange(nextPage: number): void {
-    const current = this.workshop();
-    if (current) {
-      this.loadSessions(current.id, nextPage);
-    }
-  }
-
   reloadWorkshop(): void {
     const current = this.workshop();
     if (current) {
       this.workshopService.getWorkshopById(current.id).subscribe((w) => {
         this.workshop.set(w);
       });
-      this.loadSessions(current.id, this.sessionsPage());
+      this.sessionsPagination.reload();
     }
   }
 

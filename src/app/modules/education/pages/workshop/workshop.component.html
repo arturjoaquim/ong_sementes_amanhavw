@@ -6,18 +6,14 @@
 
   <div page-filters>
     <app-workshop-search
-      (searchCompleted)="showListResult($event)"
+      (searchCompleted)="pagination.setResult($event)"
       (createWorkshop)="handleCreateWorkshop()"
       (createSession)="handleCreateSession()"
     ></app-workshop-search>
   </div>
 
   <app-workshop-list
-    [workshops]="workshops()"
-    [page]="page()"
-    [totalElements]="totalElements()"
-    [totalPages]="totalPages()"
+    [pagination]="pagination"
     (viewWorkshopDetail)="showWorkshopDetails($event)"
-    (pageChange)="onPageChange($event)"
   ></app-workshop-list>
 </app-page-layout>

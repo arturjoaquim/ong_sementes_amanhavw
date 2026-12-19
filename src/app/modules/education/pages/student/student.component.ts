@@ -1,4 +1,4 @@
-import { Component, inject, signal, viewChild } from '@angular/core';
+import { Component, inject, viewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { LucideAngularModule, UserPlus, Users } from 'lucide-angular';
 import { StudentSearchComponent } from '../../components/student-search/student-search.component';
@@ -10,7 +10,7 @@ import { StudentPreview } from '../../types/student-preview.type';
 import { ButtonDirective } from '../../../../shared/directives/button.directive';
 import { StudentCreationDialogComponent } from '../../components/student-creation-dialog/student-creation-dialog.component';
 import { PageLayoutComponent } from '../../../../shared/components/page-layout/page-layout.component';
-import { PagedResponse } from '../../../../shared/types/paged-response.type';
+import { createPaginationState } from '../../../../shared/utils/pagination-state';
 
 @Component({
   selector: 'app-student',
@@ -35,21 +35,9 @@ export class StudentComponent {
   studentService = inject(StudentService);
 
   searchComponent = viewChild(StudentSearchComponent);
-  students = signal<StudentPreview[]>([]);
-  page = signal<number>(0);
-  totalElements = signal<number>(0);
-  totalPages = signal<number>(0);
-
-  setStudentPreviewList(result: PagedResponse<StudentPreview>) {
-    this.students.set(result.content);
-    this.page.set(result.page);
-    this.totalElements.set(result.totalElements);
-    this.totalPages.set(result.totalPages);
-  }
-
-  onPageChange(nextPage: number) {
-    this.searchComponent()?.loadPage(nextPage);
-  }
+  readonly pagination = createPaginationState<StudentPreview>({
+    onPageChange: (page, size) => this.searchComponent()?.loadPage(page, size),
+  });
 
   showStudentDetails(studentPreview: StudentPreview) {
     this.router.navigate(['/students', studentPreview.id]);

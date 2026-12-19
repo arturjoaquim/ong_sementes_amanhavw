@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, signal, viewChild } from '@angular/core';
+import { Component, inject, OnInit, viewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { LucideAngularModule, Briefcase } from 'lucide-angular';
 import { WorkshopSearchComponent } from '../../components/workshop-search/workshop-search.component';
@@ -10,7 +10,7 @@ import { WorkshopService } from '../../services/workshop.service';
 import { WorkshopPreview } from '../../types/workshop-preview.type';
 import { WorkshopSessionFormDialogComponent } from '../../components/workshop-session-form-dialog/workshop-session-form-dialog.component';
 import { PageLayoutComponent } from '../../../../shared/components/page-layout/page-layout.component';
-import { PagedResponse } from '../../../../shared/types/paged-response.type';
+import { createPaginationState } from '../../../../shared/utils/pagination-state';
 
 @Component({
   selector: 'app-workshop',
@@ -33,10 +33,9 @@ export class WorkshopComponent implements OnInit {
   workshopService = inject(WorkshopService);
 
   searchComponent = viewChild(WorkshopSearchComponent);
-  workshops = signal<WorkshopPreview[]>([]);
-  page = signal<number>(0);
-  totalElements = signal<number>(0);
-  totalPages = signal<number>(0);
+  readonly pagination = createPaginationState<WorkshopPreview>({
+    onPageChange: (page, size) => this.searchComponent()?.loadPage(page, size),
+  });
 
   ngOnInit() {
     this.loadWorkshops();
@@ -47,20 +46,9 @@ export class WorkshopComponent implements OnInit {
       this.searchComponent()?.search();
     } else {
       this.workshopService.getWorkshopsPreview().subscribe((res) => {
-        this.showListResult(res);
+        this.pagination.setResult(res);
       });
     }
-  }
-
-  showListResult(result: PagedResponse<WorkshopPreview>) {
-    this.workshops.set(result.content);
-    this.page.set(result.page);
-    this.totalElements.set(result.totalElements);
-    this.totalPages.set(result.totalPages);
-  }
-
-  onPageChange(nextPage: number) {
-    this.searchComponent()?.loadPage(nextPage);
   }
 
   showWorkshopDetails(workshopPreview: WorkshopPreview) {

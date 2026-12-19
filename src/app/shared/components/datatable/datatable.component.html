@@ -1,12 +1,12 @@
 <div class="card bg-white rounded-lg border border-border shadow-sm overflow-hidden">
   <p-table
-    [value]="items()"
+    [value]="resolvedItems()"
     [columns]="columns()"
-    [lazy]="lazy()"
-    [totalRecords]="lazy() ? totalRecords() : items().length"
-    [first]="first()"
-    [paginator]="paginator() && (lazy() ? totalRecords() > 0 : items().length > rows())"
-    [rows]="rows()"
+    [lazy]="resolvedLazy()"
+    [totalRecords]="resolvedLazy() ? resolvedTotalRecords() : resolvedItems().length"
+    [first]="resolvedFirst()"
+    [paginator]="paginator() && (resolvedLazy() ? resolvedTotalRecords() > 0 : resolvedItems().length > resolvedRows())"
+    [rows]="resolvedRows()"
     [rowsPerPageOptions]="rowsPerPageOptions()"
     (onPage)="onPage($event)"
     [tableStyle]="{ 'min-width': '50rem' }"
