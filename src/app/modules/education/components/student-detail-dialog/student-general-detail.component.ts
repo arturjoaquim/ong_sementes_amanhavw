@@ -24,6 +24,8 @@ import { PersonDocumentService } from '../../services/person-document.service';
 import { forkJoin, of, Observable } from 'rxjs';
 import { switchMap } from 'rxjs/operators';
 import { PersonDocumentDTO } from '../../../../shared/types/dtos/person-document.dto';
+import { AuthService } from '../../../../core/services/auth.service';
+import { ROLES } from '../../../../core/constants/roles';
 
 @Component({
   selector: 'app-student-general-detail',
@@ -36,6 +38,19 @@ export class StudentGeneralDetailComponent {
   private dialog = inject(Dialog);
   private studentService = inject(StudentService);
   private personDocumentService = inject(PersonDocumentService);
+  private authService = inject(AuthService);
+
+  get canEditStudent(): boolean {
+    return this.authService.hasAnyRole(ROLES.EDITAR_ALUNOS);
+  }
+
+  get canViewPersonalData(): boolean {
+    return this.authService.hasAnyRole(ROLES.VISUALIZAR_DADOS_PESSOAIS_ALUNOS);
+  }
+
+  get canViewSensitiveData(): boolean {
+    return this.authService.hasAnyRole(ROLES.VISUALIZAR_DADOS_SENSIVEIS_ALUNOS);
+  }
 
   icons: Record<string, LucideIconData> = {
     graduationCap: GraduationCap,

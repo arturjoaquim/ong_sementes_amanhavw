@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Observable, of } from 'rxjs';
 import { catchError, map, tap } from 'rxjs/operators';
 import { environment } from '../../../environments/environment';
+import { ROLES } from '../constants/roles';
 
 export interface AccessGroup {
   id: number;
@@ -38,9 +39,33 @@ export class AuthService {
     const user = this.currentUser();
     if (!user) return false;
     if (user.accessGroups && user.accessGroups.length > 0) {
-      return user.accessGroups.some((g) => g.name?.toUpperCase() === 'ADMIN');
+      return user.accessGroups.some((g) => g.name?.toUpperCase() === ROLES.ADMIN);
     }
     return user.role === 'admin';
+  }
+
+  hasRole(role: string): boolean {
+    return this.hasAnyRole(role);
+  }
+
+  hasAnyRole(...roles: string[]): boolean {
+    const user = this.currentUser();
+    if (!user || !user.accessGroups || user.accessGroups.length === 0) return false;
+
+    const userRoles = new Set(
+      user.accessGroups.map((g) => g.name?.toUpperCase()).filter(Boolean),
+    );
+    return roles.some((role) => userRoles.has(role.toUpperCase()));
+  }
+
+  getDefaultRoute(): string {
+    if (this.hasAnyRole(ROLES.VISUALIZAR_DASHBOARD)) return '/dashboard';
+    if (this.hasAnyRole(ROLES.VISUALIZAR_ALUNOS)) return '/students';
+    if (this.hasAnyRole(ROLES.VISUALIZAR_OFICINAS)) return '/workshops';
+    if (this.hasAnyRole(ROLES.VISUALIZAR_FUNCIONARIOS)) return '/employees';
+    if (this.hasAnyRole(ROLES.VISUALIZAR_RELATORIOS)) return '/reports';
+    if (this.isAdmin()) return '/users';
+    return '/dashboard';
   }
 
   /**

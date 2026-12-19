@@ -17,6 +17,8 @@ import { WorkshopPresenceDialogComponent } from '../../components/workshop-prese
 import { PaginationComponent } from '../../../../shared/components/pagination/pagination.component';
 import { createPaginationState } from '../../../../shared/utils/pagination-state';
 import { downloadSessionAttendanceList } from '../../utils/attendance-list.util';
+import { AuthService } from '../../../../core/services/auth.service';
+import { ROLES } from '../../../../core/constants/roles';
 
 @Component({
   selector: 'app-workshop-detail',
@@ -40,6 +42,30 @@ export class WorkshopDetailComponent implements OnInit {
   private dialog = inject(Dialog);
   private workshopService = inject(WorkshopService);
   private studentService = inject(StudentService);
+  private authService = inject(AuthService);
+
+  get canManageWorkshop(): boolean {
+    return this.authService.hasAnyRole(ROLES.GERENCIAR_OFICINAS);
+  }
+
+  get canCreateSession(): boolean {
+    return this.authService.hasAnyRole(ROLES.GERENCIAR_OFICINAS, ROLES.CRIAR_E_EDITAR_SESSOES_PROPRIAS);
+  }
+
+  get canInactivateSession(): boolean {
+    return this.authService.hasAnyRole(ROLES.INATIVAR_SESSOES);
+  }
+
+  get canRegisterPresence(): boolean {
+    return this.authService.hasAnyRole(ROLES.REGISTRAR_PRESENCAS);
+  }
+
+  canEditSession(session: WorkshopSession): boolean {
+    if (this.canManageWorkshop) return true;
+    if (!this.authService.hasAnyRole(ROLES.CRIAR_E_EDITAR_SESSOES_PROPRIAS)) return false;
+    const currentUserId = this.authService.getUser()?.id;
+    return currentUserId != null && session.createdById === currentUserId;
+  }
 
   workshop = signal<Workshop | null>(null);
   readonly sessionsPagination = createPaginationState<WorkshopSession>({
@@ -197,8 +223,15 @@ export class WorkshopDetailComponent implements OnInit {
   }
 
   deleteSession(sessionId: number): void {
-    if (confirm('Tem certeza que deseja excluir esta sessão?')) {
-      alert('Exclusão de sessão não implementada no backend ainda.');
+    if (confirm('Tem certeza que deseja inativar esta sessão?')) {
+      this.workshopService.inactivateSession(sessionId).subscribe({
+        next: () => {
+          this.sessionsPagination.loadPage(this.sessionsPagination.page());
+        },
+        error: () => {
+          alert('Erro ao inativar sessão.');
+        },
+      });
     }
   }
 
