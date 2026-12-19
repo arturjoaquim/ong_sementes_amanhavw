@@ -10,6 +10,8 @@ import { WorkshopService } from '../../services/workshop.service';
 import { ButtonDirective } from '../../../../shared/directives/button.directive';
 import { ActivatedRoute, Router } from '@angular/router';
 import { PagedResponse } from '../../../../shared/types/paged-response.type';
+import { AuthService } from '../../../../core/services/auth.service';
+import { ROLES } from '../../../../core/constants/roles';
 
 @Component({
   selector: 'app-workshop-search',
@@ -40,6 +42,15 @@ export class WorkshopSearchComponent implements OnInit {
   workshopService = inject(WorkshopService);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
+  private authService = inject(AuthService);
+
+  get canCreateSession(): boolean {
+    return this.authService.hasAnyRole(ROLES.GERENCIAR_OFICINAS, ROLES.CRIAR_SESSOES);
+  }
+
+  get canCreateWorkshop(): boolean {
+    return this.authService.hasAnyRole(ROLES.GERENCIAR_OFICINAS);
+  }
 
   nameSearchFilter = new FormControl('');
 

@@ -11,6 +11,7 @@ import {
 import { RouterModule } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { AuthService } from '../../../core/services/auth.service';
+import { ROLES } from '../../../core/constants/roles';
 
 @Component({
   selector: 'app-sidebar',
@@ -22,16 +23,16 @@ export class SidebarComponent {
   private authService = inject(AuthService);
 
   private readonly allMenuItems = [
-    { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard, route: '/', adminOnly: false },
-    { id: 'students', label: 'Alunos', icon: Users, route: '/students', adminOnly: false },
-    { id: 'workshops', label: 'Oficinas', icon: Calendar, route: '/workshops', adminOnly: false },
-    { id: 'employees', label: 'Funcionários', icon: Briefcase, route: '/employees', adminOnly: false },
-    { id: 'users', label: 'Usuários', icon: Shield, route: '/users', adminOnly: true },
-    { id: 'reports', label: 'Relatórios', icon: FileText, route: '/reports', adminOnly: false },
+    { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard, route: '/', requiredRoles: [ROLES.VISUALIZAR_DASHBOARD] },
+    { id: 'students', label: 'Alunos', icon: Users, route: '/students', requiredRoles: [ROLES.VISUALIZAR_ALUNOS] },
+    { id: 'workshops', label: 'Oficinas', icon: Calendar, route: '/workshops', requiredRoles: [ROLES.VISUALIZAR_OFICINAS] },
+    { id: 'employees', label: 'Funcionários', icon: Briefcase, route: '/employees', requiredRoles: [ROLES.VISUALIZAR_FUNCIONARIOS] },
+    { id: 'users', label: 'Usuários', icon: Shield, route: '/users', requiredRoles: [ROLES.ADMIN] },
+    { id: 'reports', label: 'Relatórios', icon: FileText, route: '/reports', requiredRoles: [ROLES.VISUALIZAR_RELATORIOS] },
   ];
 
   readonly menuItems = computed(() =>
-    this.allMenuItems.filter((item) => !item.adminOnly || this.authService.isAdmin()),
+    this.allMenuItems.filter((item) => this.authService.hasAnyRole(...item.requiredRoles)),
   );
 
   activePageId = signal('dashboard');

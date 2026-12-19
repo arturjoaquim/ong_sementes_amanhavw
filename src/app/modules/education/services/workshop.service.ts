@@ -92,6 +92,10 @@ export class WorkshopService {
       return this.http.put<void>(`${this.apiUrl}/sessions/${sessionId}/presences`, { studentIds });
   }
 
+  inactivateSession(sessionId: number): Observable<void> {
+      return this.http.patch<void>(`${this.apiUrl}/sessions/${sessionId}/inactivate`, {});
+  }
+
   // Métodos antigos mantidos para compatibilidade temporária ou refatoração futura
   getWorkshops(): Observable<Workshop[]> {
     return this.workshops$;

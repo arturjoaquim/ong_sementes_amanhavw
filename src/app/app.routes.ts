@@ -1,6 +1,8 @@
 import { Routes } from '@angular/router';
 import { authGuard } from './core/guards/auth.guard';
 import { adminGuard } from './core/guards/admin.guard';
+import { roleGuard } from './core/guards/role.guard';
+import { ROLES } from './core/constants/roles';
 
 export const routes: Routes = [
   {
@@ -20,6 +22,7 @@ export const routes: Routes = [
       },
       {
         path: 'dashboard',
+        canActivate: [roleGuard(ROLES.VISUALIZAR_DASHBOARD)],
         loadComponent: () =>
           import('./modules/dashboard/pages/initial-dashboard/initial-dashboard.component').then(
             (m) => m.InitialDashboardComponent,
@@ -27,31 +30,37 @@ export const routes: Routes = [
       },
       {
         path: 'students',
+        canActivate: [roleGuard(ROLES.VISUALIZAR_ALUNOS)],
         loadComponent: () =>
           import('./modules/education/pages/student/student.component').then((m) => m.StudentComponent),
       },
       {
         path: 'students/:id',
+        canActivate: [roleGuard(ROLES.VISUALIZAR_ALUNOS)],
         loadComponent: () =>
           import('./modules/education/pages/student-detail/student-detail.component').then((m) => m.StudentDetailComponent),
       },
       {
         path: 'workshops',
+        canActivate: [roleGuard(ROLES.VISUALIZAR_OFICINAS)],
         loadComponent: () =>
           import('./modules/education/pages/workshop/workshop.component').then((m) => m.WorkshopComponent),
       },
       {
         path: 'workshops/:id',
+        canActivate: [roleGuard(ROLES.VISUALIZAR_OFICINAS)],
         loadComponent: () =>
           import('./modules/education/pages/workshop-detail/workshop-detail.component').then((m) => m.WorkshopDetailComponent),
       },
       {
         path: 'employees',
+        canActivate: [roleGuard(ROLES.VISUALIZAR_FUNCIONARIOS)],
         loadComponent: () =>
           import('./modules/education/pages/employee/employee.component').then((m) => m.EmployeeComponent),
       },
       {
         path: 'employees/:id',
+        canActivate: [roleGuard(ROLES.VISUALIZAR_FUNCIONARIOS)],
         loadComponent: () =>
           import('./modules/education/pages/employee-detail/employee-detail.component').then((m) => m.EmployeeDetailComponent),
       },
@@ -63,6 +72,7 @@ export const routes: Routes = [
       },
       {
         path: 'reports',
+        canActivate: [roleGuard(ROLES.VISUALIZAR_RELATORIOS)],
         loadComponent: () =>
           import('./modules/reports/pages/reports-builder/reports-builder.component').then((m) => m.ReportsBuilderComponent),
       },
