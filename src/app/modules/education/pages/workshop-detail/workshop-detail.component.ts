@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { LucideAngularModule, ArrowLeft, Briefcase, Calendar, MapPin, Users, Clock, Link, Pencil, Trash2, Plus, UserPlus, UserMinus, CheckSquare, AlertCircle } from 'lucide-angular';
 import { Dialog } from '@angular/cdk/dialog';
-import { Workshop, WorkshopSession } from '../../types/workshop.type';
+import { Workshop, WorkshopParticipant, WorkshopSession } from '../../types/workshop.type';
 import { WorkshopService } from '../../services/workshop.service';
 import { StudentService } from '../../services/student.service';
 import { PageLayoutComponent } from '../../../../shared/components/page-layout/page-layout.component';
@@ -69,8 +69,14 @@ export class WorkshopDetailComponent implements OnInit {
 
   workshop = signal<Workshop | null>(null);
   readonly sessionsPagination = createPaginationState<WorkshopSession>({
+    pageSize: 5,
     fetcher: (page, size) =>
       this.workshopService.getWorkshopSessions(this.workshop()!.id, page, size),
+  });
+  readonly enrollmentsPagination = createPaginationState<WorkshopParticipant>({
+    pageSize: 5,
+    fetcher: (page, size) =>
+      this.workshopService.getWorkshopEnrollments(this.workshop()!.id, page, size),
   });
   loading = signal<boolean>(true);
   errorMessage = signal<string | null>(null);
@@ -109,6 +115,7 @@ export class WorkshopDetailComponent implements OnInit {
         this.workshop.set(data);
         this.loading.set(false);
         this.sessionsPagination.loadPage(0);
+        this.enrollmentsPagination.loadPage(0);
       },
       error: (err) => {
         console.error('Erro ao carregar detalhes da oficina', err);
@@ -125,6 +132,7 @@ export class WorkshopDetailComponent implements OnInit {
         this.workshop.set(w);
       });
       this.sessionsPagination.reload();
+      this.enrollmentsPagination.reload();
     }
   }
 

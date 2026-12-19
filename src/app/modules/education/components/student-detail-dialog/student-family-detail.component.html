@@ -147,8 +147,12 @@
   <!-- Membros da Familia -->
   <app-card contentClass="p-6">
     <app-section-header [showEditButton]="false"> Membros da Família </app-section-header>
-    @if (family?.familyMembers && family!.familyMembers.length > 0) {
-      <app-data-table [items]="family!.familyMembers" [columns]="familyMemberColumns">
+    @if (familyMembersPagination.totalElements() > 0) {
+      <app-data-table
+        [pagination]="familyMembersPagination"
+        [columns]="familyMemberColumns"
+        [rowsPerPageOptions]="[5, 10, 20]"
+      >
         <ng-template #commandsTemplate let-member>
           <app-data-table-commands
             [item]="member"

@@ -1,4 +1,4 @@
-import { Component, Input, WritableSignal, inject } from '@angular/core';
+import { Component, Input, WritableSignal, effect, inject } from '@angular/core';
 import {
   ChevronDown,
   FileText,
@@ -41,6 +41,7 @@ import { FamilyMemberService } from '../../services/family-member.service';
 import { forkJoin, of } from 'rxjs';
 import { PersonDocumentService } from '../../services/person-document.service';
 import { IndividualPersonDTO } from '../../../../shared/types/dtos/individual-person.dto';
+import { createPaginationState } from '../../../../shared/utils/pagination-state';
 
 @Component({
   selector: 'app-student-family-detail',
@@ -68,6 +69,22 @@ export class StudentFamilyDetailComponent {
   private studentGuardianService = inject(StudentGuardianService);
   private familyMemberService = inject(FamilyMemberService);
   private personDocumentService = inject(PersonDocumentService);
+  private lastLoadedFamilyId: number | null = null;
+
+  readonly familyMembersPagination = createPaginationState<FamilyMember>({
+    pageSize: 5,
+    fetcher: (page, size) => this.familyMemberService.getMembers(this.family!.id, page, size),
+  });
+
+  constructor() {
+    effect(() => {
+      const familyId = this.student()?.dwellingCondition?.family?.id;
+      if (familyId && familyId !== this.lastLoadedFamilyId) {
+        this.lastLoadedFamilyId = familyId;
+        this.familyMembersPagination.loadPage(0);
+      }
+    });
+  }
 
   public openGuardianIndex: number | null = null;
   public openVisitIndex: number | null = null;
@@ -383,7 +400,7 @@ export class StudentFamilyDetailComponent {
             this.familyMemberService.addMember(familyId, result).subscribe({
                 next: () => {
                     alert('Membro adicionado com sucesso!');
-                    this.studentService.getStudentDetailsById(this.student().id).subscribe(s => this.student.set(s));
+                    this.familyMembersPagination.reload();
                 },
                 error: (err) => {
                     console.error('Erro ao adicionar membro', err);
@@ -429,7 +446,7 @@ export class StudentFamilyDetailComponent {
             this.familyMemberService.updateMember(familyId, Number(familyMember.id), result).subscribe({
                 next: () => {
                     alert('Membro atualizado com sucesso!');
-                    this.studentService.getStudentDetailsById(this.student().id).subscribe(s => this.student.set(s));
+                    this.familyMembersPagination.reload();
                 },
                 error: (err) => {
                     console.error('Erro ao atualizar membro', err);
@@ -448,7 +465,7 @@ export class StudentFamilyDetailComponent {
         this.familyMemberService.removeMember(familyId, Number(familyMember.id)).subscribe({
             next: () => {
                 alert('Membro removido com sucesso!');
-                this.studentService.getStudentDetailsById(this.student().id).subscribe(s => this.student.set(s));
+                this.familyMembersPagination.reload();
             },
             error: (err) => {
                 console.error('Erro ao remover membro', err);

@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, signal, viewChild } from '@angular/core';
+import { Component, inject, OnInit, viewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { LucideAngularModule, Briefcase } from 'lucide-angular';
 import { EmployeeSearchComponent } from '../../components/employee-search/employee-search.component';
@@ -8,6 +8,7 @@ import { EmployeeService } from '../../services/employee.service';
 import { Dialog } from '@angular/cdk/dialog';
 import { EmployeeCreationDialogComponent } from '../../components/employee-creation-dialog/employee-creation-dialog.component';
 import { PageLayoutComponent } from '../../../../shared/components/page-layout/page-layout.component';
+import { createPaginationState } from '../../../../shared/utils/pagination-state';
 
 @Component({
   selector: 'app-employee',
@@ -30,7 +31,9 @@ export class EmployeeComponent implements OnInit {
   private router = inject(Router);
 
   searchComponent = viewChild(EmployeeSearchComponent);
-  employees = signal<EmployeePreview[]>([]);
+  readonly pagination = createPaginationState<EmployeePreview>({
+    onPageChange: (page, size) => this.searchComponent()?.loadPage(page, size),
+  });
 
   ngOnInit() {
     this.loadEmployees();
@@ -41,13 +44,9 @@ export class EmployeeComponent implements OnInit {
       this.searchComponent()?.search();
     } else {
       this.employeeService.getEmployeesPreview().subscribe((data) => {
-        this.employees.set(data);
+        this.pagination.setResult(data);
       });
     }
-  }
-
-  showListResult(employees: EmployeePreview[]) {
-    this.employees.set(employees);
   }
 
   openCreationDialog() {

@@ -17,22 +17,34 @@ describe('UsersComponent', () => {
     accessGroupServiceSpy = jasmine.createSpyObj('AccessGroupService', ['getAll']);
 
     userServiceSpy.getAll.and.returnValue(
-      of([
-        {
-          id: 1,
-          username: 'admin',
-          active: true,
-          accessGroups: [{ id: 1, name: 'ADMIN', description: 'Administrador' }],
-          employeeId: 10,
-          employeeName: 'Ana Paula',
-        },
-      ]),
+      of({
+        content: [
+          {
+            id: 1,
+            username: 'admin',
+            active: true,
+            accessGroups: [{ id: 1, name: 'ADMIN', description: 'Administrador' }],
+            employeeId: 10,
+            employeeName: 'Ana Paula',
+          },
+        ],
+        page: 0,
+        size: 10,
+        totalElements: 1,
+        totalPages: 1,
+      }),
     );
     accessGroupServiceSpy.getAll.and.returnValue(
-      of([
-        { id: 1, name: 'ADMIN', description: 'Administrador' },
-        { id: 2, name: 'ESTUDANTE_ESCRITA', description: 'Permite criar/editar estudantes' },
-      ]),
+      of({
+        content: [
+          { id: 1, name: 'ADMIN', description: 'Administrador' },
+          { id: 2, name: 'ESTUDANTE_ESCRITA', description: 'Permite criar/editar estudantes' },
+        ],
+        page: 0,
+        size: 10,
+        totalElements: 2,
+        totalPages: 1,
+      }),
     );
 
     await TestBed.configureTestingModule({
@@ -52,8 +64,9 @@ describe('UsersComponent', () => {
 
   it('deve criar o componente e carregar usuários e roles', () => {
     expect(component).toBeTruthy();
-    expect(component.users().length).toBe(1);
-    expect(component.roles().length).toBe(2);
+    expect(component.usersPagination.items().length).toBe(1);
+    expect(component.rolesPagination.items().length).toBe(2);
+    expect(component.availableRoles().length).toBe(2);
   });
 
   it('deve alternar entre as abas de usuários e roles', () => {
