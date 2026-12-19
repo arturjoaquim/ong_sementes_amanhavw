@@ -10,7 +10,13 @@ describe('adminGuard', () => {
   let router: Router;
 
   beforeEach(() => {
-    authServiceSpy = jasmine.createSpyObj('AuthService', ['getUser', 'isAdmin', 'checkSession']);
+    authServiceSpy = jasmine.createSpyObj('AuthService', [
+      'getUser',
+      'isAdmin',
+      'checkSession',
+      'getDefaultRoute',
+    ]);
+    authServiceSpy.getDefaultRoute.and.returnValue('/dashboard');
 
     TestBed.configureTestingModule({
       providers: [
@@ -32,14 +38,15 @@ describe('adminGuard', () => {
     expect(result).toBeTrue();
   });
 
-  it('deve redirecionar para /dashboard quando o usuário logado não é ADMIN', () => {
-    const regularUser: User = { id: 2, username: 'prof', accessGroups: [{ id: 2, name: 'ESTUDANTE_LEITURA' }] };
+  it('deve redirecionar para a rota padrão quando o usuário logado não é ADMIN', () => {
+    const regularUser: User = { id: 2, username: 'prof', accessGroups: [{ id: 2, name: 'VISUALIZAR_OFICINAS' }] };
     authServiceSpy.getUser.and.returnValue(regularUser);
     authServiceSpy.isAdmin.and.returnValue(false);
+    authServiceSpy.getDefaultRoute.and.returnValue('/workshops');
 
     const result = TestBed.runInInjectionContext(() => adminGuard({} as any, {} as any));
     expect(result instanceof UrlTree).toBeTrue();
-    expect(router.serializeUrl(result as UrlTree)).toBe('/dashboard');
+    expect(router.serializeUrl(result as UrlTree)).toBe('/workshops');
   });
 
   it('deve verificar sessão e redirecionar para /login quando não autenticado', (done) => {

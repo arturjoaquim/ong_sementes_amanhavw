@@ -32,7 +32,7 @@ describe('AuthService (Roles)', () => {
     req.flush(user);
   }
 
-  it('deve conceder acesso a qualquer role quando usuario for ADMIN', () => {
+  it('nao deve conceder acesso a roles de negocio apenas por ser ADMIN', () => {
     setLoggedUser({
       id: 1,
       username: 'admin',
@@ -40,8 +40,10 @@ describe('AuthService (Roles)', () => {
     });
 
     expect(service.isAdmin()).toBeTrue();
-    expect(service.hasRole(ROLES.INATIVAR_SESSOES)).toBeTrue();
-    expect(service.hasAnyRole(ROLES.VISUALIZAR_DADOS_SENSIVEIS_ALUNOS)).toBeTrue();
+    expect(service.hasRole(ROLES.ADMIN)).toBeTrue();
+    expect(service.hasRole(ROLES.INATIVAR_SESSOES)).toBeFalse();
+    expect(service.hasAnyRole(ROLES.VISUALIZAR_DADOS_SENSIVEIS_ALUNOS)).toBeFalse();
+    expect(service.getDefaultRoute()).toBe('/users');
   });
 
   it('deve verificar roles especificas sem conceder privilegios extras', () => {

@@ -8,7 +8,7 @@ export const adminGuard: CanActivateFn = () => {
   const router = inject(Router);
 
   if (authService.getUser()) {
-    return authService.isAdmin() ? true : router.createUrlTree(['/dashboard']);
+    return authService.isAdmin() ? true : router.createUrlTree([authService.getDefaultRoute()]);
   }
 
   return authService.checkSession().pipe(
@@ -16,7 +16,7 @@ export const adminGuard: CanActivateFn = () => {
       if (user && authService.isAdmin()) {
         return true;
       }
-      return router.createUrlTree([user ? '/dashboard' : '/login']);
+      return router.createUrlTree([user ? authService.getDefaultRoute() : '/login']);
     }),
   );
 };

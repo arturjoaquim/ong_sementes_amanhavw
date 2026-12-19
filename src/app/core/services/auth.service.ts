@@ -50,9 +50,7 @@ export class AuthService {
 
   hasAnyRole(...roles: string[]): boolean {
     const user = this.currentUser();
-    if (!user) return false;
-    if (this.isAdmin()) return true;
-    if (!user.accessGroups || user.accessGroups.length === 0) return false;
+    if (!user || !user.accessGroups || user.accessGroups.length === 0) return false;
 
     const userRoles = new Set(
       user.accessGroups.map((g) => g.name?.toUpperCase()).filter(Boolean),

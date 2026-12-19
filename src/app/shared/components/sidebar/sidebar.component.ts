@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import {
   LayoutDashboard,
   Users,
@@ -23,7 +23,7 @@ export class SidebarComponent {
   private authService = inject(AuthService);
 
   private readonly allMenuItems = [
-    { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard, route: '/', requiredRoles: [ROLES.VISUALIZAR_DASHBOARD] },
+    { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard, route: '/dashboard', requiredRoles: [ROLES.VISUALIZAR_DASHBOARD] },
     { id: 'students', label: 'Alunos', icon: Users, route: '/students', requiredRoles: [ROLES.VISUALIZAR_ALUNOS] },
     { id: 'workshops', label: 'Oficinas', icon: Calendar, route: '/workshops', requiredRoles: [ROLES.VISUALIZAR_OFICINAS] },
     { id: 'employees', label: 'Funcionários', icon: Briefcase, route: '/employees', requiredRoles: [ROLES.VISUALIZAR_FUNCIONARIOS] },
@@ -34,10 +34,4 @@ export class SidebarComponent {
   readonly menuItems = computed(() =>
     this.allMenuItems.filter((item) => this.authService.hasAnyRole(...item.requiredRoles)),
   );
-
-  activePageId = signal('dashboard');
-
-  onClickMenuItem(menuItemId: string): void {
-    this.activePageId.set(menuItemId);
-  }
 }
