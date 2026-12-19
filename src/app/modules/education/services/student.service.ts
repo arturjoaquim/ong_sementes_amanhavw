@@ -12,6 +12,7 @@ import { StudentPreviewConverter } from '../utils/student-preview.converter';
 import { CreateStudentDTO } from '../types/dtos/create-student.dto';
 import { UpdateStudentDTO } from '../types/dtos/update-student.dto';
 import {environment} from '../../../../environments/environment';
+import { PagedResponse } from '../../../shared/types/paged-response.type';
 
 @Injectable({
   providedIn: 'root',
@@ -61,8 +62,14 @@ export class StudentService {
    * @param filters Objeto com os filtros a serem aplicados.
    * @returns Um Observable que emite um array de estudantes.
    */
-  searchStudentsPreview(filters: StudentFilters): Observable<StudentPreview[]> {
-    let params = new HttpParams();
+  searchStudentsPreview(
+    filters: StudentFilters,
+    page = 0,
+    size = 10,
+  ): Observable<PagedResponse<StudentPreview>> {
+    let params = new HttpParams()
+      .set('page', page.toString())
+      .set('size', size.toString());
 
     for (const [key, value] of Object.entries(filters)) {
       if (value) {
@@ -70,10 +77,13 @@ export class StudentService {
       }
     }
 
-    return this.http.get<StudentPreviewDTO[]>(`${this.apiUrl}/preview`, {
+    return this.http.get<PagedResponse<StudentPreviewDTO>>(`${this.apiUrl}/preview`, {
       params,
     }).pipe(
-      map((dtos) => dtos.map((dto) => StudentPreviewConverter.toModel(dto)))
+      map((res) => ({
+        ...res,
+        content: res.content.map((dto) => StudentPreviewConverter.toModel(dto)),
+      }))
     );
   }
 }

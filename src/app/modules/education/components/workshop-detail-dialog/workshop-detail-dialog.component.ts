@@ -154,8 +154,8 @@ export class WorkshopDetailDialogComponent {
   }
 
   addEnrollment() {
-      this.studentService.searchStudentsPreview({}).subscribe(students => {
-          const studentOptions = students.map(s => ({ value: s.id, viewValue: s.name }));
+      this.studentService.searchStudentsPreview({}, 0, 100).subscribe(res => {
+          const studentOptions = res.content.map(s => ({ value: s.id, viewValue: s.name }));
 
           const formConfig = [
               {

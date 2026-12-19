@@ -14,6 +14,8 @@ import { SectionHeaderComponent } from '../../components/student-detail-dialog/s
 import { DynamicFormDialogComponent } from '../../../../shared/components/dynamic-form-dialog/dynamic-form-dialog.component';
 import { WorkshopSessionFormDialogComponent } from '../../components/workshop-session-form-dialog/workshop-session-form-dialog.component';
 import { WorkshopPresenceDialogComponent } from '../../components/workshop-presence-dialog/workshop-presence-dialog.component';
+import { PaginationComponent } from '../../../../shared/components/pagination/pagination.component';
+import { createPaginationState } from '../../../../shared/utils/pagination-state';
 import { downloadSessionAttendanceList } from '../../utils/attendance-list.util';
 
 @Component({
@@ -28,6 +30,7 @@ import { downloadSessionAttendanceList } from '../../utils/attendance-list.util'
     BadgeComponent,
     ButtonDirective,
     SectionHeaderComponent,
+    PaginationComponent,
   ],
   templateUrl: './workshop-detail.component.html',
 })
@@ -39,6 +42,10 @@ export class WorkshopDetailComponent implements OnInit {
   private studentService = inject(StudentService);
 
   workshop = signal<Workshop | null>(null);
+  readonly sessionsPagination = createPaginationState<WorkshopSession>({
+    fetcher: (page, size) =>
+      this.workshopService.getWorkshopSessions(this.workshop()!.id, page, size),
+  });
   loading = signal<boolean>(true);
   errorMessage = signal<string | null>(null);
 
@@ -75,6 +82,7 @@ export class WorkshopDetailComponent implements OnInit {
       next: (data) => {
         this.workshop.set(data);
         this.loading.set(false);
+        this.sessionsPagination.loadPage(0);
       },
       error: (err) => {
         console.error('Erro ao carregar detalhes da oficina', err);
@@ -90,6 +98,7 @@ export class WorkshopDetailComponent implements OnInit {
       this.workshopService.getWorkshopById(current.id).subscribe((w) => {
         this.workshop.set(w);
       });
+      this.sessionsPagination.reload();
     }
   }
 
@@ -197,8 +206,8 @@ export class WorkshopDetailComponent implements OnInit {
     const w = this.workshop();
     if (!w) return;
 
-    this.studentService.searchStudentsPreview({}).subscribe((students) => {
-      const studentOptions = students.map((s) => ({ value: s.id, viewValue: s.name }));
+    this.studentService.searchStudentsPreview({}, 0, 100).subscribe((res) => {
+      const studentOptions = res.content.map((s) => ({ value: s.id, viewValue: s.name }));
 
       const formConfig = [
         {

@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, signal, viewChild } from '@angular/core';
+import { Component, inject, OnInit, viewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { LucideAngularModule, Briefcase } from 'lucide-angular';
 import { WorkshopSearchComponent } from '../../components/workshop-search/workshop-search.component';
@@ -10,6 +10,7 @@ import { WorkshopService } from '../../services/workshop.service';
 import { WorkshopPreview } from '../../types/workshop-preview.type';
 import { WorkshopSessionFormDialogComponent } from '../../components/workshop-session-form-dialog/workshop-session-form-dialog.component';
 import { PageLayoutComponent } from '../../../../shared/components/page-layout/page-layout.component';
+import { createPaginationState } from '../../../../shared/utils/pagination-state';
 
 @Component({
   selector: 'app-workshop',
@@ -32,7 +33,9 @@ export class WorkshopComponent implements OnInit {
   workshopService = inject(WorkshopService);
 
   searchComponent = viewChild(WorkshopSearchComponent);
-  workshops = signal<WorkshopPreview[]>([]);
+  readonly pagination = createPaginationState<WorkshopPreview>({
+    onPageChange: (page, size) => this.searchComponent()?.loadPage(page, size),
+  });
 
   ngOnInit() {
     this.loadWorkshops();
@@ -42,14 +45,10 @@ export class WorkshopComponent implements OnInit {
     if (this.searchComponent()) {
       this.searchComponent()?.search();
     } else {
-      this.workshopService.getWorkshopsPreview().subscribe((previews) => {
-        this.workshops.set(previews);
+      this.workshopService.getWorkshopsPreview().subscribe((res) => {
+        this.pagination.setResult(res);
       });
     }
-  }
-
-  showListResult(workshops: WorkshopPreview[]) {
-    this.workshops.set(workshops);
   }
 
   showWorkshopDetails(workshopPreview: WorkshopPreview) {

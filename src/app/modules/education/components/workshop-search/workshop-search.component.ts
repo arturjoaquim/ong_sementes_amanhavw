@@ -9,6 +9,7 @@ import { WorkshopPreview } from '../../types/workshop-preview.type';
 import { WorkshopService } from '../../services/workshop.service';
 import { ButtonDirective } from '../../../../shared/directives/button.directive';
 import { ActivatedRoute, Router } from '@angular/router';
+import { PagedResponse } from '../../../../shared/types/paged-response.type';
 
 @Component({
   selector: 'app-workshop-search',
@@ -24,7 +25,7 @@ import { ActivatedRoute, Router } from '@angular/router';
   standalone: true,
 })
 export class WorkshopSearchComponent implements OnInit {
-  searchCompleted = output<WorkshopPreview[]>();
+  searchCompleted = output<PagedResponse<WorkshopPreview>>();
   createWorkshop = output<void>();
   createSession = output<void>();
 
@@ -114,19 +115,26 @@ export class WorkshopSearchComponent implements OnInit {
     });
   }
 
-  search(filters: WorkshopFilters = this.filters(), syncUrl = true) {
+  search(filters: WorkshopFilters = this.filters(), syncUrl = true, page = 0, size = 10) {
     if (syncUrl) {
       this.updateQueryParams(filters);
     }
-    this.workshopService.getWorkshopsPreview().subscribe((previews) => {
-      let filtered = previews;
+    this.workshopService.getWorkshopsPreview(page, size).subscribe((result) => {
+      let filtered = result.content;
       if (filters.nameSearch) {
         filtered = filtered.filter((w) =>
           w.name.toLowerCase().includes(filters.nameSearch!.toLowerCase()),
         );
       }
-      this.searchCompleted.emit(filtered);
+      this.searchCompleted.emit({
+        ...result,
+        content: filtered,
+      });
     });
+  }
+
+  loadPage(page: number, size = 10) {
+    this.search(this.filters(), false, page, size);
   }
 
   resetFilters() {

@@ -5,12 +5,14 @@ import { CardComponent } from '../../../../shared/components/card/card.component
 import { WorkshopPreview } from '../../types/workshop-preview.type';
 import { CommonModule } from '@angular/common';
 import { ButtonDirective } from '../../../../shared/directives/button.directive';
+import { PaginationComponent } from '../../../../shared/components/pagination/pagination.component';
+import { PaginationState } from '../../../../shared/utils/pagination-state';
 
 @Component({
   selector: 'app-workshop-list',
   templateUrl: './workshop-list.component.html',
   standalone: true,
-  imports: [CommonModule, LucideAngularModule, BadgeComponent, ButtonDirective, CardComponent],
+  imports: [CommonModule, LucideAngularModule, BadgeComponent, ButtonDirective, CardComponent, PaginationComponent],
 })
 export class WorkshopListComponent {
   icons = {
@@ -19,7 +21,7 @@ export class WorkshopListComponent {
     clock: Clock,
   };
 
-  workshops = input<WorkshopPreview[]>([]);
+  pagination = input.required<PaginationState<WorkshopPreview>>();
   viewWorkshopDetail = output<WorkshopPreview>();
 
   viewDetails(workshop: WorkshopPreview) {

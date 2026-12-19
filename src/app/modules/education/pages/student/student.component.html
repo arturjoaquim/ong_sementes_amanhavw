@@ -5,7 +5,7 @@
   <lucide-icon page-icon [img]="icons.users" size="24" class="text-green-600" />
 
   <div page-filters>
-    <app-student-search (searchCompleted)="setStudentPreviewList($event)">
+    <app-student-search (searchCompleted)="pagination.setResult($event)">
       <button
         appButton
         (click)="handleCreateStudent(undefined)"
@@ -17,5 +17,8 @@
     </app-student-search>
   </div>
 
-  <app-student-list [students]="students()" (viewStudentDetail)="showStudentDetails($event)" />
+  <app-student-list
+    [pagination]="pagination"
+    (viewStudentDetail)="showStudentDetails($event)"
+  />
 </app-page-layout>
