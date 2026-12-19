@@ -11,35 +11,47 @@ export class GuardianService {
   private apiUrl = `${environment.apiUrl}/guardians`;
 
   /**
+   * Mapeia dados do formulário para CreateLegalGuardianDTO.
+   */
+  buildCreateGuardianDto(guardianData: any) {
+    return {
+      person: {
+        personName: guardianData.name,
+        birthDate: guardianData.birthDate || null,
+        sexId: null,
+        fatherName: null,
+        motherName: null,
+        raceId: null,
+        naturalnessId: null,
+        address: null,
+        contact: {
+          mobilePhone: guardianData.phone,
+          email: guardianData.email || null,
+          telephone: null,
+          hasWhatsApp: false,
+        },
+        documents: guardianData.cpf
+          ? [
+              {
+                documentTypeId: 1, // CPF
+                number: guardianData.cpf,
+              },
+            ]
+          : [],
+        education: null,
+      },
+    };
+  }
+
+  /**
    * Cria um novo guardião no backend.
    * Retorna o guardião criado (com ID).
    */
   createGuardian(guardianData: any): Observable<LegalGuardianResponseDTO> {
-    // Mapeamento para CreateLegalGuardianDTO
-    const dto = {
-        person: {
-            personName: guardianData.name,
-            birthDate: guardianData.birthDate || null,
-            sexId: null,
-            fatherName: null,
-            motherName: null,
-            raceId: null,
-            naturalnessId: null,
-            address: null,
-            contact: {
-                mobilePhone: guardianData.phone,
-                email: guardianData.email || null,
-                telephone: null,
-                hasWhatsApp: false
-            },
-            documents: guardianData.cpf ? [{
-                documentTypeId: 1, // CPF
-                number: guardianData.cpf
-            }] : [],
-            education: null
-        }
-    };
-    return this.http.post<LegalGuardianResponseDTO>(this.apiUrl, dto);
+    return this.http.post<LegalGuardianResponseDTO>(
+      this.apiUrl,
+      this.buildCreateGuardianDto(guardianData),
+    );
   }
 
   updateGuardian(id: number, guardianData: any): Observable<void> {
