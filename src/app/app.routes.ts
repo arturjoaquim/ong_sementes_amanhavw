@@ -1,6 +1,5 @@
 import { Routes } from '@angular/router';
 import { authGuard } from './core/guards/auth.guard';
-import { adminGuard } from './core/guards/admin.guard';
 import { roleGuard } from './core/guards/role.guard';
 import { ROLES } from './core/constants/roles';
 
@@ -66,7 +65,7 @@ export const routes: Routes = [
       },
       {
         path: 'users',
-        canActivate: [adminGuard],
+        canActivate: [roleGuard(ROLES.ADMIN)],
         loadComponent: () =>
           import('./modules/admin/pages/users/users.component').then((m) => m.UsersComponent),
       },
