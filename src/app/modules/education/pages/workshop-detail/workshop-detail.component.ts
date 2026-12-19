@@ -49,7 +49,7 @@ export class WorkshopDetailComponent implements OnInit {
   }
 
   get canCreateSession(): boolean {
-    return this.authService.hasAnyRole(ROLES.GERENCIAR_OFICINAS, ROLES.CRIAR_SESSOES);
+    return this.authService.hasAnyRole(ROLES.GERENCIAR_OFICINAS, ROLES.CRIAR_E_EDITAR_SESSOES_PROPRIAS);
   }
 
   get canInactivateSession(): boolean {
@@ -62,7 +62,7 @@ export class WorkshopDetailComponent implements OnInit {
 
   canEditSession(session: WorkshopSession): boolean {
     if (this.canManageWorkshop) return true;
-    if (!this.authService.hasAnyRole(ROLES.CRIAR_SESSOES)) return false;
+    if (!this.authService.hasAnyRole(ROLES.CRIAR_E_EDITAR_SESSOES_PROPRIAS)) return false;
     const currentUserId = this.authService.getUser()?.id;
     return currentUserId != null && session.createdById === currentUserId;
   }

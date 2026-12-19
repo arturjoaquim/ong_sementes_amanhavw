@@ -52,14 +52,14 @@ describe('AuthService (Roles)', () => {
       username: 'professor',
       accessGroups: [
         { id: 10, name: ROLES.VISUALIZAR_OFICINAS },
-        { id: 11, name: ROLES.CRIAR_SESSOES },
+        { id: 11, name: ROLES.CRIAR_E_EDITAR_SESSOES_PROPRIAS },
       ],
     });
 
     expect(service.isAdmin()).toBeFalse();
-    expect(service.hasRole(ROLES.CRIAR_SESSOES)).toBeTrue();
+    expect(service.hasRole(ROLES.CRIAR_E_EDITAR_SESSOES_PROPRIAS)).toBeTrue();
     expect(service.hasRole(ROLES.INATIVAR_SESSOES)).toBeFalse();
-    expect(service.hasAnyRole(ROLES.GERENCIAR_OFICINAS, ROLES.CRIAR_SESSOES)).toBeTrue();
+    expect(service.hasAnyRole(ROLES.GERENCIAR_OFICINAS, ROLES.CRIAR_E_EDITAR_SESSOES_PROPRIAS)).toBeTrue();
     expect(service.getDefaultRoute()).toBe('/workshops');
   });
 });

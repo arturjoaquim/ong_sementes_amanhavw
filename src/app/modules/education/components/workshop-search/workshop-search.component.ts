@@ -45,7 +45,7 @@ export class WorkshopSearchComponent implements OnInit {
   private authService = inject(AuthService);
 
   get canCreateSession(): boolean {
-    return this.authService.hasAnyRole(ROLES.GERENCIAR_OFICINAS, ROLES.CRIAR_SESSOES);
+    return this.authService.hasAnyRole(ROLES.GERENCIAR_OFICINAS, ROLES.CRIAR_E_EDITAR_SESSOES_PROPRIAS);
   }
 
   get canCreateWorkshop(): boolean {
