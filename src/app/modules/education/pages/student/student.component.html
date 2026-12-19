@@ -6,14 +6,16 @@
 
   <div page-filters>
     <app-student-search (searchCompleted)="pagination.setResult($event)">
-      <button
-        appButton
-        (click)="handleCreateStudent(undefined)"
-        class="bg-green-600 hover:bg-green-700"
-      >
-        <lucide-icon [img]="icons.userPlus" size="18" class="mr-2" />
-        Adicionar Estudante
-      </button>
+      @if (canCreateStudent) {
+        <button
+          appButton
+          (click)="handleCreateStudent(undefined)"
+          class="bg-green-600 hover:bg-green-700"
+        >
+          <lucide-icon [img]="icons.userPlus" size="18" class="mr-2" />
+          Adicionar Estudante
+        </button>
+      }
     </app-student-search>
   </div>
 

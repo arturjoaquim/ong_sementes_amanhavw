@@ -11,6 +11,8 @@ import { ButtonDirective } from '../../../../shared/directives/button.directive'
 import { StudentCreationDialogComponent } from '../../components/student-creation-dialog/student-creation-dialog.component';
 import { PageLayoutComponent } from '../../../../shared/components/page-layout/page-layout.component';
 import { createPaginationState } from '../../../../shared/utils/pagination-state';
+import { AuthService } from '../../../../core/services/auth.service';
+import { ROLES } from '../../../../core/constants/roles';
 
 @Component({
   selector: 'app-student',
@@ -33,6 +35,11 @@ export class StudentComponent {
   dialog = inject(Dialog);
   router = inject(Router);
   studentService = inject(StudentService);
+  private authService = inject(AuthService);
+
+  get canCreateStudent(): boolean {
+    return this.authService.hasAnyRole(ROLES.CRIAR_ALUNOS);
+  }
 
   searchComponent = viewChild(StudentSearchComponent);
   readonly pagination = createPaginationState<StudentPreview>({

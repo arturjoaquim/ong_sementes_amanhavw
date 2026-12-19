@@ -43,7 +43,7 @@
 
       <!-- Informações Gerais em Card -->
       <app-card contentClass="p-6">
-        <app-section-header (edit)="editGeneralInfo()">
+        <app-section-header [showEditButton]="canManageWorkshop" (edit)="editGeneralInfo()">
           <div class="flex items-center gap-2">
             <lucide-icon [img]="icons.clock" [size]="20" class="text-blue-600"></lucide-icon>
             <span class="font-semibold text-foreground">Informações Gerais</span>
@@ -80,16 +80,18 @@
       <app-card contentClass="p-6">
         <div class="flex items-center justify-between mb-4">
           <h4 class="text-base font-semibold text-foreground">Alunos Matriculados</h4>
-          <button
-            appButton
-            size="sm"
-            variant="outline"
-            (click)="addEnrollment()"
-            class="flex items-center gap-1 cursor-pointer"
-          >
-            <lucide-icon [img]="icons.userPlus" [size]="16"></lucide-icon>
-            Matricular Aluno
-          </button>
+          @if (canManageWorkshop) {
+            <button
+              appButton
+              size="sm"
+              variant="outline"
+              (click)="addEnrollment()"
+              class="flex items-center gap-1 cursor-pointer"
+            >
+              <lucide-icon [img]="icons.userPlus" [size]="16"></lucide-icon>
+              Matricular Aluno
+            </button>
+          }
         </div>
 
         <div class="space-y-2">
@@ -104,13 +106,15 @@
                   <p class="text-xs text-muted-foreground">ID do Estudante: {{ student.studentId }}</p>
                 </div>
               </div>
-              <button
-                (click)="removeEnrollment(student.studentId)"
-                class="text-destructive hover:text-destructive/80 p-1.5 rounded hover:bg-destructive/10 transition-colors cursor-pointer"
-                title="Remover Matrícula"
-              >
-                <lucide-icon [img]="icons.userMinus" [size]="16"></lucide-icon>
-              </button>
+              @if (canManageWorkshop) {
+                <button
+                  (click)="removeEnrollment(student.studentId)"
+                  class="text-destructive hover:text-destructive/80 p-1.5 rounded hover:bg-destructive/10 transition-colors cursor-pointer"
+                  title="Remover Matrícula"
+                >
+                  <lucide-icon [img]="icons.userMinus" [size]="16"></lucide-icon>
+                </button>
+              }
             </div>
           } @empty {
             <p class="text-sm text-muted-foreground italic text-center py-6">Nenhum aluno matriculado nesta oficina.</p>
@@ -126,16 +130,18 @@
       <app-card contentClass="p-6">
         <div class="flex items-center justify-between mb-4">
           <h4 class="text-base font-semibold text-foreground">Sessões da Oficina</h4>
-          <button
-            appButton
-            size="sm"
-            variant="outline"
-            (click)="addSession()"
-            class="flex items-center gap-1 cursor-pointer"
-          >
-            <lucide-icon [img]="icons.plus" [size]="16"></lucide-icon>
-            Nova Sessão
-          </button>
+          @if (canCreateSession) {
+            <button
+              appButton
+              size="sm"
+              variant="outline"
+              (click)="addSession()"
+              class="flex items-center gap-1 cursor-pointer"
+            >
+              <lucide-icon [img]="icons.plus" [size]="16"></lucide-icon>
+              Nova Sessão
+            </button>
+          }
         </div>
 
         <div class="space-y-4">
@@ -145,27 +151,33 @@
                 <h5 class="text-sm font-semibold text-foreground">{{ session.description }}</h5>
                 <div class="flex items-center gap-2">
                   <span class="text-xs text-muted-foreground mr-1">ID: {{ session.id }}</span>
-                  <button
-                    (click)="managePresences(session)"
-                    class="text-green-600 hover:text-green-800 p-1.5 rounded hover:bg-green-50 transition-colors cursor-pointer"
-                    title="Gerenciar Presenças"
-                  >
-                    <lucide-icon [img]="icons.checkSquare" [size]="15"></lucide-icon>
-                  </button>
-                  <button
-                    (click)="editSession(session)"
-                    class="text-blue-600 hover:text-blue-800 p-1.5 rounded hover:bg-blue-50 transition-colors cursor-pointer"
-                    title="Editar Sessão"
-                  >
-                    <lucide-icon [img]="icons.pencil" [size]="15"></lucide-icon>
-                  </button>
-                  <button
-                    (click)="deleteSession(session.id)"
-                    class="text-destructive hover:text-destructive/80 p-1.5 rounded hover:bg-destructive/10 transition-colors cursor-pointer"
-                    title="Excluir Sessão"
-                  >
-                    <lucide-icon [img]="icons.trash" [size]="15"></lucide-icon>
-                  </button>
+                  @if (canRegisterPresence) {
+                    <button
+                      (click)="managePresences(session)"
+                      class="text-green-600 hover:text-green-800 p-1.5 rounded hover:bg-green-50 transition-colors cursor-pointer"
+                      title="Gerenciar Presenças"
+                    >
+                      <lucide-icon [img]="icons.checkSquare" [size]="15"></lucide-icon>
+                    </button>
+                  }
+                  @if (canEditSession(session)) {
+                    <button
+                      (click)="editSession(session)"
+                      class="text-blue-600 hover:text-blue-800 p-1.5 rounded hover:bg-blue-50 transition-colors cursor-pointer"
+                      title="Editar Sessão"
+                    >
+                      <lucide-icon [img]="icons.pencil" [size]="15"></lucide-icon>
+                    </button>
+                  }
+                  @if (canInactivateSession) {
+                    <button
+                      (click)="deleteSession(session.id)"
+                      class="text-destructive hover:text-destructive/80 p-1.5 rounded hover:bg-destructive/10 transition-colors cursor-pointer"
+                      title="Inativar Sessão"
+                    >
+                      <lucide-icon [img]="icons.trash" [size]="15"></lucide-icon>
+                    </button>
+                  }
                 </div>
               </div>
 

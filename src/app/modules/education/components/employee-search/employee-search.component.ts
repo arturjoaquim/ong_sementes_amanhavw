@@ -10,6 +10,8 @@ import { ButtonDirective } from '../../../../shared/directives/button.directive'
 import { EmployeeFilterDialogComponent } from '../employee-filter-dialog/employee-filter-dialog.component';
 import { ActivatedRoute, Router } from '@angular/router';
 import { PagedResponse } from '../../../../shared/types/paged-response.type';
+import { AuthService } from '../../../../core/services/auth.service';
+import { ROLES } from '../../../../core/constants/roles';
 
 @Component({
   selector: 'app-employee-search',
@@ -38,6 +40,11 @@ export class EmployeeSearchComponent implements OnInit {
   employeeService = inject(EmployeeService);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
+  private authService = inject(AuthService);
+
+  get canManageEmployees(): boolean {
+    return this.authService.hasAnyRole(ROLES.GERENCIAR_FUNCIONARIOS);
+  }
 
   nameSearchFilter = new FormControl('');
 

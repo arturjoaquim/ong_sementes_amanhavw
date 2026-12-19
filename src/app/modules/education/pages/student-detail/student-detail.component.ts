@@ -15,6 +15,8 @@ import { StudentFamilyDetailComponent } from '../../components/student-detail-di
 import { StudentHealthDetailComponent } from '../../components/student-detail-dialog/student-health-detail.component';
 import { StudentAcademicDetailComponent } from '../../components/student-detail-dialog/student-academic-detail.component';
 import { SchoolGradeMap } from '../../../../shared/utils/lookup.enums';
+import { AuthService } from '../../../../core/services/auth.service';
+import { ROLES } from '../../../../core/constants/roles';
 
 @Component({
   selector: 'app-student-detail',
@@ -40,6 +42,7 @@ export class StudentDetailComponent implements OnInit {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private studentService = inject(StudentService);
+  private authService = inject(AuthService);
 
   studentSignal = signal<Student | null>(null);
   loading = signal<boolean>(true);
@@ -51,12 +54,28 @@ export class StudentDetailComponent implements OnInit {
 
   activeTab = 'general';
 
-  tabs: Tab[] = [
-    { id: 'general', label: 'Dados Gerais' },
-    { id: 'family', label: 'Família' },
-    { id: 'health', label: 'Saúde' },
-    { id: 'academic', label: 'Acadêmico' },
-  ];
+  get tabs(): Tab[] {
+    const items: Tab[] = [{ id: 'general', label: 'Dados Gerais' }];
+    if (
+      this.authService.hasAnyRole(
+        ROLES.VISUALIZAR_DADOS_SENSIVEIS_ALUNOS,
+        ROLES.VISUALIZAR_DADOS_PESSOAIS_ALUNOS,
+        ROLES.GERENCIAR_RESPONSAVEIS,
+      )
+    ) {
+      items.push({ id: 'family', label: 'Família' });
+    }
+    if (
+      this.authService.hasAnyRole(
+        ROLES.VISUALIZAR_DADOS_SENSIVEIS_ALUNOS,
+        ROLES.GERENCIAR_SAUDE_ALUNOS,
+      )
+    ) {
+      items.push({ id: 'health', label: 'Saúde' });
+    }
+    items.push({ id: 'academic', label: 'Acadêmico' });
+    return items;
+  }
 
   icons = {
     arrowLeft: ArrowLeft,

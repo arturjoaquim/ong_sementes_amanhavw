@@ -5,16 +5,18 @@
   <lucide-icon page-icon [img]="icons.fileText" size="24" class="text-green-600" />
 
   <div page-actions class="flex items-center gap-2">
-    <button
-      appButton
-      variant="outline"
-      (click)="openSaveTemplateDialog()"
-      [disabled]="!selectedDatasetKey() || selectedColumns().length === 0"
-      class="flex items-center gap-2"
-    >
-      <lucide-icon [img]="icons.save" [size]="16" />
-      Salvar Modelo
-    </button>
+    @if (canManageTemplates) {
+      <button
+        appButton
+        variant="outline"
+        (click)="openSaveTemplateDialog()"
+        [disabled]="!selectedDatasetKey() || selectedColumns().length === 0"
+        class="flex items-center gap-2"
+      >
+        <lucide-icon [img]="icons.save" [size]="16" />
+        Salvar Modelo
+      </button>
+    }
     <button
       appButton
       (click)="exportCsv()"

@@ -41,15 +41,19 @@
         }
       </button>
 
-      <button appButton (click)="onAddSession()" class="flex items-center gap-2" variant="outline">
-        <lucide-icon [img]="icons.calendarPlus" [size]="20"></lucide-icon>
-        Nova Sessão
-      </button>
+      @if (canCreateSession) {
+        <button appButton (click)="onAddSession()" class="flex items-center gap-2" variant="outline">
+          <lucide-icon [img]="icons.calendarPlus" [size]="20"></lucide-icon>
+          Nova Sessão
+        </button>
+      }
 
-      <button appButton (click)="onAddWorkshop()" class="flex items-center gap-2">
-        <lucide-icon [img]="icons.plus" [size]="20"></lucide-icon>
-        Nova Oficina
-      </button>
+      @if (canCreateWorkshop) {
+        <button appButton (click)="onAddWorkshop()" class="flex items-center gap-2">
+          <lucide-icon [img]="icons.plus" [size]="20"></lucide-icon>
+          Nova Oficina
+        </button>
+      }
     </div>
   </div>
 

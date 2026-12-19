@@ -41,10 +41,12 @@
         }
       </button>
 
-      <button appButton (click)="onAddEmployee()" class="flex items-center gap-2">
-        <lucide-icon [img]="icons.plus" [size]="20"></lucide-icon>
-        Novo Funcionário
-      </button>
+      @if (canManageEmployees) {
+        <button appButton (click)="onAddEmployee()" class="flex items-center gap-2">
+          <lucide-icon [img]="icons.plus" [size]="20"></lucide-icon>
+          Novo Funcionário
+        </button>
+      }
     </div>
   </div>
 

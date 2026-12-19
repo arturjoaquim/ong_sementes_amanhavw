@@ -27,6 +27,8 @@ import {
   SavedReportTemplate,
 } from '../../models/report.model';
 import { ReportService } from '../../services/report.service';
+import { AuthService } from '../../../../core/services/auth.service';
+import { ROLES } from '../../../../core/constants/roles';
 
 @Component({
   selector: 'app-reports-builder',
@@ -43,6 +45,11 @@ import { ReportService } from '../../services/report.service';
   templateUrl: './reports-builder.component.html',
 })
 export class ReportsBuilderComponent implements OnInit {
+  private authService = inject(AuthService);
+
+  get canManageTemplates(): boolean {
+    return this.authService.hasAnyRole(ROLES.GERENCIAR_MODELOS_RELATORIOS);
+  }
   private readonly reportService = inject(ReportService);
 
   readonly icons = {

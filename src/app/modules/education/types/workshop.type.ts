@@ -15,6 +15,7 @@ export interface WorkshopSession {
   responsibleEducatorName: string;
   participantsCount: number;
   presences: WorkshopPresence[];
+  createdById?: number;
 }
 
 export interface WorkshopParticipant {
