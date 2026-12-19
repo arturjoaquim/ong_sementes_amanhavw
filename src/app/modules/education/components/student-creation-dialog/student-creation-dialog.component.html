@@ -529,6 +529,11 @@
                 Adicionar Responsável
               </button>
             </div>
+            @if (isControlInvalid('guardians')) {
+              <span class="text-xs text-red-600 mt-1 block">
+                Adicione pelo menos um responsável legal.
+              </span>
+            }
             @if (guardians.controls.length > 0) {
               <div class="space-y-3">
                 @for (guardianControl of guardians.controls; track $index) {

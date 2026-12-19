@@ -34,8 +34,7 @@ import {
 } from '../../../../shared/utils/lookup.enums';
 import { StudentService } from '../../services/student.service';
 import { GuardianService } from '../../services/guardian.service';
-import { forkJoin, of } from 'rxjs';
-import { finalize, switchMap, map } from 'rxjs/operators';
+import { finalize } from 'rxjs/operators';
 import {
   cpfValidator,
   formatCep,
@@ -148,7 +147,7 @@ export class StudentCreationDialogComponent implements OnInit {
         familyMembers: new FormArray<FormGroup>([]),
       }),
     }),
-    guardians: new FormArray<FormGroup>([]),
+    guardians: new FormArray<FormGroup>([], [Validators.required]),
   });
 
   ngOnInit(): void {
@@ -257,38 +256,26 @@ export class StudentCreationDialogComponent implements OnInit {
     return Boolean(control && control.invalid && (control.touched || control.dirty));
   }
 
+  private readonly stepControlPaths: Record<string, string> = {
+    personal: 'personData',
+    subscribe: 'enrollmentData',
+    family: 'guardians',
+  };
+
   validateStep(stepId: string): boolean {
-    const errors: string[] = [];
+    const path = this.stepControlPaths[stepId];
+    const control = path ? this.studentForm.get(path) : null;
+    if (!control) return true;
 
-    if (stepId === 'personal') {
-      const personGroup = this.studentForm.get('personData') as FormGroup;
-      personGroup.markAllAsTouched();
+    control.markAllAsTouched();
 
-      if (personGroup.get('name')?.invalid) {
-        errors.push('Nome Completo (obrigatório)');
-      }
-      if (personGroup.get('birthDate')?.invalid) {
-        errors.push('Data de Nascimento (obrigatória)');
-      }
-      const cpfControl = (personGroup.get('documents') as FormArray).at(0)?.get('documentNumber');
-      if (cpfControl?.errors?.['invalidCpf']) {
-        errors.push('CPF do estudante inválido');
-      }
-    } else if (stepId === 'subscribe') {
-      const enrollmentGroup = this.studentForm.get('enrollmentData') as FormGroup;
-      enrollmentGroup.markAllAsTouched();
-
-      if (enrollmentGroup.get('enrollmentDate')?.invalid) {
-        errors.push('Data de Matrícula (obrigatória)');
-      }
-    } else if (stepId === 'family') {
-      if (this.guardians.length === 0) {
-        errors.push('Pelo menos um Responsável Legal (obrigatório)');
-      }
+    if (control.invalid) {
+      this.stepValidationErrors = ['Preencha ou corrija os campos destacados antes de continuar.'];
+      return false;
     }
 
-    this.stepValidationErrors = errors;
-    return errors.length === 0;
+    this.stepValidationErrors = [];
+    return true;
   }
 
   private validateAllSteps(): boolean {
@@ -316,22 +303,12 @@ export class StudentCreationDialogComponent implements OnInit {
     const formValue = this.studentForm.getRawValue();
     this.isSubmitting = true;
 
-    // 1. Criar Guardiões primeiro usando GuardianService
-    const guardianObservables = formValue.guardians.map((guardianForm: any) => {
-      return this.guardianService.createGuardian(guardianForm).pipe(
-          map(createdGuardian => ({
-              guardianId: createdGuardian.id,
-              kinshipId: guardianForm.kinshipDegreeId
-          }))
-      );
-    });
+    const guardians = formValue.guardians.map((guardianForm: any) => ({
+      guardian: this.guardianService.buildCreateGuardianDto(guardianForm),
+      kinshipId: guardianForm.kinshipDegreeId,
+    }));
 
-    const guardians$ = guardianObservables.length > 0 ? forkJoin(guardianObservables) : of([]);
-
-    guardians$.pipe(
-      switchMap((createdGuardians: any[]) => {
-          // 2. Montar DTO do Estudante
-          const createDto: any = {
+    const createDto: any = {
               person: {
                   personName: formValue.personData.name,
                   birthDate: formValue.personData.birthDate,
@@ -372,7 +349,7 @@ export class StudentCreationDialogComponent implements OnInit {
                   hasTransportAutonomy: formValue.enrollmentData.accompaniedStatus,
                   transportResponsibleName: formValue.enrollmentData.transportGuardianName
               },
-              guardians: createdGuardians,
+              guardians,
               registrationDate: formValue.enrollmentData.enrollmentDate,
 
               // Mapeamento de HealthData
@@ -413,10 +390,9 @@ export class StudentCreationDialogComponent implements OnInit {
                       }))
                   }
               }
-          };
+    };
 
-          return this.studentService.createStudent(createDto);
-      }),
+    this.studentService.createStudent(createDto).pipe(
       finalize(() => {
         this.isSubmitting = false;
       })
