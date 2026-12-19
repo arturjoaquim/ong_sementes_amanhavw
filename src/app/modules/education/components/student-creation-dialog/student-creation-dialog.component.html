@@ -108,7 +108,9 @@
           </div>
 
           <div class="w-full mb-2">
-            <label class="app-label pb-1" for="sexId-select">Gênero</label>
+            <label class="app-label pb-1" for="sexId-select"
+              >Gênero <span class="text-red-500">*</span></label
+            >
             <ng-select
               class="app-select"
               formControlName="sexId"
@@ -118,10 +120,15 @@
               bindValue="id"
             >
             </ng-select>
+            @if (isControlInvalid('personData.sexId')) {
+              <span class="text-xs text-red-600 mt-1 block">Gênero é obrigatório.</span>
+            }
           </div>
 
           <div class="w-full mb-2">
-            <label class="app-label pb-1" for="raceId">Raça/Etnia</label>
+            <label class="app-label pb-1" for="raceId"
+              >Raça/Etnia <span class="text-red-500">*</span></label
+            >
             <ng-select
               class="app-select"
               formControlName="raceId"
@@ -131,6 +138,9 @@
               bindValue="id"
             >
             </ng-select>
+            @if (isControlInvalid('personData.raceId')) {
+              <span class="text-xs text-red-600 mt-1 block">Raça/Etnia é obrigatória.</span>
+            }
           </div>
 
           <div class="w-full mb-2">
@@ -151,9 +161,10 @@
           ) {
             <div [formGroupName]="$index">
               <div class="w-full mb-2">
-                <label class="app-label pb-1" for="documentNumber-input-{{ $index }}">{{
-                  getDocumentTypeName(doc.value.documentTypeId)
-                }}</label>
+                <label class="app-label pb-1" for="documentNumber-input-{{ $index }}"
+                  >{{ getDocumentTypeName(doc.value.documentTypeId) }}
+                  <span class="text-red-500">*</span></label
+                >
                 <input
                   class="app-input"
                   id="documentNumber-input-{{ $index }}"
@@ -163,7 +174,9 @@
                   [class.!border-red-500]="isDocumentInvalid($index)"
                 />
                 @if (isDocumentInvalid($index)) {
-                  <span class="text-xs text-red-600 mt-1 block">CPF inválido.</span>
+                  <span class="text-xs text-red-600 mt-1 block">{{
+                    getDocumentError($index)
+                  }}</span>
                 }
               </div>
             </div>
@@ -174,38 +187,94 @@
         <div formGroupName="address">
           <div class="grid grid-cols-2 gap-4">
             <div class="w-full mb-2">
-              <label class="app-label pb-1" for="zipCode-input">CEP</label>
+              <label class="app-label pb-1" for="zipCode-input"
+                >CEP <span class="text-red-500">*</span></label
+              >
               <input
                 class="app-input"
                 id="zipCode-input"
                 formControlName="zipCode"
                 placeholder="00000-000"
                 (input)="onZipCodeInput($event)"
+                [class.!border-red-500]="isControlInvalid('personData.address.zipCode')"
               />
+              @if (isControlInvalid('personData.address.zipCode')) {
+                <span class="text-xs text-red-600 mt-1 block">CEP é obrigatório.</span>
+              }
             </div>
             <div class="w-full mb-2">
-              <label class="app-label pb-1" for="street-input">Rua</label>
-              <input class="app-input" id="street-input" formControlName="street" />
+              <label class="app-label pb-1" for="street-input"
+                >Rua <span class="text-red-500">*</span></label
+              >
+              <input
+                class="app-input"
+                id="street-input"
+                formControlName="street"
+                [class.!border-red-500]="isControlInvalid('personData.address.street')"
+              />
+              @if (isControlInvalid('personData.address.street')) {
+                <span class="text-xs text-red-600 mt-1 block">Rua é obrigatória.</span>
+              }
             </div>
             <div class="w-full mb-2">
-              <label class="app-label pb-1" for="number-input">Número</label>
-              <input class="app-input" id="number-input" formControlName="number" />
+              <label class="app-label pb-1" for="number-input"
+                >Número <span class="text-red-500">*</span></label
+              >
+              <input
+                class="app-input"
+                id="number-input"
+                formControlName="number"
+                [class.!border-red-500]="isControlInvalid('personData.address.number')"
+              />
+              @if (isControlInvalid('personData.address.number')) {
+                <span class="text-xs text-red-600 mt-1 block">Número é obrigatório.</span>
+              }
             </div>
             <div class="w-full mb-2">
               <label class="app-label pb-1" for="complement-input">Complemento</label>
               <input class="app-input" id="complement-input" formControlName="complement" />
             </div>
             <div class="w-full mb-2">
-              <label class="app-label pb-1" for="neighborhood-input">Bairro</label>
-              <input class="app-input" id="neighborhood-input" formControlName="neighborhood" />
+              <label class="app-label pb-1" for="neighborhood-input"
+                >Bairro <span class="text-red-500">*</span></label
+              >
+              <input
+                class="app-input"
+                id="neighborhood-input"
+                formControlName="neighborhood"
+                [class.!border-red-500]="isControlInvalid('personData.address.neighborhood')"
+              />
+              @if (isControlInvalid('personData.address.neighborhood')) {
+                <span class="text-xs text-red-600 mt-1 block">Bairro é obrigatório.</span>
+              }
             </div>
             <div class="w-full mb-2">
-              <label class="app-label pb-1" for="city-input">Cidade</label>
-              <input class="app-input" id="city-input" formControlName="city" />
+              <label class="app-label pb-1" for="city-input"
+                >Cidade <span class="text-red-500">*</span></label
+              >
+              <input
+                class="app-input"
+                id="city-input"
+                formControlName="city"
+                [class.!border-red-500]="isControlInvalid('personData.address.city')"
+              />
+              @if (isControlInvalid('personData.address.city')) {
+                <span class="text-xs text-red-600 mt-1 block">Cidade é obrigatória.</span>
+              }
             </div>
             <div class="w-full mb-2">
-              <label class="app-label pb-1" for="state-input">Estado</label>
-              <input class="app-input" id="state-input" formControlName="state" />
+              <label class="app-label pb-1" for="state-input"
+                >Estado <span class="text-red-500">*</span></label
+              >
+              <input
+                class="app-input"
+                id="state-input"
+                formControlName="state"
+                [class.!border-red-500]="isControlInvalid('personData.address.state')"
+              />
+              @if (isControlInvalid('personData.address.state')) {
+                <span class="text-xs text-red-600 mt-1 block">Estado é obrigatório.</span>
+              }
             </div>
           </div>
         </div>
@@ -215,12 +284,26 @@
       @if (activeTab === 'academic') {
         <div formGroupName="education" class="grid grid-cols-2 gap-4 col-span-2">
           <div class="w-full mb-2">
-            <label class="app-label pb-1" for="institutionName-input">Nome da Instituição</label>
-            <input class="app-input" id="institutionName-input" formControlName="institutionName" />
+            <label class="app-label pb-1" for="institutionName-input"
+              >Nome da Instituição <span class="text-red-500">*</span></label
+            >
+            <input
+              class="app-input"
+              id="institutionName-input"
+              formControlName="institutionName"
+              [class.!border-red-500]="isControlInvalid('personData.education.institutionName')"
+            />
+            @if (isControlInvalid('personData.education.institutionName')) {
+              <span class="text-xs text-red-600 mt-1 block"
+                >Nome da instituição é obrigatório.</span
+              >
+            }
           </div>
 
           <div class="w-full mb-2">
-            <label class="app-label pb-1" for="studyLevelId-select">Ano letivo</label>
+            <label class="app-label pb-1" for="studyLevelId-select"
+              >Ano letivo <span class="text-red-500">*</span></label
+            >
             <ng-select
               class="app-select"
               formControlName="studyLevelId"
@@ -230,10 +313,15 @@
               bindValue="id"
             >
             </ng-select>
+            @if (isControlInvalid('personData.education.studyLevelId')) {
+              <span class="text-xs text-red-600 mt-1 block">Ano letivo é obrigatório.</span>
+            }
           </div>
 
           <div class="w-full mb-2">
-            <label class="app-label pb-1" for="academicPeriodId-select">Período</label>
+            <label class="app-label pb-1" for="academicPeriodId-select"
+              >Período <span class="text-red-500">*</span></label
+            >
             <ng-select
               class="app-select"
               formControlName="academicPeriodId"
@@ -243,10 +331,15 @@
               bindValue="id"
             >
             </ng-select>
+            @if (isControlInvalid('personData.education.academicPeriodId')) {
+              <span class="text-xs text-red-600 mt-1 block">Período é obrigatório.</span>
+            }
           </div>
 
           <div class="w-full mb-2">
-            <label class="app-label pb-1" for="educationStatusId-select">Status do Ensino</label>
+            <label class="app-label pb-1" for="educationStatusId-select"
+              >Status do Ensino <span class="text-red-500">*</span></label
+            >
             <ng-select
               class="app-select"
               formControlName="educationStatusId"
@@ -256,6 +349,9 @@
               bindValue="id"
             >
             </ng-select>
+            @if (isControlInvalid('personData.education.educationStatusId')) {
+              <span class="text-xs text-red-600 mt-1 block">Status do ensino é obrigatório.</span>
+            }
           </div>
         </div>
       }
@@ -283,7 +379,9 @@
           </div>
 
           <div class="w-full mb-2">
-            <label class="app-label pb-1" for="enrollmentOrigin-select">Origem da Inscrição</label>
+            <label class="app-label pb-1" for="enrollmentOrigin-select"
+              >Origem da Inscrição <span class="text-red-500">*</span></label
+            >
             <ng-select
               class="app-select"
               formControlName="enrollmentOrigin"
@@ -293,10 +391,17 @@
               bindValue="id"
             >
             </ng-select>
+            @if (isControlInvalid('enrollmentData.enrollmentOrigin')) {
+              <span class="text-xs text-red-600 mt-1 block"
+                >Origem da inscrição é obrigatória.</span
+              >
+            }
           </div>
 
           <div class="w-full mb-2">
-            <label class="app-label pb-1" for="periodId-select">Período</label>
+            <label class="app-label pb-1" for="periodId-select"
+              >Período <span class="text-red-500">*</span></label
+            >
             <ng-select
               class="app-select"
               formControlName="periodId"
@@ -306,6 +411,9 @@
               bindValue="id"
             >
             </ng-select>
+            @if (isControlInvalid('enrollmentData.periodId')) {
+              <span class="text-xs text-red-600 mt-1 block">Período é obrigatório.</span>
+            }
           </div>
 
           <div class="w-full mb-2 flex items-center gap-2 pt-6">
@@ -323,13 +431,19 @@
           @if (studentForm.get('enrollmentData.accompaniedStatus')?.value) {
             <div class="w-full mb-2">
               <label class="app-label pb-1" for="transportGuardianName-input"
-                >Nome do Acompanhante</label
+                >Nome do Acompanhante <span class="text-red-500">*</span></label
               >
               <input
                 class="app-input"
                 id="transportGuardianName-input"
                 formControlName="transportGuardianName"
+                [class.!border-red-500]="isControlInvalid('enrollmentData.transportGuardianName')"
               />
+              @if (isControlInvalid('enrollmentData.transportGuardianName')) {
+                <span class="text-xs text-red-600 mt-1 block"
+                  >Nome do acompanhante é obrigatório.</span
+                >
+              }
             </div>
           }
         </div>
