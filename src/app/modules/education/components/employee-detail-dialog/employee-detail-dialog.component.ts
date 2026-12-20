@@ -13,6 +13,8 @@ import { CardComponent } from '../../../../shared/components/card/card.component
 import { LucideAngularModule, User, MapPin, Phone, FileText, Mail } from 'lucide-angular';
 import { DocumentTypeMap, PositionTypeMap } from '../../../../shared/utils/lookup.enums';
 import { EmployeeService } from '../../services/employee.service';
+import { AuthService } from '../../../../core/services/auth.service';
+import { ROLES } from '../../../../core/constants/roles';
 import { SectionHeaderComponent } from '../student-detail-dialog/section-header.component';
 import { DynamicFormDialogComponent, DynamicFormDialogData } from '../../../../shared/components/dynamic-form-dialog/dynamic-form-dialog.component';
 import { UpdateEmployeeDTO } from '../../types/dtos/update-employee.dto';
@@ -37,8 +39,13 @@ export class EmployeeDetailDialogComponent {
   dialogRef = inject<DialogRef<boolean>>(DialogRef);
   private dialog = inject(Dialog);
   private employeeService = inject(EmployeeService);
+  private authService = inject(AuthService);
 
   employee = signal(this.data.employee);
+
+  get canManageEmployees(): boolean {
+    return this.authService.hasAnyRole(ROLES.GERENCIAR_FUNCIONARIOS);
+  }
 
   icons = {
     user: User,
@@ -53,6 +60,10 @@ export class EmployeeDetailDialogComponent {
   }
 
   editData(section: string): void {
+    if (!this.canManageEmployees) {
+      return;
+    }
+
     const editFormDataCatalog: Record<string, DynamicFormDialogData> = {
       personal: {
         title: 'Editar Dados Pessoais',
