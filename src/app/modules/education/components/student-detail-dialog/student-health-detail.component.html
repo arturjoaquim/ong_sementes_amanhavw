@@ -1,6 +1,7 @@
 <div class="flex flex-col space-y-4">
+  @if (canViewSensitiveData) {
   <app-card contentClass="p-6">
-    <app-section-header (edit)="editData('healthData')">Dados de Saúde</app-section-header>
+    <app-section-header [showEditButton]="canManageHealth" (edit)="editData('healthData')">Dados de Saúde</app-section-header>
     <div class="grid grid-cols-3 gap-6">
       <app-detail-field
         label="UBS de Referência"
@@ -25,6 +26,7 @@
       />
     </div>
   </app-card>
+  }
 
   <app-card contentClass="p-6">
     <app-section-header (edit)="editData('medications')" [showEditButton]="false">
@@ -36,8 +38,8 @@
           <app-accordion-item
             [isOpen]="openMedicationIndex === $index"
             (toggled)="toggleMedication($index)"
-            [showEditButton]="true"
-            [showRemoveButton]="true"
+            [showEditButton]="canManageHealth"
+            [showRemoveButton]="canManageHealth"
             (edit)="editMedication(medication)"
             (remove)="removeMedication(medication.id)"
           >
@@ -71,11 +73,13 @@
       }
       <app-pagination [state]="medicationsPagination" />
     </div>
-    <div class="flex justify-end">
-      <button appButton (click)="addMedication()" class="cursor-pointer" variant="outline">
-        Adicionar Medicamento
-      </button>
-    </div>
+    @if (canManageHealth) {
+      <div class="flex justify-end">
+        <button appButton (click)="addMedication()" class="cursor-pointer" variant="outline">
+          Adicionar Medicamento
+        </button>
+      </div>
+    }
   </app-card>
 
   <app-card contentClass="p-6">
@@ -91,8 +95,8 @@
           <app-accordion-item
             [isOpen]="openTreatmentIndex === $index"
             (toggled)="toggleTreatment($index)"
-            [showEditButton]="true"
-            [showRemoveButton]="true"
+            [showEditButton]="canManageHealth"
+            [showRemoveButton]="canManageHealth"
             (edit)="editTreatment(treatment)"
             (remove)="removeTreatment(treatment.id)"
           >
@@ -120,10 +124,12 @@
       }
       <app-pagination [state]="treatmentsPagination" />
     </div>
-    <div class="flex justify-end">
-      <button appButton (click)="addTreatment()" class="cursor-pointer" variant="outline">
-        Adicionar Tratamento Médico
-      </button>
-    </div>
+    @if (canManageHealth) {
+      <div class="flex justify-end">
+        <button appButton (click)="addTreatment()" class="cursor-pointer" variant="outline">
+          Adicionar Tratamento Médico
+        </button>
+      </div>
+    }
   </app-card>
 </div>

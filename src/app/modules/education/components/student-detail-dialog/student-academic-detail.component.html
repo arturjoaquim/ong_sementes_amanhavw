@@ -1,7 +1,7 @@
 <div class="flex flex-col space-y-4">
   <!-- Dados Escolares -->
   <app-card contentClass="p-6">
-    <app-section-header [showEditButton]="true" (edit)="editAcademicData()"
+    <app-section-header [showEditButton]="canEditStudent" (edit)="editAcademicData()"
       >Dados Escolares</app-section-header
     >
     <div class="grid grid-cols-3 gap-6">

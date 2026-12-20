@@ -21,6 +21,8 @@ import { MedicalLocation, MedicalLocationMap } from '../../../../shared/utils/lo
 import { StudentService } from '../../services/student.service';
 import { StudentHealthService } from '../../services/student-health.service';
 import { FormField } from '../../../../shared/types/form-field.type';
+import { AuthService } from '../../../../core/services/auth.service';
+import { ROLES } from '../../../../core/constants/roles';
 import { PaginationComponent } from '../../../../shared/components/pagination/pagination.component';
 import { createPaginationState } from '../../../../shared/utils/pagination-state';
 
@@ -45,7 +47,16 @@ export class StudentHealthDetailComponent {
   private dialog = inject(Dialog);
   private studentService = inject(StudentService);
   private studentHealthService = inject(StudentHealthService);
+  private authService = inject(AuthService);
   private lastLoadedStudentId: number | null = null;
+
+  get canManageHealth(): boolean {
+    return this.authService.hasRole(ROLES.GERENCIAR_SAUDE_ALUNOS);
+  }
+
+  get canViewSensitiveData(): boolean {
+    return this.authService.hasRole(ROLES.VISUALIZAR_DADOS_SENSIVEIS_ALUNOS);
+  }
 
   readonly medicationsPagination = createPaginationState<StudentMedication>({
     pageSize: 5,

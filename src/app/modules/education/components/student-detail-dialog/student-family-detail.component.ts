@@ -42,6 +42,8 @@ import { forkJoin, of } from 'rxjs';
 import { PersonDocumentService } from '../../services/person-document.service';
 import { IndividualPersonDTO } from '../../../../shared/types/dtos/individual-person.dto';
 import { createPaginationState } from '../../../../shared/utils/pagination-state';
+import { AuthService } from '../../../../core/services/auth.service';
+import { ROLES } from '../../../../core/constants/roles';
 
 @Component({
   selector: 'app-student-family-detail',
@@ -69,7 +71,24 @@ export class StudentFamilyDetailComponent {
   private studentGuardianService = inject(StudentGuardianService);
   private familyMemberService = inject(FamilyMemberService);
   private personDocumentService = inject(PersonDocumentService);
+  private authService = inject(AuthService);
   private lastLoadedFamilyId: number | null = null;
+
+  get canEditStudent(): boolean {
+    return this.authService.hasRole(ROLES.EDITAR_ALUNOS);
+  }
+
+  get canManageGuardians(): boolean {
+    return this.authService.hasRole(ROLES.GERENCIAR_RESPONSAVEIS);
+  }
+
+  get canViewPersonalData(): boolean {
+    return this.authService.hasRole(ROLES.VISUALIZAR_DADOS_PESSOAIS_ALUNOS);
+  }
+
+  get canViewSensitiveData(): boolean {
+    return this.authService.hasRole(ROLES.VISUALIZAR_DADOS_SENSIVEIS_ALUNOS);
+  }
 
   readonly familyMembersPagination = createPaginationState<FamilyMember>({
     pageSize: 5,
