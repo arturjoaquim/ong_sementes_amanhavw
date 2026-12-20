@@ -12,6 +12,8 @@ import {
   SocialGroupMap,
 } from '../../../../shared/utils/lookup.enums';
 import { ButtonDirective } from '../../../../shared/directives/button.directive';
+import { AuthService } from '../../../../core/services/auth.service';
+import { ROLES } from '../../../../core/constants/roles';
 
 @Component({
   selector: 'app-student-social-detail',
@@ -28,6 +30,11 @@ import { ButtonDirective } from '../../../../shared/directives/button.directive'
 export class StudentSocialDetailComponent {
   @Input({ required: true }) student!: WritableSignal<Student>;
   private dialog = inject(Dialog);
+  private authService = inject(AuthService);
+
+  get canEditStudent(): boolean {
+    return this.authService.hasRole(ROLES.EDITAR_ALUNOS);
+  }
 
   icons = {
     users: Users,

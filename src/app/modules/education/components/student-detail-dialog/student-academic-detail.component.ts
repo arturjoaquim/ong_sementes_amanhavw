@@ -25,6 +25,8 @@ import { FormField } from '../../../../shared/types/form-field.type';
 import { Dialog } from '@angular/cdk/dialog';
 import { DynamicFormDialogComponent } from '../../../../shared/components/dynamic-form-dialog/dynamic-form-dialog.component';
 import { StudentService } from '../../services/student.service';
+import { AuthService } from '../../../../core/services/auth.service';
+import { ROLES } from '../../../../core/constants/roles';
 
 interface Option {
   value: number;
@@ -47,6 +49,11 @@ export class StudentAcademicDetailComponent implements OnInit {
   @Input({ required: true }) student!: WritableSignal<Student>;
   dialog = inject(Dialog);
   private studentService = inject(StudentService);
+  private authService = inject(AuthService);
+
+  get canEditStudent(): boolean {
+    return this.authService.hasRole(ROLES.EDITAR_ALUNOS);
+  }
 
   schoolGradeOptions!: Option[];
   periodOptions!: Option[];
