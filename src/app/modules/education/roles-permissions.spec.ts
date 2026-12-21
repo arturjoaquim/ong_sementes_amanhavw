@@ -250,7 +250,7 @@ describe('Matriz de Permissoes por Role nos Componentes', () => {
       expect(fixture.componentInstance.canCreateSession).toBeTrue();
     });
 
-    it('WorkshopDetailComponent deve aplicar autoria em CRIAR_E_EDITAR_SESSOES_PROPRIAS, INATIVAR_SESSOES e REGISTRAR_PRESENCAS', () => {
+    it('WorkshopDetailComponent deve aplicar autoria em CRIAR_E_EDITAR_SESSOES_PROPRIAS, REGISTRAR_PRESENCAS_SESSOES_PROPRIAS, INATIVAR_SESSOES, MATRICULAR_OFICINAS e REGISTRAR_PRESENCAS', () => {
       const fixture = TestBed.createComponent(WorkshopDetailComponent);
       const comp = fixture.componentInstance;
 
@@ -262,24 +262,32 @@ describe('Matriz de Permissoes por Role nos Componentes', () => {
         responsibleEducatorName: 'Prof',
         participantsCount: 0,
         presences: [],
-        createdByUserId: 42,
+        createdById: 42,
       };
-      const otherSession = { ...ownSession, id: 2, createdByUserId: 99 };
+      const otherSession = { ...ownSession, id: 2, createdById: 99 };
 
-      grantedRoles = new Set([ROLES.CRIAR_E_EDITAR_SESSOES_PROPRIAS]);
+      grantedRoles = new Set([
+        ROLES.CRIAR_E_EDITAR_SESSOES_PROPRIAS,
+        ROLES.REGISTRAR_PRESENCAS_SESSOES_PROPRIAS,
+      ]);
       expect(comp.canManageWorkshop).toBeFalse();
+      expect(comp.canManageEnrollments).toBeFalse();
       expect(comp.canCreateSession).toBeTrue();
       expect(comp.canInactivateSession).toBeFalse();
-      expect(comp.canRegisterPresence).toBeFalse();
+      expect(comp.canRegisterPresence).toBeTrue();
+      expect(comp.canRegisterSessionPresence(ownSession)).toBeTrue();
+      expect(comp.canRegisterSessionPresence(otherSession)).toBeFalse();
       expect(comp.canEditSession(ownSession)).toBeTrue();
       expect(comp.canEditSession(otherSession)).toBeFalse();
 
-      grantedRoles = new Set([ROLES.GERENCIAR_OFICINAS]);
+      grantedRoles = new Set([ROLES.GERENCIAR_OFICINAS, ROLES.MATRICULAR_OFICINAS]);
       expect(comp.canEditSession(otherSession)).toBeTrue();
+      expect(comp.canManageEnrollments).toBeTrue();
 
       grantedRoles = new Set([ROLES.INATIVAR_SESSOES, ROLES.REGISTRAR_PRESENCAS]);
       expect(comp.canInactivateSession).toBeTrue();
       expect(comp.canRegisterPresence).toBeTrue();
+      expect(comp.canRegisterSessionPresence(otherSession)).toBeTrue();
     });
   });
 

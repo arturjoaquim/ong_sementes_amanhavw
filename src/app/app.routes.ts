@@ -46,6 +46,7 @@ export const routes: Routes = [
             ROLES.VISUALIZAR_OFICINAS,
             ROLES.CRIAR_E_EDITAR_SESSOES_PROPRIAS,
             ROLES.REGISTRAR_PRESENCAS,
+            ROLES.REGISTRAR_PRESENCAS_SESSOES_PROPRIAS,
           ),
         ],
         loadComponent: () =>
@@ -58,6 +59,7 @@ export const routes: Routes = [
             ROLES.VISUALIZAR_OFICINAS,
             ROLES.CRIAR_E_EDITAR_SESSOES_PROPRIAS,
             ROLES.REGISTRAR_PRESENCAS,
+            ROLES.REGISTRAR_PRESENCAS_SESSOES_PROPRIAS,
           ),
         ],
         loadComponent: () =>
@@ -77,7 +79,7 @@ export const routes: Routes = [
       },
       {
         path: 'users',
-        canActivate: [roleGuard(ROLES.ADMIN)],
+        canActivate: [roleGuard(ROLES.VISUALIZAR_USUARIOS, ROLES.GERENCIAR_USUARIOS)],
         loadComponent: () =>
           import('./modules/admin/pages/users/users.component').then((m) => m.UsersComponent),
       },
