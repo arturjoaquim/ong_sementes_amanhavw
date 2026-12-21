@@ -45,6 +45,7 @@ describe('StudentCreationDialogComponent', () => {
         zipCode: '01001-000',
         street: 'Rua A',
         number: '100',
+        complement: '',
         neighborhood: 'Centro',
         city: 'São Paulo',
         state: 'SP',
@@ -53,7 +54,7 @@ describe('StudentCreationDialogComponent', () => {
         { documentTypeId: 1, documentNumber: '529.982.247-25' },
         { documentTypeId: 2, documentNumber: '12.345.678-9' },
       ],
-    });
+    } as any);
 
     expect(component.validateStep('personal')).toBeTrue();
   });
@@ -65,6 +66,7 @@ describe('StudentCreationDialogComponent', () => {
       enrollmentDate: '2026-02-01',
       periodId: 1,
       enrollmentOrigin: '1',
+      accompaniedStatus: true,
       transportGuardianName: 'Maria Silva',
     });
 
