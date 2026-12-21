@@ -41,6 +41,14 @@ export class StudentComponent {
     return this.authService.hasAnyRole(ROLES.CRIAR_ALUNOS);
   }
 
+  get canManageStudents(): boolean {
+    return this.authService.hasAnyRole(
+      ROLES.CRIAR_ALUNOS,
+      ROLES.EDITAR_ALUNOS,
+      ROLES.INATIVAR_ALUNOS,
+    );
+  }
+
   searchComponent = viewChild(StudentSearchComponent);
   readonly pagination = createPaginationState<StudentPreview>({
     onPageChange: (page, size) => this.searchComponent()?.loadPage(page, size),

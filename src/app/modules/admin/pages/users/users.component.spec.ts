@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideZonelessChangeDetection } from '@angular/core';
 import { of } from 'rxjs';
 import { MessageService } from 'primeng/api';
+import { AuthService } from '../../../../core/services/auth.service';
 import { UsersComponent } from './users.component';
 import { UserManagementService } from '../../services/user-management.service';
 import { AccessGroupService } from '../../services/access-group.service';
@@ -52,6 +53,7 @@ describe('UsersComponent', () => {
       providers: [
         provideZonelessChangeDetection(),
         MessageService,
+        { provide: AuthService, useValue: { getUser: () => ({ id: 1, username: 'admin' }) } },
         { provide: UserManagementService, useValue: userServiceSpy },
         { provide: AccessGroupService, useValue: accessGroupServiceSpy },
       ],
@@ -80,5 +82,31 @@ describe('UsersComponent', () => {
     expect(component.hasRoleSelected(2)).toBeTrue();
     component.toggleUserRole(2);
     expect(component.hasRoleSelected(2)).toBeFalse();
+  });
+
+  it('deve proteger conta SYSTEM, impedir auto-desativação e resumir roles', () => {
+    const systemUser = { id: 0, username: 'SYSTEM', active: false, accessGroups: [] };
+    expect(component.isSystemAccount(systemUser)).toBeTrue();
+    component.openEditUserModal(systemUser);
+    expect(component.userModalOpen()).toBeFalse();
+
+    const currentUser = {
+      id: 1,
+      username: 'admin',
+      active: true,
+      accessGroups: [
+        { id: 1, name: 'VISUALIZAR_ALUNOS' },
+        { id: 2, name: 'CRIAR_ALUNOS' },
+        { id: 3, name: 'EDITAR_ALUNOS' },
+        { id: 4, name: 'INATIVAR_ALUNOS' },
+      ],
+    };
+    expect(component.isCurrentUser(currentUser)).toBeTrue();
+    component.toggleUserActive(currentUser);
+    expect(userServiceSpy.update).not.toHaveBeenCalled();
+
+    expect(component.getVisibleRoles(currentUser).length).toBe(3);
+    expect(component.getRemainingRolesCount(currentUser)).toBe(1);
+    expect(component.formatRoleLabel('VISUALIZAR_ALUNOS')).toBe('Visualizar alunos');
   });
 });

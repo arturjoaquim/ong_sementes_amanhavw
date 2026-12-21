@@ -46,7 +46,7 @@
               <td class="whitespace-nowrap">
                 <div class="flex items-center gap-2 text-sm text-gray-600">
                   <lucide-icon [img]="icons.phone" size="16" />
-                  <span>{{ student.guardianPhone }}</span>
+                  <span>{{ formatPhoneDisplay(student.guardianPhone) }}</span>
                 </div>
               </td>
               <td class="whitespace-nowrap">
@@ -56,7 +56,7 @@
               </td>
               <td class="whitespace-nowrap">
                 <app-badge [contentClass]="getStatusColor(student.status)">{{
-                  student.status
+                  getStatusLabel(student.status)
                 }}</app-badge>
               </td>
               <td class="whitespace-nowrap text-right">
@@ -68,7 +68,7 @@
                   class="text-green-600 hover:text-green-700 hover:bg-green-50"
                 >
                   <lucide-icon [img]="icons.eye" size="16" class="mr-1" />
-                  View
+                  Ver Detalhes
                 </button>
               </td>
             </tr>

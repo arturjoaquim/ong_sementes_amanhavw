@@ -41,13 +41,25 @@ export const routes: Routes = [
       },
       {
         path: 'workshops',
-        canActivate: [roleGuard(ROLES.VISUALIZAR_OFICINAS)],
+        canActivate: [
+          roleGuard(
+            ROLES.VISUALIZAR_OFICINAS,
+            ROLES.CRIAR_E_EDITAR_SESSOES_PROPRIAS,
+            ROLES.REGISTRAR_PRESENCAS,
+          ),
+        ],
         loadComponent: () =>
           import('./modules/education/pages/workshop/workshop.component').then((m) => m.WorkshopComponent),
       },
       {
         path: 'workshops/:id',
-        canActivate: [roleGuard(ROLES.VISUALIZAR_OFICINAS)],
+        canActivate: [
+          roleGuard(
+            ROLES.VISUALIZAR_OFICINAS,
+            ROLES.CRIAR_E_EDITAR_SESSOES_PROPRIAS,
+            ROLES.REGISTRAR_PRESENCAS,
+          ),
+        ],
         loadComponent: () =>
           import('./modules/education/pages/workshop-detail/workshop-detail.component').then((m) => m.WorkshopDetailComponent),
       },

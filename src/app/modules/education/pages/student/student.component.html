@@ -1,5 +1,5 @@
 <app-page-layout
-  title="Gerenciar estudantes"
+  [title]="canManageStudents ? 'Gerenciar estudantes' : 'Estudantes'"
   description="Pesquise, visualize e gerencie registros de estudantes."
 >
   <lucide-icon page-icon [img]="icons.users" size="24" class="text-green-600" />

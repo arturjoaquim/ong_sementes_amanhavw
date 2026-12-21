@@ -20,7 +20,8 @@
     <button
       appButton
       (click)="exportCsv()"
-      [disabled]="exporting() || !selectedDatasetKey() || selectedColumns().length === 0"
+      [disabled]="exporting() || !selectedDatasetKey() || selectedColumns().length === 0 || !previewResult()"
+      [title]="!previewResult() ? 'Gere uma pré-visualização antes de exportar' : 'Exportar CSV'"
       class="flex items-center gap-2"
     >
       <lucide-icon [img]="icons.download" [size]="16" />
@@ -38,13 +39,14 @@
     <!-- Bloco 1: Modelos Salvos -->
     <app-card contentClass="p-5">
       <div class="flex flex-col md:flex-row md:items-center gap-4 justify-between">
-        <div class="flex items-center gap-2 text-sm font-medium text-foreground">
+        <label for="saved-template-select" class="flex items-center gap-2 text-sm font-medium text-foreground">
           <lucide-icon [img]="icons.bookmark" [size]="18" class="text-green-600" />
           <span>Meus Relatórios Salvos</span>
-        </div>
+        </label>
 
         <div class="flex flex-1 max-w-xl items-center gap-2">
           <ng-select
+            labelForId="saved-template-select"
             class="app-select flex-1"
             [items]="templates()"
             bindLabel="name"
@@ -176,6 +178,7 @@
                     } @else if (f.type === 'DATE') {
                       <input
                         [id]="'filter-' + f.key"
+                        [attr.aria-label]="f.label"
                         type="date"
                         [ngModel]="filters()[f.key] ?? ''"
                         (ngModelChange)="updateFilter(f.key, $event)"

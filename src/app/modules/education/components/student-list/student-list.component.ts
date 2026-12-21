@@ -10,6 +10,7 @@ import { ButtonDirective } from '../../../../shared/directives/button.directive'
 import { DecimalPipe } from '@angular/common';
 import { PaginationComponent } from '../../../../shared/components/pagination/pagination.component';
 import { PaginationState } from '../../../../shared/utils/pagination-state';
+import { formatPhone } from '../../../../shared/utils/brazilian-masks.util';
 
 @Component({
   selector: 'app-student-list',
@@ -59,6 +60,24 @@ export class StudentListComponent {
       default:
         return 'bg-gray-100 text-gray-700';
     }
+  };
+
+  getStatusLabel = (status: string): string => {
+    switch (status) {
+      case 'active':
+        return 'Ativo';
+      case 'inactive':
+        return 'Inativo';
+      case 'graduated':
+        return 'Graduado';
+      default:
+        return status;
+    }
+  };
+
+  formatPhoneDisplay = (phone: string | null | undefined): string => {
+    if (!phone) return 'Não informado';
+    return formatPhone(phone) || phone;
   };
 
   getAttendanceColor = (attendance: number) => {

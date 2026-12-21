@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideZonelessChangeDetection } from '@angular/core';
 import { Router, UrlTree, provideRouter } from '@angular/router';
+import { MessageService } from 'primeng/api';
 import { of, Observable } from 'rxjs';
 import { roleGuard } from './role.guard';
 import { AuthService, User } from '../services/auth.service';
@@ -8,6 +9,7 @@ import { ROLES } from '../constants/roles';
 
 describe('roleGuard', () => {
   let authServiceSpy: jasmine.SpyObj<AuthService>;
+  let messageServiceSpy: jasmine.SpyObj<MessageService>;
   let router: Router;
 
   beforeEach(() => {
@@ -17,12 +19,14 @@ describe('roleGuard', () => {
       'getDefaultRoute',
       'checkSession',
     ]);
+    messageServiceSpy = jasmine.createSpyObj('MessageService', ['add']);
 
     TestBed.configureTestingModule({
       providers: [
         provideZonelessChangeDetection(),
         provideRouter([]),
         { provide: AuthService, useValue: authServiceSpy },
+        { provide: MessageService, useValue: messageServiceSpy },
       ],
     });
 
@@ -58,6 +62,9 @@ describe('roleGuard', () => {
     const result = TestBed.runInInjectionContext(() => guard({} as any, {} as any));
     expect(result instanceof UrlTree).toBeTrue();
     expect(router.serializeUrl(result as UrlTree)).toBe('/workshops');
+    expect(messageServiceSpy.add).toHaveBeenCalledWith(
+      jasmine.objectContaining({ severity: 'warn', summary: 'Acesso negado' }),
+    );
   });
 
   it('deve redirecionar para /login quando a sessao nao esta autenticada', (done) => {

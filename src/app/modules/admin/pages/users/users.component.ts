@@ -14,6 +14,7 @@ import {
 } from 'lucide-angular';
 import { MessageService } from 'primeng/api';
 import { tap, catchError, EMPTY } from 'rxjs';
+import { AuthService } from '../../../../core/services/auth.service';
 import { PageLayoutComponent } from '../../../../shared/components/page-layout/page-layout.component';
 import { TabsComponent } from '../../../../shared/components/tab/tabs.component';
 import { CardComponent } from '../../../../shared/components/card/card.component';
@@ -46,6 +47,7 @@ export class UsersComponent implements OnInit {
   private userService = inject(UserManagementService);
   private accessGroupService = inject(AccessGroupService);
   private messageService = inject(MessageService);
+  private authService = inject(AuthService);
 
   icons = {
     shield: Shield,
@@ -141,7 +143,45 @@ export class UsersComponent implements OnInit {
     this.userModalOpen.set(true);
   }
 
+  isSystemAccount(user: SystemUser): boolean {
+    return user.username.trim().toUpperCase() === 'SYSTEM';
+  }
+
+  isCurrentUser(user: SystemUser): boolean {
+    const current = this.authService.getUser();
+    if (!current) return false;
+    return current.id === user.id || current.username === user.username;
+  }
+
+  getVisibleRoles(user: SystemUser): AccessGroup[] {
+    const groups = user.accessGroups || [];
+    const adminGroup = groups.find((g) => g.name.toUpperCase() === 'ADMIN');
+    if (adminGroup) {
+      return [adminGroup];
+    }
+    return groups.slice(0, 3);
+  }
+
+  getRemainingRolesCount(user: SystemUser): number {
+    const groups = user.accessGroups || [];
+    if (groups.some((g) => g.name.toUpperCase() === 'ADMIN')) {
+      return 0;
+    }
+    return Math.max(0, groups.length - 3);
+  }
+
+  formatRoleLabel(roleName: string): string {
+    if (roleName.toUpperCase() === 'ADMIN') {
+      return 'Administrador';
+    }
+    const lower = roleName.toLowerCase().replace(/_/g, ' ');
+    return lower.charAt(0).toUpperCase() + lower.slice(1);
+  }
+
   openEditUserModal(user: SystemUser): void {
+    if (this.isSystemAccount(user)) {
+      return;
+    }
     this.editingUser.set(user);
     this.userForm = {
       login: user.username,
@@ -241,6 +281,9 @@ export class UsersComponent implements OnInit {
   }
 
   toggleUserActive(user: SystemUser): void {
+    if (this.isSystemAccount(user) || this.isCurrentUser(user)) {
+      return;
+    }
     const nextState = !user.active;
     this.userService.update(user.id, { active: nextState }).subscribe({
       next: () => {
