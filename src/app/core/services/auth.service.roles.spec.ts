@@ -37,9 +37,9 @@ describe('AuthService - Matriz completa de Roles', () => {
     req.flush(user);
   }
 
-  it('deve validar todas as 20 roles do catalogo ROLES de forma isolada', () => {
+  it('deve validar todas as 25 roles/policies do catalogo ROLES de forma isolada', () => {
     const allRoles = Object.values(ROLES);
-    expect(allRoles.length).toBe(20);
+    expect(allRoles.length).toBe(25);
 
     for (const targetRole of allRoles) {
       // Reinicia o AuthService para cada role isolada
@@ -80,7 +80,7 @@ describe('AuthService - Matriz completa de Roles', () => {
       { role: ROLES.VISUALIZAR_OFICINAS, expectedRoute: '/workshops' },
       { role: ROLES.VISUALIZAR_FUNCIONARIOS, expectedRoute: '/employees' },
       { role: ROLES.VISUALIZAR_RELATORIOS, expectedRoute: '/reports' },
-      { role: ROLES.ADMIN, expectedRoute: '/users' },
+      { role: ROLES.VISUALIZAR_USUARIOS, expectedRoute: '/users' },
     ];
 
     for (const testCase of cases) {
@@ -111,5 +111,30 @@ describe('AuthService - Matriz completa de Roles', () => {
     loginAs([]);
     expect(service.isAdmin()).toBeFalse();
     expect(service.hasAnyRole(ROLES.VISUALIZAR_DASHBOARD, ROLES.ADMIN)).toBeFalse();
+  });
+
+  it('deve priorizar user.policies sobre o nome do grupo de acesso e exigir GERENCIAR_USUARIOS para isAdmin', () => {
+    const user: User = {
+      id: 10,
+      username: 'gestor',
+      accessGroups: [
+        {
+          id: 2,
+          name: 'GESTOR',
+          policies: [
+            { id: 1, name: ROLES.VISUALIZAR_DASHBOARD },
+            { id: 2, name: ROLES.GERENCIAR_USUARIOS },
+          ],
+        },
+      ],
+      policies: [ROLES.VISUALIZAR_DASHBOARD, ROLES.GERENCIAR_USUARIOS],
+    };
+    service.checkSession().subscribe();
+    httpMock.expectOne(`${environment.apiUrl}/auth/me`).flush(user);
+
+    expect(service.hasAnyRole(ROLES.VISUALIZAR_DASHBOARD)).toBeTrue();
+    expect(service.hasAnyRole(ROLES.GERENCIAR_USUARIOS)).toBeTrue();
+    expect(service.isAdmin()).toBeTrue();
+    expect(service.hasAnyRole(ROLES.ADMIN)).toBeFalse();
   });
 });

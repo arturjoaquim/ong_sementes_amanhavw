@@ -53,7 +53,10 @@ describe('UsersComponent', () => {
       providers: [
         provideZonelessChangeDetection(),
         MessageService,
-        { provide: AuthService, useValue: { getUser: () => ({ id: 1, username: 'admin' }) } },
+        {
+          provide: AuthService,
+          useValue: { getUser: () => ({ id: 1, username: 'admin' }), hasAnyRole: () => true },
+        },
         { provide: UserManagementService, useValue: userServiceSpy },
         { provide: AccessGroupService, useValue: accessGroupServiceSpy },
       ],
@@ -95,10 +98,10 @@ describe('UsersComponent', () => {
       username: 'admin',
       active: true,
       accessGroups: [
-        { id: 1, name: 'VISUALIZAR_ALUNOS', description: '' },
-        { id: 2, name: 'CRIAR_ALUNOS', description: '' },
-        { id: 3, name: 'EDITAR_ALUNOS', description: '' },
-        { id: 4, name: 'INATIVAR_ALUNOS', description: '' },
+        { id: 1, name: 'VISUALIZAR_ALUNOS', description: 'Visualizar alunos' },
+        { id: 2, name: 'CRIAR_ALUNOS', description: 'Criar alunos' },
+        { id: 3, name: 'EDITAR_ALUNOS', description: 'Editar alunos' },
+        { id: 4, name: 'INATIVAR_ALUNOS', description: 'Inativar alunos' },
       ],
     };
     expect(component.isCurrentUser(currentUser)).toBeTrue();
@@ -108,6 +111,7 @@ describe('UsersComponent', () => {
     expect(component.getVisibleRoles(currentUser).length).toBe(3);
     expect(component.getRemainingRolesCount(currentUser)).toBe(1);
     expect(component.formatRoleLabel('VISUALIZAR_ALUNOS')).toBe('Visualizar alunos');
+    expect(component.formatRoleLabel('COORDENADOR_PEDAGOGICO')).toBe('Coordenador Pedagógico');
   });
 
   it('deve expandir e recolher todas as roles ao clicar em Ver mais e Ver menos', () => {

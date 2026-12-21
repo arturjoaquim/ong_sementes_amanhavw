@@ -80,7 +80,7 @@
       <app-card contentClass="p-6">
         <div class="flex items-center justify-between mb-4">
           <h4 class="text-base font-semibold text-foreground">Alunos Matriculados</h4>
-          @if (canManageWorkshop) {
+          @if (canManageEnrollments) {
             <button
               appButton
               size="sm"
@@ -106,7 +106,7 @@
                   <p class="text-xs text-muted-foreground">ID do Estudante: {{ student.studentId }}</p>
                 </div>
               </div>
-              @if (canManageWorkshop) {
+              @if (canManageEnrollments) {
                 <button
                   (click)="removeEnrollment(student.studentId)"
                   class="text-destructive hover:text-destructive/80 p-1.5 rounded hover:bg-destructive/10 transition-colors cursor-pointer"
@@ -151,7 +151,7 @@
                 <h5 class="text-sm font-semibold text-foreground">{{ session.description }}</h5>
                 <div class="flex items-center gap-2">
                   <span class="text-xs text-muted-foreground mr-1">ID: {{ session.id }}</span>
-                  @if (canRegisterPresence) {
+                  @if (canRegisterSessionPresence(session)) {
                     <button
                       (click)="managePresences(session)"
                       class="text-green-600 hover:text-green-800 p-1.5 rounded hover:bg-green-50 transition-colors cursor-pointer"

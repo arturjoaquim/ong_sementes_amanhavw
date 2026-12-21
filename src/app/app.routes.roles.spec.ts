@@ -36,7 +36,7 @@ describe('app.routes - Protecao de rotas por Role', () => {
     { path: 'workshops/:id', requiredRole: ROLES.VISUALIZAR_OFICINAS },
     { path: 'employees', requiredRole: ROLES.VISUALIZAR_FUNCIONARIOS },
     { path: 'employees/:id', requiredRole: ROLES.VISUALIZAR_FUNCIONARIOS },
-    { path: 'users', requiredRole: ROLES.ADMIN },
+    { path: 'users', requiredRole: ROLES.VISUALIZAR_USUARIOS },
     { path: 'reports', requiredRole: ROLES.VISUALIZAR_RELATORIOS },
   ];
 

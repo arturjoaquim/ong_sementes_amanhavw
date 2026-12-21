@@ -15,6 +15,7 @@ import {
 import { MessageService } from 'primeng/api';
 import { tap, catchError, EMPTY } from 'rxjs';
 import { AuthService } from '../../../../core/services/auth.service';
+import { ROLES } from '../../../../core/constants/roles';
 import { PageLayoutComponent } from '../../../../shared/components/page-layout/page-layout.component';
 import { TabsComponent } from '../../../../shared/components/tab/tabs.component';
 import { CardComponent } from '../../../../shared/components/card/card.component';
@@ -136,6 +137,9 @@ export class UsersComponent implements OnInit {
   }
 
   openCreateUserModal(): void {
+    if (!this.canManageUsers) {
+      return;
+    }
     this.editingUser.set(null);
     this.userForm = {
       login: '',
@@ -199,16 +203,30 @@ export class UsersComponent implements OnInit {
     return this.getRemainingRolesCount(user) > 0 || this.isRolesExpanded(user.id);
   }
 
+  private static readonly ROLE_LABELS: Record<string, string> = {
+    ADMIN: 'Administrador',
+    GESTOR: 'Gestor',
+    COORDENADOR_PEDAGOGICO: 'Coordenador Pedagógico',
+    PROFESSOR: 'Professor',
+    ANALISTA_PLANEJAMENTO: 'Analista de Planejamento',
+    SECRETARIA: 'Secretaria',
+  };
+
+  get canManageUsers(): boolean {
+    return this.authService.hasAnyRole(ROLES.GERENCIAR_USUARIOS);
+  }
+
   formatRoleLabel(roleName: string): string {
-    if (roleName.toUpperCase() === 'ADMIN') {
-      return 'Administrador';
+    const upper = roleName.toUpperCase();
+    if (UsersComponent.ROLE_LABELS[upper]) {
+      return UsersComponent.ROLE_LABELS[upper];
     }
     const lower = roleName.toLowerCase().replace(/_/g, ' ');
     return lower.charAt(0).toUpperCase() + lower.slice(1);
   }
 
   openEditUserModal(user: SystemUser): void {
-    if (this.isSystemAccount(user)) {
+    if (!this.canManageUsers || this.isSystemAccount(user)) {
       return;
     }
     this.editingUser.set(user);
@@ -310,7 +328,7 @@ export class UsersComponent implements OnInit {
   }
 
   toggleUserActive(user: SystemUser): void {
-    if (this.isSystemAccount(user) || this.isCurrentUser(user)) {
+    if (!this.canManageUsers || this.isSystemAccount(user) || this.isCurrentUser(user)) {
       return;
     }
     const nextState = !user.active;

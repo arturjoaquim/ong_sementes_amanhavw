@@ -32,8 +32,8 @@ describe('SidebarComponent - Visibilidade de menus por Role', () => {
     return fixture.componentInstance.menuItems().map((item) => item.id);
   }
 
-  it('deve exibir apenas Usuarios quando usuario tem somente role ADMIN', () => {
-    grantedRoles = new Set([ROLES.ADMIN]);
+  it('deve exibir apenas Usuarios quando usuario tem somente VISUALIZAR_USUARIOS', () => {
+    grantedRoles = new Set([ROLES.VISUALIZAR_USUARIOS]);
     expect(createMenuIds()).toEqual(['users']);
   });
 
