@@ -25,7 +25,17 @@ export class SidebarComponent {
   private readonly allMenuItems = [
     { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard, route: '/dashboard', requiredRoles: [ROLES.VISUALIZAR_DASHBOARD] },
     { id: 'students', label: 'Alunos', icon: Users, route: '/students', requiredRoles: [ROLES.VISUALIZAR_ALUNOS] },
-    { id: 'workshops', label: 'Oficinas', icon: Calendar, route: '/workshops', requiredRoles: [ROLES.VISUALIZAR_OFICINAS] },
+    {
+      id: 'workshops',
+      label: 'Oficinas',
+      icon: Calendar,
+      route: '/workshops',
+      requiredRoles: [
+        ROLES.VISUALIZAR_OFICINAS,
+        ROLES.CRIAR_E_EDITAR_SESSOES_PROPRIAS,
+        ROLES.REGISTRAR_PRESENCAS,
+      ],
+    },
     { id: 'employees', label: 'Funcionários', icon: Briefcase, route: '/employees', requiredRoles: [ROLES.VISUALIZAR_FUNCIONARIOS] },
     { id: 'users', label: 'Usuários', icon: Shield, route: '/users', requiredRoles: [ROLES.ADMIN] },
     { id: 'reports', label: 'Relatórios', icon: FileText, route: '/reports', requiredRoles: [ROLES.VISUALIZAR_RELATORIOS] },

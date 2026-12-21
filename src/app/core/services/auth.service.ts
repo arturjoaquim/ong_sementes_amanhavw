@@ -61,7 +61,14 @@ export class AuthService {
   getDefaultRoute(): string {
     if (this.hasAnyRole(ROLES.VISUALIZAR_DASHBOARD)) return '/dashboard';
     if (this.hasAnyRole(ROLES.VISUALIZAR_ALUNOS)) return '/students';
-    if (this.hasAnyRole(ROLES.VISUALIZAR_OFICINAS)) return '/workshops';
+    if (
+      this.hasAnyRole(
+        ROLES.VISUALIZAR_OFICINAS,
+        ROLES.CRIAR_E_EDITAR_SESSOES_PROPRIAS,
+        ROLES.REGISTRAR_PRESENCAS,
+      )
+    )
+      return '/workshops';
     if (this.hasAnyRole(ROLES.VISUALIZAR_FUNCIONARIOS)) return '/employees';
     if (this.hasAnyRole(ROLES.VISUALIZAR_RELATORIOS)) return '/reports';
     if (this.isAdmin()) return '/users';

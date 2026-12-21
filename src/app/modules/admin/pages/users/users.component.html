@@ -54,7 +54,7 @@
                   </td>
                   <td class="px-6 py-4">
                     <div class="flex flex-wrap gap-1.5">
-                      @for (role of user.accessGroups; track role.id) {
+                      @for (role of getVisibleRoles(user); track role.id) {
                         <app-badge
                           [contentClass]="
                             role.name.toUpperCase() === 'ADMIN'
@@ -62,10 +62,15 @@
                               : 'bg-blue-100 text-blue-800'
                           "
                         >
-                          {{ role.name }}
+                          {{ formatRoleLabel(role.name) }}
                         </app-badge>
                       } @empty {
                         <span class="text-xs text-gray-400 italic">Nenhuma permissão</span>
+                      }
+                      @if (getRemainingRolesCount(user) > 0) {
+                        <app-badge contentClass="bg-gray-100 text-gray-700">
+                          +{{ getRemainingRolesCount(user) }} permissões
+                        </app-badge>
                       }
                     </div>
                   </td>
@@ -79,26 +84,32 @@
                     </app-badge>
                   </td>
                   <td class="px-6 py-4 text-right">
-                    <div class="inline-flex items-center gap-2">
-                      <button
-                        (click)="openEditUserModal(user)"
-                        class="text-blue-600 hover:text-blue-800 p-1.5 rounded hover:bg-blue-50 transition-colors cursor-pointer"
-                        title="Gerenciar permissões e vínculo"
-                      >
-                        <lucide-icon [img]="icons.pencil" [size]="16" />
-                      </button>
-                      <button
-                        (click)="toggleUserActive(user)"
-                        [class]="
-                          user.active
-                            ? 'text-amber-600 hover:text-amber-800 p-1.5 rounded hover:bg-amber-50 transition-colors cursor-pointer'
-                            : 'text-green-600 hover:text-green-800 p-1.5 rounded hover:bg-green-50 transition-colors cursor-pointer'
-                        "
-                        [title]="user.active ? 'Desativar usuário' : 'Ativar usuário'"
-                      >
-                        <lucide-icon [img]="user.active ? icons.userX : icons.userCheck" [size]="16" />
-                      </button>
-                    </div>
+                    @if (isSystemAccount(user)) {
+                      <app-badge contentClass="bg-gray-100 text-gray-600">Sistema</app-badge>
+                    } @else {
+                      <div class="inline-flex items-center gap-2">
+                        <button
+                          (click)="openEditUserModal(user)"
+                          class="text-blue-600 hover:text-blue-800 p-1.5 rounded hover:bg-blue-50 transition-colors cursor-pointer"
+                          title="Gerenciar permissões e vínculo"
+                        >
+                          <lucide-icon [img]="icons.pencil" [size]="16" />
+                        </button>
+                        @if (!isCurrentUser(user)) {
+                          <button
+                            (click)="toggleUserActive(user)"
+                            [class]="
+                              user.active
+                                ? 'text-amber-600 hover:text-amber-800 p-1.5 rounded hover:bg-amber-50 transition-colors cursor-pointer'
+                                : 'text-green-600 hover:text-green-800 p-1.5 rounded hover:bg-green-50 transition-colors cursor-pointer'
+                            "
+                            [title]="user.active ? 'Desativar usuário' : 'Ativar usuário'"
+                          >
+                            <lucide-icon [img]="user.active ? icons.userX : icons.userCheck" [size]="16" />
+                          </button>
+                        }
+                      </div>
+                    }
                   </td>
                 </tr>
               } @empty {

@@ -8,6 +8,8 @@ import { LucideAngularModule } from 'lucide-angular';
 import { RecentActivityDTO } from '../../types/recent-activity.dto';
 import { DashboardDistributionDTO } from '../../types/dashboard-distribution.dto';
 import { Dialog } from '@angular/cdk/dialog';
+import { AuthService } from '../../../../core/services/auth.service';
+import { ROLES } from '../../../../core/constants/roles';
 import { StudentCreationDialogComponent } from '../../../education/components/student-creation-dialog/student-creation-dialog.component';
 import { WorkshopFormDialogComponent } from '../../../education/components/workshop-form-dialog/workshop-form-dialog.component';
 import { WorkshopService } from '../../../education/services/workshop.service';
@@ -23,6 +25,15 @@ export class InitialDashboardComponent implements OnInit {
   private dashboardService = inject(DashboardService);
   private dialog = inject(Dialog);
   private workshopService = inject(WorkshopService);
+  private authService = inject(AuthService);
+
+  get canCreateStudent(): boolean {
+    return this.authService.hasAnyRole(ROLES.CRIAR_ALUNOS);
+  }
+
+  get canCreateWorkshop(): boolean {
+    return this.authService.hasAnyRole(ROLES.GERENCIAR_OFICINAS);
+  }
 
   protected readonly UsersIcon = Users;
   protected readonly PackageIcon = Package;
@@ -71,6 +82,7 @@ export class InitialDashboardComponent implements OnInit {
   }
 
   openNewStudentDialog() {
+    if (!this.canCreateStudent) return;
     const dialogRef = this.dialog.open(StudentCreationDialogComponent, {
       width: '90vw',
       maxWidth: '800px',
@@ -84,6 +96,7 @@ export class InitialDashboardComponent implements OnInit {
   }
 
   openNewWorkshopDialog() {
+    if (!this.canCreateWorkshop) return;
     const dialogRef = this.dialog.open<Workshop>(WorkshopFormDialogComponent, {
       width: '90vw',
       maxWidth: '800px',
