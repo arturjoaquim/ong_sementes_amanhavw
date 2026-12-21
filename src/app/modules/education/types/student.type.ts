@@ -101,3 +101,19 @@ export interface Student {
   guardianRelashionship: StudentGuardianRelashionship[];
   socialActivities: SocialActivity[];
 }
+
+export interface StudentWorkshop {
+  workshopId: number;
+  workshopName: string;
+  active: boolean;
+  enrolledAt: string;
+}
+
+export interface StudentAttendedSession {
+  sessionId: number;
+  workshopId: number;
+  workshopName: string;
+  description: string | null;
+  responsibleEducatorName: string | null;
+  sessionDate: string;
+}

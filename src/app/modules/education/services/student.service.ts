@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
-import { Student } from '../types/student.type';
+import { Student, StudentAttendedSession, StudentWorkshop } from '../types/student.type';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { StudentPreview } from '../types/student-preview.type';
 import { StudentFilters } from '../types/student-filters.type';
@@ -84,6 +84,34 @@ export class StudentService {
         ...res,
         content: res.content.map((dto) => StudentPreviewConverter.toModel(dto)),
       }))
+    );
+  }
+
+  getStudentWorkshops(
+    studentId: number,
+    page = 0,
+    size = 5,
+  ): Observable<PagedResponse<StudentWorkshop>> {
+    const params = new HttpParams()
+      .set('page', page.toString())
+      .set('size', size.toString());
+    return this.http.get<PagedResponse<StudentWorkshop>>(
+      `${this.apiUrl}/${studentId}/workshops`,
+      { params },
+    );
+  }
+
+  getStudentAttendedSessions(
+    studentId: number,
+    page = 0,
+    size = 5,
+  ): Observable<PagedResponse<StudentAttendedSession>> {
+    const params = new HttpParams()
+      .set('page', page.toString())
+      .set('size', size.toString());
+    return this.http.get<PagedResponse<StudentAttendedSession>>(
+      `${this.apiUrl}/${studentId}/attended-sessions`,
+      { params },
     );
   }
 }
