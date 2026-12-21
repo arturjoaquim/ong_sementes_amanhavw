@@ -174,6 +174,7 @@ describe('Matriz de Permissoes por Role nos Componentes', () => {
       const text = fixture.nativeElement.textContent;
       expect(text).not.toContain('Dados da Família');
       expect(text).not.toContain('Vivência Domiciliar');
+      expect(text).not.toContain('Membros da Família');
       expect(text).not.toContain('Adicionar Responsável');
       expect(text).not.toContain('Adicionar Familiar');
 
@@ -185,6 +186,7 @@ describe('Matriz de Permissoes por Role nos Componentes', () => {
       const allowedText = fixtureAllowed.nativeElement.textContent;
       expect(allowedText).toContain('Dados da Família');
       expect(allowedText).toContain('Vivência Domiciliar');
+      expect(allowedText).toContain('Membros da Família');
       expect(allowedText).toContain('Adicionar Responsável');
       expect(allowedText).toContain('Adicionar Familiar');
     });
