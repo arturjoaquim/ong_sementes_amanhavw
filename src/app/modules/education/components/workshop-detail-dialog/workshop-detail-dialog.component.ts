@@ -13,7 +13,7 @@ import { LucideAngularModule, User, Calendar, MapPin, Users, Clock, Link, Pencil
 import { CardComponent } from '../../../../shared/components/card/card.component';
 import { WorkshopService } from '../../services/workshop.service';
 import { SectionHeaderComponent } from '../student-detail-dialog/section-header.component';
-import { DynamicFormDialogComponent, DynamicFormDialogData } from '../../../../shared/components/dynamic-form-dialog/dynamic-form-dialog.component';
+import { DynamicFormDialogComponent } from '../../../../shared/components/dynamic-form-dialog/dynamic-form-dialog.component';
 import { ButtonDirective } from '../../../../shared/directives/button.directive';
 import { WorkshopSessionFormDialogComponent } from '../workshop-session-form-dialog/workshop-session-form-dialog.component';
 import { WorkshopPresenceDialogComponent } from '../workshop-presence-dialog/workshop-presence-dialog.component';

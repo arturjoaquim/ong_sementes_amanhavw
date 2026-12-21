@@ -8,8 +8,9 @@
 
   <form (ngSubmit)="onSubmit()" class="space-y-4 mt-4">
     <div class="space-y-2">
-      <label class="text-sm font-medium text-gray-700">Estudante</label>
+      <label for="studentSearch" class="text-sm font-medium text-gray-700">Estudante</label>
       <ng-select
+        labelForId="studentSearch"
         class="app-select"
         [formControl]="selectedStudentControl"
         [items]="(students$ | async) || []"
