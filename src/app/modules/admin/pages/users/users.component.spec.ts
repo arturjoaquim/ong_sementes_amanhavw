@@ -95,10 +95,10 @@ describe('UsersComponent', () => {
       username: 'admin',
       active: true,
       accessGroups: [
-        { id: 1, name: 'VISUALIZAR_ALUNOS' },
-        { id: 2, name: 'CRIAR_ALUNOS' },
-        { id: 3, name: 'EDITAR_ALUNOS' },
-        { id: 4, name: 'INATIVAR_ALUNOS' },
+        { id: 1, name: 'VISUALIZAR_ALUNOS', description: '' },
+        { id: 2, name: 'CRIAR_ALUNOS', description: '' },
+        { id: 3, name: 'EDITAR_ALUNOS', description: '' },
+        { id: 4, name: 'INATIVAR_ALUNOS', description: '' },
       ],
     };
     expect(component.isCurrentUser(currentUser)).toBeTrue();
@@ -116,10 +116,10 @@ describe('UsersComponent', () => {
       username: 'maria.silva',
       active: true,
       accessGroups: [
-        { id: 1, name: 'VISUALIZAR_ALUNOS' },
-        { id: 2, name: 'CRIAR_ALUNOS' },
-        { id: 3, name: 'EDITAR_ALUNOS' },
-        { id: 4, name: 'INATIVAR_ALUNOS' },
+        { id: 1, name: 'VISUALIZAR_ALUNOS', description: '' },
+        { id: 2, name: 'CRIAR_ALUNOS', description: '' },
+        { id: 3, name: 'EDITAR_ALUNOS', description: '' },
+        { id: 4, name: 'INATIVAR_ALUNOS', description: '' },
       ],
     };
 

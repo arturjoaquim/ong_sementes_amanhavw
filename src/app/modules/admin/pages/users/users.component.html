@@ -197,8 +197,9 @@
 
         <div class="space-y-4">
           <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1">Login</label>
+            <label for="userLogin" class="block text-sm font-medium text-gray-700 mb-1">Login</label>
             <input
+              id="userLogin"
               type="text"
               [(ngModel)]="userForm.login"
               [disabled]="editingUser() !== null"
@@ -214,9 +215,10 @@
 
           @if (!editingUser()) {
             <div>
-              <label class="block text-sm font-medium text-gray-700 mb-1">E-mail do Usuário</label>
+              <label for="userEmail" class="block text-sm font-medium text-gray-700 mb-1">E-mail do Usuário</label>
               <div class="relative">
                 <input
+                  id="userEmail"
                   type="email"
                   [(ngModel)]="userForm.email"
                   placeholder="ex: maria.silva@sementesdoamanha.org.br"
@@ -243,7 +245,7 @@
           }
 
           <div>
-            <label class="block text-sm font-medium text-gray-700 mb-2">Roles / Permissões</label>
+            <span class="block text-sm font-medium text-gray-700 mb-2">Roles / Permissões</span>
             <div class="space-y-2 max-h-48 overflow-y-auto border border-gray-200 rounded-lg p-3">
               @for (role of availableRoles(); track role.id) {
                 <label class="flex items-start gap-2.5 cursor-pointer p-1.5 rounded hover:bg-gray-50">
