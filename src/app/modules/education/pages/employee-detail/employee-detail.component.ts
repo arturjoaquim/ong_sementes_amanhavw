@@ -12,6 +12,10 @@ import { SectionHeaderComponent } from '../../components/student-detail-dialog/s
 import { DynamicFormDialogComponent, DynamicFormDialogData } from '../../../../shared/components/dynamic-form-dialog/dynamic-form-dialog.component';
 import { UpdateEmployeeDTO } from '../../types/dtos/update-employee.dto';
 import { DocumentTypeMap, PositionTypeMap } from '../../../../shared/utils/lookup.enums';
+import { UserManagementService } from '../../../admin/services/user-management.service';
+import { SystemUser } from '../../../admin/types/user-management.type';
+import { AuthService } from '../../../../core/services/auth.service';
+import { ROLES } from '../../../../core/constants/roles';
 
 @Component({
   selector: 'app-employee-detail',
@@ -32,8 +36,11 @@ export class EmployeeDetailComponent implements OnInit {
   private router = inject(Router);
   private dialog = inject(Dialog);
   private employeeService = inject(EmployeeService);
+  private userService = inject(UserManagementService);
+  private authService = inject(AuthService);
 
   employee = signal<EmployeeResponseDTO | null>(null);
+  availableUsers = signal<SystemUser[]>([]);
   loading = signal<boolean>(true);
   errorMessage = signal<string | null>(null);
 
@@ -52,10 +59,28 @@ export class EmployeeDetailComponent implements OnInit {
     const id = this.route.snapshot.paramMap.get('id');
     if (id) {
       this.loadEmployee(Number(id));
+      this.loadUsers();
     } else {
       this.errorMessage.set('Identificador do funcionário não informado.');
       this.loading.set(false);
     }
+  }
+
+  private loadUsers(): void {
+    if (!this.authService.hasAnyRole(ROLES.VISUALIZAR_USUARIOS, ROLES.GERENCIAR_USUARIOS)) {
+      return;
+    }
+    this.userService.getAll(0, 100).subscribe({
+      next: (res) => this.availableUsers.set(res.content || []),
+      error: () => this.availableUsers.set([]),
+    });
+  }
+
+  get linkedUsername(): string {
+    const emp = this.employee();
+    if (!emp?.systemUserId) return 'Não vinculado';
+    const match = this.availableUsers().find((u) => u.id === emp.systemUserId);
+    return match ? match.username : `Usuário #${emp.systemUserId}`;
   }
 
   loadEmployee(id: number): void {
@@ -81,6 +106,10 @@ export class EmployeeDetailComponent implements OnInit {
     const emp = this.employee();
     if (!emp) return;
 
+    const userSelectOptions = this.availableUsers()
+      .filter((u) => u.active && (!u.employeeId || u.id === emp.systemUserId))
+      .map((u) => ({ value: u.id, viewValue: u.username }));
+
     const editFormDataCatalog: Record<string, DynamicFormDialogData> = {
       personal: {
         title: 'Editar Dados Pessoais',
@@ -88,6 +117,7 @@ export class EmployeeDetailComponent implements OnInit {
           ...emp.person,
           name: emp.person.personName,
           positionId: emp.positionId,
+          systemUserId: emp.systemUserId,
         },
         formConfig: [
           { name: 'name', label: 'Nome Completo', type: 'text', required: true },
@@ -96,14 +126,23 @@ export class EmployeeDetailComponent implements OnInit {
             name: 'positionId',
             label: 'Cargo',
             type: 'select',
-            options: [
-              { value: 1, viewValue: 'Coordenador' },
-              { value: 2, viewValue: 'Professor' },
-              { value: 3, viewValue: 'Assistente Social' },
-              { value: 4, viewValue: 'Psicólogo' },
-            ],
+            options: Object.values(PositionTypeMap).map((p) => ({
+              value: p.id,
+              viewValue: p.name,
+            })),
             required: true,
           },
+          ...(userSelectOptions.length > 0
+            ? [
+                {
+                  name: 'systemUserId',
+                  label: 'Usuário do Sistema',
+                  type: 'select' as const,
+                  options: userSelectOptions,
+                  required: true,
+                },
+              ]
+            : []),
           { name: 'motherName', label: 'Nome da Mãe', type: 'text' },
           { name: 'fatherName', label: 'Nome do Pai', type: 'text' },
         ],
@@ -167,6 +206,7 @@ export class EmployeeDetailComponent implements OnInit {
                 fatherName: result.fatherName,
               },
               positionId: result.positionId,
+              ...(result.systemUserId != null ? { systemUserId: result.systemUserId } : {}),
             };
           } else if (section === 'address') {
             updateDto = {
