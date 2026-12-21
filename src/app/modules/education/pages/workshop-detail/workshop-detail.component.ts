@@ -48,6 +48,10 @@ export class WorkshopDetailComponent implements OnInit {
     return this.authService.hasAnyRole(ROLES.GERENCIAR_OFICINAS);
   }
 
+  get canManageEnrollments(): boolean {
+    return this.authService.hasAnyRole(ROLES.MATRICULAR_OFICINAS);
+  }
+
   get canCreateSession(): boolean {
     return this.authService.hasAnyRole(ROLES.GERENCIAR_OFICINAS, ROLES.CRIAR_E_EDITAR_SESSOES_PROPRIAS);
   }
@@ -57,7 +61,17 @@ export class WorkshopDetailComponent implements OnInit {
   }
 
   get canRegisterPresence(): boolean {
-    return this.authService.hasAnyRole(ROLES.REGISTRAR_PRESENCAS);
+    return this.authService.hasAnyRole(
+      ROLES.REGISTRAR_PRESENCAS,
+      ROLES.REGISTRAR_PRESENCAS_SESSOES_PROPRIAS,
+    );
+  }
+
+  canRegisterSessionPresence(session: WorkshopSession): boolean {
+    if (this.authService.hasAnyRole(ROLES.REGISTRAR_PRESENCAS)) return true;
+    if (!this.authService.hasAnyRole(ROLES.REGISTRAR_PRESENCAS_SESSOES_PROPRIAS)) return false;
+    const currentUserId = this.authService.getUser()?.id;
+    return currentUserId != null && session.createdById === currentUserId;
   }
 
   canEditSession(session: WorkshopSession): boolean {

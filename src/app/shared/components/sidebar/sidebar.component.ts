@@ -34,10 +34,11 @@ export class SidebarComponent {
         ROLES.VISUALIZAR_OFICINAS,
         ROLES.CRIAR_E_EDITAR_SESSOES_PROPRIAS,
         ROLES.REGISTRAR_PRESENCAS,
+        ROLES.REGISTRAR_PRESENCAS_SESSOES_PROPRIAS,
       ],
     },
     { id: 'employees', label: 'Funcionários', icon: Briefcase, route: '/employees', requiredRoles: [ROLES.VISUALIZAR_FUNCIONARIOS] },
-    { id: 'users', label: 'Usuários', icon: Shield, route: '/users', requiredRoles: [ROLES.ADMIN] },
+    { id: 'users', label: 'Usuários', icon: Shield, route: '/users', requiredRoles: [ROLES.VISUALIZAR_USUARIOS, ROLES.GERENCIAR_USUARIOS] },
     { id: 'reports', label: 'Relatórios', icon: FileText, route: '/reports', requiredRoles: [ROLES.VISUALIZAR_RELATORIOS] },
   ];
 

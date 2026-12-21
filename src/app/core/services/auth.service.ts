@@ -5,10 +5,17 @@ import { catchError, map, tap } from 'rxjs/operators';
 import { environment } from '../../../environments/environment';
 import { ROLES } from '../constants/roles';
 
+export interface PolicyItem {
+  id: number;
+  name: string;
+  description?: string;
+}
+
 export interface AccessGroup {
   id: number;
   name: string;
   description?: string;
+  policies?: PolicyItem[];
 }
 
 export interface User {
@@ -18,6 +25,7 @@ export interface User {
   active?: boolean;
   role?: 'admin' | 'user';
   accessGroups?: AccessGroup[];
+  policies?: string[];
   employeeId?: number | null;
   employeeName?: string | null;
 }
@@ -36,12 +44,7 @@ export class AuthService {
   }
 
   isAdmin(): boolean {
-    const user = this.currentUser();
-    if (!user) return false;
-    if (user.accessGroups && user.accessGroups.length > 0) {
-      return user.accessGroups.some((g) => g.name?.toUpperCase() === ROLES.ADMIN);
-    }
-    return user.role === 'admin';
+    return this.hasAnyRole(ROLES.GERENCIAR_USUARIOS);
   }
 
   hasRole(role: string): boolean {
@@ -50,7 +53,14 @@ export class AuthService {
 
   hasAnyRole(...roles: string[]): boolean {
     const user = this.currentUser();
-    if (!user || !user.accessGroups || user.accessGroups.length === 0) return false;
+    if (!user) return false;
+
+    if (user.policies && user.policies.length > 0) {
+      const userPolicies = new Set(user.policies.map((p) => p.toUpperCase()));
+      return roles.some((role) => userPolicies.has(role.toUpperCase()));
+    }
+
+    if (!user.accessGroups || user.accessGroups.length === 0) return false;
 
     const userRoles = new Set(
       user.accessGroups.map((g) => g.name?.toUpperCase()).filter(Boolean),
@@ -66,12 +76,13 @@ export class AuthService {
         ROLES.VISUALIZAR_OFICINAS,
         ROLES.CRIAR_E_EDITAR_SESSOES_PROPRIAS,
         ROLES.REGISTRAR_PRESENCAS,
+        ROLES.REGISTRAR_PRESENCAS_SESSOES_PROPRIAS,
       )
     )
       return '/workshops';
     if (this.hasAnyRole(ROLES.VISUALIZAR_FUNCIONARIOS)) return '/employees';
     if (this.hasAnyRole(ROLES.VISUALIZAR_RELATORIOS)) return '/reports';
-    if (this.isAdmin()) return '/users';
+    if (this.hasAnyRole(ROLES.VISUALIZAR_USUARIOS, ROLES.GERENCIAR_USUARIOS)) return '/users';
     return '/dashboard';
   }
 

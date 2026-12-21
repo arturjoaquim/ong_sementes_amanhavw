@@ -153,15 +153,15 @@
   </app-card>
 
   <!-- Membros da Familia -->
-  <app-card contentClass="p-6">
-    <app-section-header [showEditButton]="false"> Membros da Família </app-section-header>
-    @if (familyMembersPagination.totalElements() > 0) {
-      <app-data-table
-        [pagination]="familyMembersPagination"
-        [columns]="familyMemberColumns"
-        [rowsPerPageOptions]="[5, 10, 20]"
-      >
-        @if (canManageGuardians) {
+  @if (canManageGuardians) {
+    <app-card contentClass="p-6">
+      <app-section-header [showEditButton]="false"> Membros da Família </app-section-header>
+      @if (familyMembersPagination.totalElements() > 0) {
+        <app-data-table
+          [pagination]="familyMembersPagination"
+          [columns]="familyMemberColumns"
+          [rowsPerPageOptions]="[5, 10, 20]"
+        >
           <ng-template #commandsTemplate let-member>
             <app-data-table-commands
               [item]="member"
@@ -170,19 +170,17 @@
             >
             </app-data-table-commands>
           </ng-template>
-        }
-      </app-data-table>
-    } @else {
-      <p class="text-sm text-gray-600">Nenhum membro familiar registrado</p>
-    }
-    @if (canManageGuardians) {
+        </app-data-table>
+      } @else {
+        <p class="text-sm text-gray-600">Nenhum membro familiar registrado</p>
+      }
       <div class="flex justify-end">
         <button appButton class="cursor-pointer" (click)="addFamilyMember()" variant="outline">
           Adicionar Familiar
         </button>
       </div>
-    }
-  </app-card>
+    </app-card>
+  }
 
   <!-- Histórico de Visitas Domiciliares -->
   <app-card contentClass="p-6">

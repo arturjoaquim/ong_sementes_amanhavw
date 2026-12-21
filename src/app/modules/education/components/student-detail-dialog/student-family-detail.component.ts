@@ -98,7 +98,7 @@ export class StudentFamilyDetailComponent {
   constructor() {
     effect(() => {
       const familyId = this.student()?.dwellingCondition?.family?.id;
-      if (familyId && familyId !== this.lastLoadedFamilyId) {
+      if (this.canManageGuardians && familyId && familyId !== this.lastLoadedFamilyId) {
         this.lastLoadedFamilyId = familyId;
         this.familyMembersPagination.loadPage(0);
       }
