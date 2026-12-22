@@ -13,12 +13,11 @@ import { LucideAngularModule, User, Calendar, MapPin, Users, Clock, Link, Pencil
 import { CardComponent } from '../../../../shared/components/card/card.component';
 import { WorkshopService } from '../../services/workshop.service';
 import { SectionHeaderComponent } from '../student-detail-dialog/section-header.component';
-import { DynamicFormDialogComponent, DynamicFormDialogData } from '../../../../shared/components/dynamic-form-dialog/dynamic-form-dialog.component';
+import { DynamicFormDialogComponent } from '../../../../shared/components/dynamic-form-dialog/dynamic-form-dialog.component';
 import { ButtonDirective } from '../../../../shared/directives/button.directive';
 import { WorkshopSessionFormDialogComponent } from '../workshop-session-form-dialog/workshop-session-form-dialog.component';
-import { StudentService } from '../../services/student.service';
-import { StudentPreview } from '../../types/student-preview.type';
 import { WorkshopPresenceDialogComponent } from '../workshop-presence-dialog/workshop-presence-dialog.component';
+import { WorkshopEnrollmentDialogComponent } from '../workshop-enrollment-dialog/workshop-enrollment-dialog.component';
 import { downloadSessionAttendanceList } from '../../utils/attendance-list.util';
 
 @Component({
@@ -43,7 +42,6 @@ export class WorkshopDetailDialogComponent {
   dialogRef = inject<DialogRef>(DialogRef);
   private dialog = inject(Dialog);
   private workshopService = inject(WorkshopService);
-  private studentService = inject(StudentService);
 
   workshop = signal<Workshop>(this.data.workshop);
 
@@ -154,37 +152,20 @@ export class WorkshopDetailDialogComponent {
   }
 
   addEnrollment() {
-      this.studentService.searchStudentsPreview({}, 0, 100).subscribe(res => {
-          const studentOptions = res.content.map(s => ({ value: s.id, viewValue: s.name }));
+      const currentWorkshop = this.workshop();
+      const dialogRef = this.dialog.open<boolean>(WorkshopEnrollmentDialogComponent, {
+          data: {
+              workshopId: currentWorkshop.id,
+              enrolledStudentIds: (currentWorkshop.enrolledStudents ?? []).map((s) => s.studentId),
+          },
+          width: '90vw',
+          maxWidth: '500px',
+      });
 
-          const formConfig = [
-              {
-                  name: 'studentId',
-                  label: 'Selecione o Aluno',
-                  type: 'select',
-                  options: studentOptions,
-                  required: true
-              }
-          ];
-
-          const dialogRef = this.dialog.open(DynamicFormDialogComponent, {
-              data: { title: 'Matricular Aluno', formConfig }
-          });
-
-          dialogRef.closed.subscribe((result: any) => {
-              if (result) {
-                  this.workshopService.enrollStudent(this.workshop().id, result.studentId).subscribe({
-                      next: () => {
-                          alert('Aluno matriculado com sucesso!');
-                          this.reloadWorkshop();
-                      },
-                      error: (err) => {
-                          console.error('Erro ao matricular aluno', err);
-                          alert('Erro ao matricular aluno.');
-                      }
-                  });
-              }
-          });
+      dialogRef.closed.subscribe((enrolled) => {
+          if (enrolled) {
+              this.reloadWorkshop();
+          }
       });
   }
 
