@@ -113,4 +113,60 @@ describe('UsersComponent', () => {
     expect(component.formatRoleLabel('VISUALIZAR_ALUNOS')).toBe('Visualizar alunos');
     expect(component.formatRoleLabel('COORDENADOR_PEDAGOGICO')).toBe('Coordenador Pedagógico');
   });
+
+  it('deve expandir e recolher todas as roles ao clicar em Ver mais e Ver menos', () => {
+    const userWithManyRoles = {
+      id: 42,
+      username: 'maria.silva',
+      active: true,
+      accessGroups: [
+        { id: 1, name: 'VISUALIZAR_ALUNOS', description: '' },
+        { id: 2, name: 'CRIAR_ALUNOS', description: '' },
+        { id: 3, name: 'EDITAR_ALUNOS', description: '' },
+        { id: 4, name: 'INATIVAR_ALUNOS', description: '' },
+      ],
+    };
+
+    userServiceSpy.getAll.and.returnValue(
+      of({
+        content: [userWithManyRoles],
+        page: 0,
+        size: 10,
+        totalElements: 1,
+        totalPages: 1,
+      }),
+    );
+
+    component.loadAll();
+    fixture.detectChanges();
+
+    const rowTextBefore = fixture.nativeElement.textContent as string;
+    expect(rowTextBefore).toContain('+1 Ver mais');
+    expect(rowTextBefore).not.toContain('Inativar alunos');
+
+    const toggleButton = Array.from(
+      fixture.nativeElement.querySelectorAll('button') as NodeListOf<HTMLButtonElement>,
+    ).find((btn) => btn.textContent?.includes('Ver mais'));
+
+    expect(toggleButton).toBeTruthy();
+    toggleButton!.click();
+    fixture.detectChanges();
+
+    const rowTextExpanded = fixture.nativeElement.textContent as string;
+    expect(rowTextExpanded).toContain('Inativar alunos');
+    expect(rowTextExpanded).toContain('Ver menos');
+    expect(component.isRolesExpanded(42)).toBeTrue();
+
+    const collapseButton = Array.from(
+      fixture.nativeElement.querySelectorAll('button') as NodeListOf<HTMLButtonElement>,
+    ).find((btn) => btn.textContent?.includes('Ver menos'));
+
+    expect(collapseButton).toBeTruthy();
+    collapseButton!.click();
+    fixture.detectChanges();
+
+    expect(component.isRolesExpanded(42)).toBeFalse();
+    expect(fixture.nativeElement.textContent).toContain('+1 Ver mais');
+    expect(fixture.nativeElement.textContent).not.toContain('Inativar alunos');
+  });
 });

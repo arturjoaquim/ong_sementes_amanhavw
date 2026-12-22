@@ -95,8 +95,11 @@ export class UsersComponent implements OnInit {
         }),
       ),
   });
+  private readonly maxVisibleRoles = 3;
+
   availableRoles = signal<AccessGroup[]>([]);
   loading = signal<boolean>(false);
+  expandedRolesUserIds = signal<Set<number>>(new Set<number>());
 
   // Modal Usuário
   userModalOpen = signal<boolean>(false);
@@ -157,21 +160,47 @@ export class UsersComponent implements OnInit {
     return current.id === user.id || current.username === user.username;
   }
 
+  isRolesExpanded(userId: number): boolean {
+    return this.expandedRolesUserIds().has(userId);
+  }
+
+  toggleRolesExpanded(userId: number): void {
+    this.expandedRolesUserIds.update((current) => {
+      const next = new Set(current);
+      if (next.has(userId)) {
+        next.delete(userId);
+      } else {
+        next.add(userId);
+      }
+      return next;
+    });
+  }
+
   getVisibleRoles(user: SystemUser): AccessGroup[] {
     const groups = user.accessGroups || [];
+    if (this.isRolesExpanded(user.id)) {
+      return groups;
+    }
     const adminGroup = groups.find((g) => g.name.toUpperCase() === 'ADMIN');
     if (adminGroup) {
       return [adminGroup];
     }
-    return groups.slice(0, 3);
+    return groups.slice(0, this.maxVisibleRoles);
   }
 
   getRemainingRolesCount(user: SystemUser): number {
     const groups = user.accessGroups || [];
+    if (this.isRolesExpanded(user.id)) {
+      return 0;
+    }
     if (groups.some((g) => g.name.toUpperCase() === 'ADMIN')) {
       return 0;
     }
-    return Math.max(0, groups.length - 3);
+    return Math.max(0, groups.length - this.maxVisibleRoles);
+  }
+
+  hasExpandableRoles(user: SystemUser): boolean {
+    return this.getRemainingRolesCount(user) > 0 || this.isRolesExpanded(user.id);
   }
 
   private static readonly ROLE_LABELS: Record<string, string> = {
