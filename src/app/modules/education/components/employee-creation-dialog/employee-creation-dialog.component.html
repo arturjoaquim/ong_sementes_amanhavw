@@ -1,36 +1,109 @@
-<app-dialog contentClass="sm:max-w-3xl max-h-[90vh] overflow-y-auto">
+<app-dialog contentClass="sm:max-w-3xl max-w-3xl max-h-[90vh] overflow-y-auto">
   <app-dialog-header>
     <app-dialog-title>Novo Funcionário</app-dialog-title>
     <app-dialog-description>
-      Preencha os dados para cadastrar um novo funcionário.
+      Preencha os dados do novo funcionário por etapas.
     </app-dialog-description>
   </app-dialog-header>
 
-  <app-tabs
-    class="overflow-x-auto"
-    [tabs]="tabs"
-    [activeTab]="activeTab"
-    (tabChange)="onTabChange($event)"
-  ></app-tabs>
+  <!-- Stepper visual por etapas -->
+  <nav aria-label="Etapas do cadastro" class="mt-2">
+    <ol class="flex items-center justify-between gap-2 overflow-x-auto pb-2 border-b border-gray-200">
+      @for (tab of tabs; track tab.id; let i = $index) {
+        <li class="flex-1 min-w-[110px]">
+          <button
+            type="button"
+            (click)="onTabChange(tab.id)"
+            class="w-full flex flex-col items-center gap-1 px-2 py-2 rounded-md text-xs font-medium transition-colors"
+            [class.bg-primary/10]="activeTab === tab.id"
+            [class.text-primary]="activeTab === tab.id"
+            [class.text-emerald-700]="i < currentStepIndex"
+            [class.text-gray-500]="i > currentStepIndex"
+          >
+            <span
+              class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-semibold border"
+              [class.bg-primary]="activeTab === tab.id"
+              [class.text-white]="activeTab === tab.id || i < currentStepIndex"
+              [class.border-primary]="activeTab === tab.id"
+              [class.bg-emerald-600]="i < currentStepIndex"
+              [class.border-emerald-600]="i < currentStepIndex"
+              [class.border-gray-300]="i > currentStepIndex"
+            >
+              {{ i < currentStepIndex ? '✓' : i + 1 }}
+            </span>
+            <span class="truncate max-w-full">{{ tab.label }}</span>
+          </button>
+        </li>
+      }
+    </ol>
+  </nav>
+
+  @if (stepValidationErrors.length > 0) {
+    <div
+      role="alert"
+      class="mt-4 rounded-md border border-red-300 bg-red-50 p-3 text-sm text-red-800"
+    >
+      <p class="font-semibold">Corrija os seguintes campos antes de avançar:</p>
+      <ul class="list-disc pl-5 mt-1 space-y-0.5">
+        @for (err of stepValidationErrors; track err) {
+          <li>{{ err }}</li>
+        }
+      </ul>
+    </div>
+  }
+
+  @if (apiErrorMessage) {
+    <div
+      role="alert"
+      class="mt-4 rounded-md border border-red-400 bg-red-50 p-3 text-sm text-red-900"
+    >
+      <p class="font-semibold">{{ apiErrorMessage }}</p>
+      @if (apiFieldErrorList.length > 0) {
+        <ul class="list-disc pl-5 mt-1 space-y-0.5">
+          @for (fieldErr of apiFieldErrorList; track fieldErr) {
+            <li>{{ fieldErr }}</li>
+          }
+        </ul>
+      }
+    </div>
+  }
 
   <form [formGroup]="employeeForm" (ngSubmit)="onSubmit()" class="mt-6">
 
-    <!-- Tab: Dados Pessoais -->
+    <!-- Etapa 1: Dados Pessoais -->
     @if (activeTab === 'personal') {
       <div formGroupName="personal" class="space-y-4">
         <div class="grid grid-cols-2 gap-4">
           <div class="col-span-2">
-            <label class="app-label pb-1">Nome Completo</label>
-            <input class="app-input" type="text" formControlName="name" required />
+            <label class="app-label pb-1">Nome Completo <span class="text-red-500">*</span></label>
+            <input
+              class="app-input"
+              [class.!border-red-500]="isInvalid('personal.name')"
+              type="text"
+              formControlName="name"
+              required
+            />
+            @if (isInvalid('personal.name')) {
+              <p class="text-xs text-red-600 mt-1">Nome completo é obrigatório.</p>
+            }
           </div>
 
           <div>
-            <label class="app-label pb-1">Data de Nascimento</label>
-            <input class="app-input" type="date" formControlName="birthDate" required />
+            <label class="app-label pb-1">Data de Nascimento <span class="text-red-500">*</span></label>
+            <input
+              class="app-input"
+              [class.!border-red-500]="isInvalid('personal.birthDate')"
+              type="date"
+              formControlName="birthDate"
+              required
+            />
+            @if (isInvalid('personal.birthDate')) {
+              <p class="text-xs text-red-600 mt-1">Data de nascimento é obrigatória.</p>
+            }
           </div>
 
           <div>
-            <label class="app-label pb-1">Cargo</label>
+            <label class="app-label pb-1">Cargo <span class="text-red-500">*</span></label>
             <ng-select
               class="app-select"
               [items]="positionsOptions"
@@ -38,13 +111,64 @@
               bindValue="id"
               formControlName="positionId"
               [clearable]="false"
-              required
+              placeholder="Selecione o cargo"
+            >
+            </ng-select>
+            @if (isInvalid('personal.positionId')) {
+              <p class="text-xs text-red-600 mt-1">Cargo é obrigatório.</p>
+            }
+          </div>
+
+          <div>
+            <label class="app-label pb-1">Gênero <span class="text-red-500">*</span></label>
+            <ng-select
+              class="app-select"
+              [items]="sexOptions"
+              bindLabel="descricao"
+              bindValue="id"
+              formControlName="sexId"
+              [clearable]="false"
+              placeholder="Selecione o gênero"
+            >
+            </ng-select>
+            @if (isInvalid('personal.sexId')) {
+              <p class="text-xs text-red-600 mt-1">Gênero é obrigatório.</p>
+            }
+          </div>
+
+          <div>
+            <label class="app-label pb-1">Raça / Etnia <span class="text-red-500">*</span></label>
+            <ng-select
+              class="app-select"
+              [items]="raceOptions"
+              bindLabel="descricao"
+              bindValue="id"
+              formControlName="raceId"
+              [clearable]="false"
+              placeholder="Selecione a raça/etnia"
+            >
+            </ng-select>
+            @if (isInvalid('personal.raceId')) {
+              <p class="text-xs text-red-600 mt-1">Raça / Etnia é obrigatória.</p>
+            }
+          </div>
+
+          <div>
+            <label class="app-label pb-1">Naturalidade</label>
+            <ng-select
+              class="app-select"
+              [items]="naturalnessOptions"
+              bindLabel="descricao"
+              bindValue="id"
+              formControlName="naturalnessId"
+              [clearable]="true"
+              placeholder="Selecione a naturalidade"
             >
             </ng-select>
           </div>
 
-          <div class="col-span-2">
-            <label class="app-label pb-1">Usuário do Sistema (Obrigatório)</label>
+          <div>
+            <label class="app-label pb-1">Usuário do Sistema <span class="text-red-500">*</span></label>
             <ng-select
               class="app-select"
               [items]="usersOptions"
@@ -53,9 +177,11 @@
               formControlName="systemUserId"
               [clearable]="false"
               placeholder="Selecione um usuário ativo sem vínculo"
-              required
             >
             </ng-select>
+            @if (isInvalid('personal.systemUserId')) {
+              <p class="text-xs text-red-600 mt-1">Usuário do sistema é obrigatório.</p>
+            }
           </div>
 
           <div>
@@ -67,65 +193,144 @@
             <label class="app-label pb-1">Nome do Pai</label>
             <input class="app-input" type="text" formControlName="fatherName" />
           </div>
-
-          <!-- Adicionar selects para Sexo, Raça, Naturalidade se tiver as listas -->
         </div>
       </div>
     }
 
-    <!-- Tab: Endereço -->
+    <!-- Etapa 2: Endereço -->
     @if (activeTab === 'address') {
       <div formGroupName="address" class="space-y-4">
         <div class="grid grid-cols-2 gap-4">
           <div>
-            <label class="app-label pb-1">CEP</label>
-            <input class="app-input" type="text" formControlName="zipCode" />
+            <label class="app-label pb-1">CEP <span class="text-red-500">*</span></label>
+            <input
+              class="app-input"
+              [class.!border-red-500]="isInvalid('address.zipCode')"
+              type="text"
+              formControlName="zipCode"
+              maxlength="9"
+              placeholder="00000-000"
+              (input)="onCepInput($event)"
+            />
+            @if (isInvalid('address.zipCode')) {
+              <p class="text-xs text-red-600 mt-1">CEP é obrigatório.</p>
+            }
           </div>
           <div>
-            <label class="app-label pb-1">Rua</label>
-            <input class="app-input" type="text" formControlName="street" />
+            <label class="app-label pb-1">Rua <span class="text-red-500">*</span></label>
+            <input
+              class="app-input"
+              [class.!border-red-500]="isInvalid('address.street')"
+              type="text"
+              formControlName="street"
+            />
+            @if (isInvalid('address.street')) {
+              <p class="text-xs text-red-600 mt-1">Rua é obrigatória.</p>
+            }
           </div>
           <div>
-            <label class="app-label pb-1">Número</label>
-            <input class="app-input" type="text" formControlName="number" />
+            <label class="app-label pb-1">Número <span class="text-red-500">*</span></label>
+            <input
+              class="app-input"
+              [class.!border-red-500]="isInvalid('address.number')"
+              type="text"
+              formControlName="number"
+            />
+            @if (isInvalid('address.number')) {
+              <p class="text-xs text-red-600 mt-1">Número é obrigatório.</p>
+            }
           </div>
           <div>
             <label class="app-label pb-1">Complemento</label>
             <input class="app-input" type="text" formControlName="complement" />
           </div>
           <div>
-            <label class="app-label pb-1">Bairro</label>
-            <input class="app-input" type="text" formControlName="neighborhood" />
+            <label class="app-label pb-1">Bairro <span class="text-red-500">*</span></label>
+            <input
+              class="app-input"
+              [class.!border-red-500]="isInvalid('address.neighborhood')"
+              type="text"
+              formControlName="neighborhood"
+            />
+            @if (isInvalid('address.neighborhood')) {
+              <p class="text-xs text-red-600 mt-1">Bairro é obrigatório.</p>
+            }
           </div>
           <div>
-            <label class="app-label pb-1">Cidade</label>
-            <input class="app-input" type="text" formControlName="city" />
+            <label class="app-label pb-1">Cidade <span class="text-red-500">*</span></label>
+            <input
+              class="app-input"
+              [class.!border-red-500]="isInvalid('address.city')"
+              type="text"
+              formControlName="city"
+            />
+            @if (isInvalid('address.city')) {
+              <p class="text-xs text-red-600 mt-1">Cidade é obrigatória.</p>
+            }
           </div>
           <div>
-            <label class="app-label pb-1">Estado</label>
-            <input class="app-input" type="text" formControlName="state" />
+            <label class="app-label pb-1">Estado <span class="text-red-500">*</span></label>
+            <input
+              class="app-input"
+              [class.!border-red-500]="isInvalid('address.state')"
+              type="text"
+              formControlName="state"
+            />
+            @if (isInvalid('address.state')) {
+              <p class="text-xs text-red-600 mt-1">Estado é obrigatório.</p>
+            }
           </div>
         </div>
       </div>
     }
 
-    <!-- Tab: Contato -->
+    <!-- Etapa 3: Contato -->
     @if (activeTab === 'contact') {
       <div formGroupName="contact" class="space-y-4">
         <div class="grid grid-cols-2 gap-4">
           <div class="col-span-2">
             <label class="app-label pb-1">E-mail</label>
-            <input class="app-input" type="email" formControlName="email" />
+            <input
+              class="app-input"
+              [class.!border-red-500]="isInvalid('contact.email')"
+              type="email"
+              formControlName="email"
+            />
+            @if (isInvalid('contact.email')) {
+              <p class="text-xs text-red-600 mt-1">E-mail inválido.</p>
+            }
           </div>
           <div>
             <label class="app-label pb-1">Telefone Fixo</label>
-            <input class="app-input" type="text" formControlName="phone" />
+            <input
+              class="app-input"
+              [class.!border-red-500]="isInvalid('contact.phone')"
+              type="text"
+              formControlName="phone"
+              maxlength="15"
+              placeholder="(00) 0000-0000"
+              (input)="onPhoneInput($event, 'phone')"
+            />
+            @if (isInvalid('contact.phone')) {
+              <p class="text-xs text-red-600 mt-1">Telefone inválido.</p>
+            }
           </div>
           <div>
             <label class="app-label pb-1">Celular</label>
-            <input class="app-input" type="text" formControlName="mobilePhone" />
+            <input
+              class="app-input"
+              [class.!border-red-500]="isInvalid('contact.mobilePhone')"
+              type="text"
+              formControlName="mobilePhone"
+              maxlength="15"
+              placeholder="(00) 00000-0000"
+              (input)="onPhoneInput($event, 'mobilePhone')"
+            />
+            @if (isInvalid('contact.mobilePhone')) {
+              <p class="text-xs text-red-600 mt-1">Celular inválido.</p>
+            }
           </div>
-          <div class="flex items-center gap-2 pt-6">
+          <div class="flex items-center gap-2 pt-2">
             <input class="app-checkbox" type="checkbox" id="whatsapp" formControlName="hasWhatsApp" />
             <label class="app-label pb-1 !mb-0" for="whatsapp">Tem WhatsApp?</label>
           </div>
@@ -133,23 +338,54 @@
       </div>
     }
 
-    <!-- Tab: Documentos -->
+    <!-- Etapa 4: Documentos -->
     @if (activeTab === 'documents') {
       <div formArrayName="documents" class="space-y-4">
         <div class="grid grid-cols-2 gap-4">
           @for (doc of $any(employeeForm.get('documents')).controls; track $index) {
             <div [formGroupName]="$index">
-              <label class="app-label pb-1">{{ getDocumentTypeName(doc.value.documentTypeId) }}</label>
-              <input class="app-input" type="text" formControlName="documentNumber" />
+              <label class="app-label pb-1">
+                {{ getDocumentTypeName(doc.value.documentTypeId) }}
+                <span class="text-red-500">*</span>
+              </label>
+              <input
+                class="app-input"
+                [class.!border-red-500]="isDocumentInvalid($index)"
+                type="text"
+                formControlName="documentNumber"
+                [attr.maxlength]="doc.value.documentTypeId === 1 ? 14 : null"
+                [placeholder]="doc.value.documentTypeId === 1 ? '000.000.000-00' : ''"
+                (input)="onCpfInput($event, $index)"
+              />
+              @if (isDocumentInvalid($index)) {
+                <p class="text-xs text-red-600 mt-1">{{ getDocumentError($index) }}</p>
+              }
             </div>
           }
         </div>
       </div>
     }
 
-    <div class="flex justify-end gap-3 pt-4 mt-6 border-t">
+    <div class="flex items-center justify-between gap-3 pt-4 mt-6 border-t">
       <button appButton type="button" variant="outline" (click)="cancel()">Cancelar</button>
-      <button appButton type="submit" [disabled]="!employeeForm.valid">Criar Funcionário</button>
+
+      <div class="flex items-center gap-3">
+        @if (!isFirstStep) {
+          <button appButton type="button" variant="outline" (click)="previousStep()">
+            Anterior
+          </button>
+        }
+
+        @if (!isLastStep) {
+          <button appButton type="button" (click)="nextStep()">
+            Próximo
+          </button>
+        } @else {
+          <button appButton type="submit" [disabled]="isSubmitting">
+            {{ isSubmitting ? 'Cadastrando...' : 'Criar Funcionário' }}
+          </button>
+        }
+      </div>
     </div>
   </form>
 </app-dialog>
