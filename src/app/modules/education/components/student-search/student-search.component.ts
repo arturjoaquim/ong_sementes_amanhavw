@@ -1,5 +1,7 @@
 import { Component, inject, OnInit, output, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Filter, LucideAngularModule, Search } from 'lucide-angular';
+import { debounceTime, distinctUntilChanged, map } from 'rxjs/operators';
 import { BadgeComponent } from '../../../../shared/components/badge/badge.component';
 import { StudentFilters } from '../../types/student-filters.type';
 import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -47,6 +49,26 @@ export class StudentSearchComponent implements OnInit {
     maxAge: undefined,
   });
 
+  constructor() {
+    this.nameSearchFilter.valueChanges
+      .pipe(
+        map((v) => (v ?? '').trim()),
+        debounceTime(350),
+        distinctUntilChanged(),
+        takeUntilDestroyed(),
+      )
+      .subscribe((term) => {
+        if (term.length === 0 || term.length >= 2) {
+          this.filters.update((filters) => ({
+            ...filters,
+            search: term,
+            studentName: '',
+          }));
+          this.search(this.filters());
+        }
+      });
+  }
+
   ngOnInit() {
     this.route.queryParams.subscribe((params) => {
       const studentName = params['studentName'] || '';
@@ -83,19 +105,22 @@ export class StudentSearchComponent implements OnInit {
   }
 
   searchByName() {
+    const term = (this.nameSearchFilter.value || '').trim();
     this.filters.update((filters) => ({
       ...filters,
       guardianName: '',
       status: '',
       minAge: undefined,
       maxAge: undefined,
-      studentName: this.nameSearchFilter.value || '',
+      studentName: '',
+      search: term,
     }));
     this.search(this.filters());
   }
 
   private updateQueryParams(filters: StudentFilters) {
     const queryParams: Record<string, string | number | null> = {};
+    if (filters.search) queryParams['search'] = filters.search;
     if (filters.studentName) queryParams['studentName'] = filters.studentName;
     if (filters.guardianName) queryParams['guardianName'] = filters.guardianName;
     if (filters.status && filters.status !== 'all') queryParams['status'] = filters.status;

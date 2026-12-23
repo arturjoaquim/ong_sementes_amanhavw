@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
-import { map } from 'rxjs/operators';
+import { map, tap } from 'rxjs/operators';
 import { Student, StudentAttendedSession, StudentWorkshop } from '../types/student.type';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { StudentPreview } from '../types/student-preview.type';
@@ -11,14 +11,19 @@ import { StudentPreviewDTO } from '../types/dtos/student-preview.dto';
 import { StudentPreviewConverter } from '../utils/student-preview.converter';
 import { CreateStudentDTO } from '../types/dtos/create-student.dto';
 import { UpdateStudentDTO } from '../types/dtos/update-student.dto';
-import {environment} from '../../../../environments/environment';
+import { environment } from '../../../../environments/environment';
 import { PagedResponse } from '../../../shared/types/paged-response.type';
+import { MemoryCacheService } from '../../../core/services/memory-cache.service';
 
 @Injectable({
   providedIn: 'root',
 })
 export class StudentService {
+  private static readonly CACHE_PREFIX = 'students:';
+  private static readonly CACHE_TTL_MS = 30_000;
+
   private http = inject(HttpClient);
+  private cache = inject(MemoryCacheService);
   private apiUrl = `${environment.apiUrl}/students`; // URL direta
 
   /**
@@ -36,7 +41,9 @@ export class StudentService {
    * Retorna um Observable que emite o estudante criado (ou void se o back não retornar).
    */
   createStudent(dto: CreateStudentDTO): Observable<void> {
-    return this.http.post<void>(this.apiUrl, dto);
+    return this.http.post<void>(this.apiUrl, dto).pipe(
+      tap(() => this.cache.invalidatePrefix(StudentService.CACHE_PREFIX)),
+    );
   }
 
   /**
@@ -45,7 +52,9 @@ export class StudentService {
    */
   updateStudent(student: Student): Observable<void> {
     const dto: UpdateStudentDTO = StudentConverter.toUpdateDTO(student);
-    return this.http.patch<void>(`${this.apiUrl}/${student.id}`, dto);
+    return this.http.patch<void>(`${this.apiUrl}/${student.id}`, dto).pipe(
+      tap(() => this.cache.invalidatePrefix(StudentService.CACHE_PREFIX)),
+    );
   }
 
   /**
@@ -53,7 +62,9 @@ export class StudentService {
    * Retorna um Observable que completa quando a operação termina.
    */
   inactivateStudent(id: number): Observable<void> {
-    return this.http.patch<void>(`${this.apiUrl}/${id}/inactivate`, {});
+    return this.http.patch<void>(`${this.apiUrl}/${id}/inactivate`, {}).pipe(
+      tap(() => this.cache.invalidatePrefix(StudentService.CACHE_PREFIX)),
+    );
   }
 
   /**
@@ -77,13 +88,14 @@ export class StudentService {
       }
     }
 
-    return this.http.get<PagedResponse<StudentPreviewDTO>>(`${this.apiUrl}/preview`, {
-      params,
-    }).pipe(
-      map((res) => ({
-        ...res,
-        content: res.content.map((dto) => StudentPreviewConverter.toModel(dto)),
-      }))
+    const cacheKey = `${StudentService.CACHE_PREFIX}${params.toString()}`;
+    return this.cache.getOrLoad(cacheKey, StudentService.CACHE_TTL_MS, () =>
+      this.http.get<PagedResponse<StudentPreviewDTO>>(`${this.apiUrl}/preview`, { params }).pipe(
+        map((res) => ({
+          ...res,
+          content: res.content.map((dto) => StudentPreviewConverter.toModel(dto)),
+        })),
+      ),
     );
   }
 

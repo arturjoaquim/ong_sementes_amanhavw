@@ -2,14 +2,14 @@
   title="Usuários e Permissões"
   description="Visualize usuários, crie novos acessos e gerencie a atribuição de roles de permissão"
 >
-  <lucide-icon page-icon [img]="icons.shield" [size]="24" class="text-green-600" />
+  <lucide-icon page-icon [img]="icons.shield" [size]="22" class="text-[#005BBF]" />
 
   <div page-actions>
     @if (activeTab() === 'users' && canManageUsers) {
       <button
         appButton
         (click)="openCreateUserModal()"
-        class="bg-green-600 hover:bg-green-700 flex items-center gap-2 cursor-pointer"
+        class="gsuite-btn-primary cursor-pointer"
       >
         <lucide-icon [img]="icons.userPlus" [size]="18" />
         Novo Usuário
@@ -27,9 +27,18 @@
     <!-- Aba: Usuários -->
     @if (activeTab() === 'users') {
       <app-card contentClass="p-0 overflow-hidden">
+        <div class="flex items-center gap-3 px-4 py-3 border-b border-[#C1C6D6] bg-white">
+          <span class="material-symbols-outlined text-[20px] text-[#414754]" aria-hidden="true">filter_list</span>
+          <input
+            type="text"
+            [formControl]="userSearchControl"
+            placeholder="Adicionar filtro (login, funcionário ou role)"
+            class="w-full border-0 bg-transparent text-sm text-[#191C23] placeholder:text-[#727785] focus:outline-none"
+          />
+        </div>
         <div class="overflow-x-auto">
           <table class="w-full text-sm text-left">
-            <thead class="bg-gray-50 border-b border-gray-200 text-xs uppercase text-gray-500">
+            <thead class="gsuite-table-header">
               <tr>
                 <th class="px-6 py-3">Login</th>
                 <th class="px-6 py-3">Funcionário Vinculado</th>

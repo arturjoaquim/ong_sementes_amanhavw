@@ -11,70 +11,73 @@ import { ButtonDirective } from '../../../../shared/directives/button.directive'
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, LucideAngularModule, ButtonDirective],
   template: `
-    <div class="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
-      <div class="max-w-md w-full space-y-8 bg-white p-8 rounded-xl shadow-lg">
-        <div>
-          <div class="mx-auto h-12 w-12 bg-green-100 rounded-full flex items-center justify-center">
-            <lucide-icon [img]="icons.logIn" class="h-6 w-6 text-green-600"></lucide-icon>
+    <div class="min-h-screen flex items-center justify-center bg-[#F9F9FF] py-12 px-4 sm:px-6 lg:px-8">
+      <div class="max-w-md w-full space-y-6 bg-white p-8 rounded-2xl border border-[#C1C6D6]">
+        <div class="text-center">
+          <div class="mx-auto h-12 w-12 bg-[#E6F4EA] text-[#1E8E3E] rounded-2xl flex items-center justify-center">
+            <span class="material-symbols-outlined text-[26px]" aria-hidden="true">eco</span>
           </div>
-          <h2 class="mt-6 text-center text-3xl font-extrabold text-gray-900">
-            ONG Sementes do Amanhã
-          </h2>
-          <p class="mt-2 text-center text-sm text-gray-600">
-            Entre com suas credenciais para acessar
+          <h1 class="mt-4 font-display text-2xl font-semibold text-[#191C23]">
+            ONG Manager
+          </h1>
+          <p class="mt-1 text-sm text-[#414754]">
+            Sementes do Amanhã • Entre com suas credenciais
           </p>
         </div>
 
-        <form class="mt-8 space-y-6" [formGroup]="loginForm" (ngSubmit)="onSubmit()">
-          <div class="rounded-md shadow-sm -space-y-px">
-            <div class="mb-4">
-              <label for="username" class="sr-only">Usuário</label>
-              <input
-                id="username"
-                type="text"
-                formControlName="username"
-                class="appearance-none rounded-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-t-md focus:outline-none focus:ring-green-500 focus:border-green-500 focus:z-10 sm:text-sm"
-                placeholder="Usuário"
-                [class.border-red-500]="loginForm.get('username')?.invalid && loginForm.get('username')?.touched"
-              />
-            </div>
-            <div>
-              <label for="password" class="sr-only">Senha</label>
-              <input
-                id="password"
-                type="password"
-                formControlName="password"
-                class="appearance-none rounded-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-b-md focus:outline-none focus:ring-green-500 focus:border-green-500 focus:z-10 sm:text-sm"
-                placeholder="Senha"
-                [class.border-red-500]="loginForm.get('password')?.invalid && loginForm.get('password')?.touched"
-              />
-            </div>
+        <form class="mt-6 space-y-4" [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+          <div>
+            <label for="username" class="block text-xs font-semibold uppercase tracking-wider text-[#414754] mb-1.5">
+              Usuário
+            </label>
+            <input
+              id="username"
+              type="text"
+              formControlName="username"
+              class="block w-full px-3.5 py-2.5 border border-[#C1C6D6] rounded-xl bg-[#F2F3FD]/60 text-sm text-[#191C23] placeholder:text-[#727785] focus:outline-none focus:bg-white focus:border-[#1A73E8] focus:ring-2 focus:ring-[#1A73E8]/20 transition-colors"
+              placeholder="Digite seu login"
+              [class.border-[#BA1A1A]]="loginForm.get('username')?.invalid && loginForm.get('username')?.touched"
+            />
+          </div>
+
+          <div>
+            <label for="password" class="block text-xs font-semibold uppercase tracking-wider text-[#414754] mb-1.5">
+              Senha
+            </label>
+            <input
+              id="password"
+              type="password"
+              formControlName="password"
+              class="block w-full px-3.5 py-2.5 border border-[#C1C6D6] rounded-xl bg-[#F2F3FD]/60 text-sm text-[#191C23] placeholder:text-[#727785] focus:outline-none focus:bg-white focus:border-[#1A73E8] focus:ring-2 focus:ring-[#1A73E8]/20 transition-colors"
+              placeholder="Digite sua senha"
+              [class.border-[#BA1A1A]]="loginForm.get('password')?.invalid && loginForm.get('password')?.touched"
+            />
           </div>
 
           @if (errorMessage()) {
-            <div class="text-red-500 text-sm text-center bg-red-50 p-2 rounded">
+            <div class="text-[#93000A] text-sm text-center bg-[#FFDAD6] border border-[#FFB4AB] p-2.5 rounded-xl">
               {{ errorMessage() }}
             </div>
           }
 
-          <div>
+          <div class="pt-2">
             <button
               appButton
               variant="default"
               type="submit"
-              class="w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500"
+              class="gsuite-btn-primary w-full py-2.5"
               [disabled]="loginForm.invalid || isLoading()"
             >
               @if (isLoading()) {
-                <span class="mr-2">Entrando...</span>
+                <span>Entrando...</span>
               } @else {
-                Entrar
+                <span>Entrar</span>
               }
             </button>
           </div>
 
-          <div class="text-center">
-            <p class="text-xs text-gray-500">
+          <div class="text-center pt-1">
+            <p class="text-xs text-[#414754]">
               Esqueceu a senha? Solicite uma nova ao administrador.
             </p>
           </div>

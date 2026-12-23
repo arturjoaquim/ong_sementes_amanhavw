@@ -1,22 +1,46 @@
-<div class="p-8">
-  <!-- {/* Page Header */} -->
-  <div class="mb-8">
-    <h1 class="text-gray-900 text-2xl font-bold">Dashboard - Visão Geral</h1>
-    <p class="text-gray-600 mt-2">
-      Bem vindo de volta! Veja as principais mudanças no sistema.
-    </p>
+<div class="space-y-6">
+  <!-- Breadcrumb & Page Header -->
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div>
+      <div class="flex items-center gap-1.5 text-xs text-[#414754] mb-1">
+        <span>Início</span>
+        <span class="material-symbols-outlined text-[14px]" aria-hidden="true">chevron_right</span>
+        <span class="font-medium text-[#191C23]">Visão Geral</span>
+      </div>
+      <h1 class="font-display text-2xl font-semibold text-[#191C23]">Dashboard - Visão Geral</h1>
+      <p class="text-sm text-[#414754] mt-1">
+        Bem-vindo de volta! Veja as principais mudanças e indicadores da organização.
+      </p>
+    </div>
+
+    @if (canCreateStudent || canCreateWorkshop) {
+      <div class="flex flex-wrap items-center gap-2.5">
+        @if (canCreateWorkshop) {
+          <button type="button" (click)="openNewWorkshopDialog()" class="gsuite-btn-secondary">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+            <span>Nova Oficina</span>
+          </button>
+        }
+        @if (canCreateStudent) {
+          <button type="button" (click)="openNewStudentDialog()" class="gsuite-btn-primary">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">person_add</span>
+            <span>Novo Aluno</span>
+          </button>
+        }
+      </div>
+    }
   </div>
 
-  <!-- {/* Stats Grid */} -->
-  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+  <!-- Stats Grid -->
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
     <app-stat-card
       title="Total Estudantes"
       [value]="stats().totalStudents.toString()"
       change=""
       changeType="neutral"
       [icon]="UsersIcon"
-      iconColor="text-green-600"
-      iconBg="bg-green-50"
+      iconColor="text-[#1E8E3E]"
+      iconBg="bg-[#E6F4EA]"
     />
     <app-stat-card
       title="Total Oficinas"
@@ -24,8 +48,8 @@
       change=""
       changeType="neutral"
       [icon]="CalendarIcon"
-      iconColor="text-orange-600"
-      iconBg="bg-orange-50"
+      iconColor="text-[#005BBF]"
+      iconBg="bg-[#E8F0FE]"
     />
     <app-stat-card
       title="Funcionários"
@@ -33,85 +57,79 @@
       change=""
       changeType="neutral"
       [icon]="TrendingUpIcon"
-      iconColor="text-blue-600"
-      iconBg="bg-blue-50"
+      iconColor="text-[#475E8C]"
+      iconBg="bg-[#F2F3FD]"
     />
   </div>
 
-  <!-- {/* Main Content Grid */} -->
+  <!-- Main Content Grid -->
   <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-    <!-- {/* Left Column - Recent Activities */} -->
-    <div class="lg:col-span-2 space-y-6">
-      <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-        <div class="flex items-center justify-between mb-6">
-          <h3 class="text-lg font-semibold text-gray-900">Atividades Recentes</h3>
-          <!--<button class="text-sm text-blue-600 hover:text-blue-700 font-medium">Ver todas</button>-->
+    <!-- Left Column - Recent Activities -->
+    <div class="lg:col-span-2">
+      <div class="gsuite-card p-6">
+        <div class="flex items-center justify-between mb-5">
+          <div>
+            <h2 class="font-display text-lg font-semibold text-[#191C23]">Atividades Recentes</h2>
+            <p class="text-xs text-[#414754]">Últimos registros</p>
+          </div>
         </div>
-        <div class="space-y-6">
+        <div class="divide-y divide-[#ECEDF7]">
           @for (activity of activities(); track activity.id) {
-            <div class="flex items-start gap-4">
-              <div [class]="'p-2 rounded-lg ' + activity.bg">
-                <lucide-icon [img]="activity.icon" [class]="'w-5 h-5 ' + activity.color"></lucide-icon>
+            <div class="flex items-start gap-4 py-3.5 first:pt-0 last:pb-0">
+              <div [class]="'p-2.5 rounded-xl shrink-0 ' + activity.bg">
+                <lucide-icon [img]="activity.icon" [class]="'w-4 h-4 ' + activity.color"></lucide-icon>
               </div>
-              <div class="flex-1">
-                <p class="text-sm font-medium text-gray-900">{{ activity.title }}</p>
-                <p class="text-sm text-gray-500">{{ activity.description }}</p>
+              <div class="flex-1 min-w-0">
+                <p class="text-sm font-medium text-[#191C23] truncate">{{ activity.title }}</p>
+                <p class="text-xs text-[#414754] truncate">{{ activity.description }}</p>
               </div>
-              <span class="text-xs text-gray-400">{{ activity.time }}</span>
+              <span class="text-xs text-[#727785] tabular-nums shrink-0">{{ activity.time }}</span>
             </div>
           } @empty {
-            <p class="text-sm text-gray-500 text-center py-4">Nenhuma atividade recente.</p>
+            <p class="text-sm text-[#414754] text-center py-6">Nenhuma atividade recente.</p>
           }
         </div>
       </div>
     </div>
 
-    <!-- {/* Right Column - Quick Actions / Distribution */} -->
-    <div class="lg:col-span-1 space-y-6">
-      <!-- Distribution Card -->
-      <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-        <h3 class="text-lg font-semibold text-gray-900 mb-4">Distribuição</h3>
-        <div class="space-y-4">
+    <!-- Right Column - Distribution -->
+    <div class="lg:col-span-1">
+      <div class="gsuite-card p-6">
+        <div class="mb-5">
+          <h2 class="font-display text-lg font-semibold text-[#191C23]">Distribuição</h2>
+          <p class="text-xs text-[#414754]">Resumo atual</p>
+        </div>
+        <div class="space-y-5">
           <div>
-            <div class="flex justify-between text-sm mb-1">
-              <span class="text-gray-600">Estudantes Ativos</span>
-              <span class="font-medium text-gray-900">{{ distribution().activeStudentsPercentage.toFixed(1) }}%</span>
+            <div class="flex justify-between text-sm mb-2">
+              <span class="text-[#414754]">Estudantes Ativos</span>
+              <span class="font-semibold text-[#191C23] tabular-nums">
+                {{ distribution().activeStudentsPercentage.toFixed(1) }}%
+              </span>
             </div>
-            <div class="w-full bg-gray-100 rounded-full h-2">
-              <div class="bg-green-500 h-2 rounded-full" [style.width.%]="distribution().activeStudentsPercentage"></div>
+            <div class="w-full bg-[#ECEDF7] rounded-full h-2">
+              <div
+                class="bg-[#1E8E3E] h-2 rounded-full transition-all duration-300"
+                [style.width.%]="distribution().activeStudentsPercentage"
+              ></div>
             </div>
           </div>
           <div>
-            <div class="flex justify-between text-sm mb-1">
-              <span class="text-gray-600">Oficinas Cheias</span>
-              <span class="font-medium text-gray-900">{{ distribution().fullWorkshopsPercentage.toFixed(1) }}%</span>
+            <div class="flex justify-between text-sm mb-2">
+              <span class="text-[#414754]">Oficinas Cheias</span>
+              <span class="font-semibold text-[#191C23] tabular-nums">
+                {{ distribution().fullWorkshopsPercentage.toFixed(1) }}%
+              </span>
             </div>
-            <div class="w-full bg-gray-100 rounded-full h-2">
-              <div class="bg-orange-500 h-2 rounded-full" [style.width.%]="distribution().fullWorkshopsPercentage"></div>
+            <div class="w-full bg-[#ECEDF7] rounded-full h-2">
+              <div
+                class="bg-[#1A73E8] h-2 rounded-full transition-all duration-300"
+                [style.width.%]="distribution().fullWorkshopsPercentage"
+              ></div>
             </div>
           </div>
         </div>
       </div>
-
-      <!-- Quick Actions -->
-      @if (canCreateStudent || canCreateWorkshop) {
-        <div class="bg-gradient-to-br from-blue-600 to-blue-700 rounded-xl shadow-sm p-6 text-white">
-          <h3 class="text-lg font-semibold mb-2">Acesso Rápido</h3>
-          <p class="text-blue-100 text-sm mb-6">Gerencie seus recursos de forma eficiente.</p>
-          <div class="grid grid-cols-2 gap-3">
-            @if (canCreateStudent) {
-              <button (click)="openNewStudentDialog()" class="bg-white/10 hover:bg-white/20 transition-colors p-3 rounded-lg text-sm font-medium text-center">
-                Novo Aluno
-              </button>
-            }
-            @if (canCreateWorkshop) {
-              <button (click)="openNewWorkshopDialog()" class="bg-white/10 hover:bg-white/20 transition-colors p-3 rounded-lg text-sm font-medium text-center">
-                Nova Oficina
-              </button>
-            }
-          </div>
-        </div>
-      }
     </div>
   </div>
 </div>

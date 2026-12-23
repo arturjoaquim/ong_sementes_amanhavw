@@ -1,5 +1,7 @@
 import { Component, inject, OnInit, output, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Filter, LucideAngularModule, Search, Plus, CalendarPlus } from 'lucide-angular';
+import { debounceTime, distinctUntilChanged, map } from 'rxjs/operators';
 import { BadgeComponent } from '../../../../shared/components/badge/badge.component';
 import { WorkshopFilters } from '../../types/workshop-filters.type';
 import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -60,6 +62,22 @@ export class WorkshopSearchComponent implements OnInit {
     type: 'all',
     status: 'all',
   });
+
+  constructor() {
+    this.nameSearchFilter.valueChanges
+      .pipe(
+        map((v) => (v ?? '').trim()),
+        debounceTime(350),
+        distinctUntilChanged(),
+        takeUntilDestroyed(),
+      )
+      .subscribe((term) => {
+        if (term.length === 0 || term.length >= 2) {
+          this.filters.update((filters) => ({ ...filters, nameSearch: term }));
+          this.search(this.filters());
+        }
+      });
+  }
 
   ngOnInit() {
     this.route.queryParams.subscribe((params) => {
@@ -130,17 +148,8 @@ export class WorkshopSearchComponent implements OnInit {
     if (syncUrl) {
       this.updateQueryParams(filters);
     }
-    this.workshopService.getWorkshopsPreview(page, size).subscribe((result) => {
-      let filtered = result.content;
-      if (filters.nameSearch) {
-        filtered = filtered.filter((w) =>
-          w.name.toLowerCase().includes(filters.nameSearch!.toLowerCase()),
-        );
-      }
-      this.searchCompleted.emit({
-        ...result,
-        content: filtered,
-      });
+    this.workshopService.getWorkshopsPreview(page, size, filters.nameSearch).subscribe((result) => {
+      this.searchCompleted.emit(result);
     });
   }
 

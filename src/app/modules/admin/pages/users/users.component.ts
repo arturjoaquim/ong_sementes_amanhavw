@@ -1,6 +1,8 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
+import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { debounceTime, distinctUntilChanged, map } from 'rxjs/operators';
 import {
   LucideAngularModule,
   Shield,
@@ -34,6 +36,7 @@ import { AccessGroup, SystemUser } from '../../types/user-management.type';
   imports: [
     CommonModule,
     FormsModule,
+    ReactiveFormsModule,
     LucideAngularModule,
     PageLayoutComponent,
     TabsComponent,
@@ -67,10 +70,28 @@ export class UsersComponent implements OnInit {
     { id: 'roles', label: 'Roles (Permissões)' },
   ];
   activeTab = signal<string>('users');
+  userSearchControl = new FormControl('');
+  private readonly userSearchTerm = signal('');
+
+  constructor() {
+    this.userSearchControl.valueChanges
+      .pipe(
+        map((v) => (v ?? '').trim()),
+        debounceTime(350),
+        distinctUntilChanged(),
+        takeUntilDestroyed(),
+      )
+      .subscribe((term) => {
+        if (term.length === 0 || term.length >= 2) {
+          this.userSearchTerm.set(term);
+          this.usersPagination.loadPage(0);
+        }
+      });
+  }
 
   readonly usersPagination = createPaginationState<SystemUser>({
     fetcher: (page, size) =>
-      this.userService.getAll(page, size).pipe(
+      this.userService.getAll(page, size, this.userSearchTerm()).pipe(
         tap(() => this.loading.set(false)),
         catchError(() => {
           this.loading.set(false);

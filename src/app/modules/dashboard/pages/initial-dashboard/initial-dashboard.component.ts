@@ -92,6 +92,7 @@ export class InitialDashboardComponent implements OnInit {
 
     dialogRef.closed.subscribe((result) => {
       if (result) {
+        this.dashboardService.invalidateCache();
         this.loadDashboardData(); // Recarrega dashboard após criar
       }
     });
@@ -109,6 +110,7 @@ export class InitialDashboardComponent implements OnInit {
           this.workshopService.createWorkshop(result).subscribe({
               next: () => {
                   this.notification.success('Oficina criada com sucesso!');
+                  this.dashboardService.invalidateCache();
                   this.loadDashboardData(); // Recarrega dashboard
               },
               error: (err) => {
