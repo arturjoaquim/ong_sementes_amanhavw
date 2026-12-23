@@ -14,6 +14,7 @@ import { UpdateWorkshopSessionDTO } from '../../types/dtos/update-workshop-sessi
 import { WorkshopPreview } from '../../types/workshop-preview.type';
 import { WorkshopSession } from '../../types/workshop.type';
 import { AuthService } from '../../../../core/services/auth.service';
+import { ROLES } from '../../../../core/constants/roles';
 import { EmployeeService } from '../../services/employee.service';
 import { NgSelectComponent } from '@ng-select/ng-select';
 import { CommonModule } from '@angular/common';
@@ -116,14 +117,18 @@ export class WorkshopSessionFormDialogComponent implements OnInit {
     // Buscar ID do educador logado (necessário na criação)
     const user = this.authService.getUser();
     if (user) {
-      this.employeeService.getEmployeeByUserId(user.id).subscribe({
-        next: (employee) => {
-          this.currentEducatorId = employee.id;
-        },
-        error: (err) => {
-          console.error('Erro ao buscar funcionário', err);
-        },
-      });
+      if (user.employeeId != null) {
+        this.currentEducatorId = user.employeeId;
+      } else if (this.authService.hasRole(ROLES.VISUALIZAR_FUNCIONARIOS)) {
+        this.employeeService.getEmployeeByUserId(user.id).subscribe({
+          next: (employee) => {
+            this.currentEducatorId = employee.id;
+          },
+          error: (err) => {
+            console.error('Erro ao buscar funcionário', err);
+          },
+        });
+      }
     }
 
     this.loadStudents();
