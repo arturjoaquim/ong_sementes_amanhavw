@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { BehaviorSubject, Observable } from 'rxjs';
+import { BehaviorSubject, Observable, tap } from 'rxjs';
 import { Workshop, WorkshopParticipant, WorkshopSession } from '../types/workshop.type';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { PagedResponse } from '../../../shared/types/paged-response.type';
@@ -9,6 +9,7 @@ import { CreateWorkshopSessionDTO } from '../types/dtos/create-workshop-session.
 import { UpdateWorkshopSessionDTO } from '../types/dtos/update-workshop-session.dto';
 import { UpdateWorkshopDTO } from '../types/dtos/update-workshop.dto';
 import { environment } from '../../../../environments/environment';
+import { MemoryCacheService } from '../../../core/services/memory-cache.service';
 
 export interface AttendanceListDownloadResponse {
   url: string;
@@ -18,17 +19,32 @@ export interface AttendanceListDownloadResponse {
   providedIn: 'root',
 })
 export class WorkshopService {
+  private static readonly CACHE_PREFIX = 'workshops:';
+  private static readonly CACHE_TTL_MS = 30_000;
+
   private http = inject(HttpClient);
+  private cache = inject(MemoryCacheService);
   private apiUrl = `${environment.apiUrl}/workshops`;
 
   private workshopsSubject = new BehaviorSubject<Workshop[]>([]);
   public workshops$ = this.workshopsSubject.asObservable();
 
-  getWorkshopsPreview(page = 0, size = 10): Observable<PagedResponse<WorkshopPreviewDTO>> {
-    const params = new HttpParams()
+  getWorkshopsPreview(page = 0, size = 10, search?: string): Observable<PagedResponse<WorkshopPreviewDTO>> {
+    let params = new HttpParams()
       .set('page', page.toString())
       .set('size', size.toString());
-    return this.http.get<PagedResponse<WorkshopPreviewDTO>>(`${this.apiUrl}/preview`, { params });
+    const trimmed = search?.trim();
+    if (trimmed && trimmed.length >= 2) {
+      params = params.set('search', trimmed);
+    }
+    const cacheKey = `${WorkshopService.CACHE_PREFIX}${params.toString()}`;
+    return this.cache.getOrLoad(cacheKey, WorkshopService.CACHE_TTL_MS, () =>
+      this.http.get<PagedResponse<WorkshopPreviewDTO>>(`${this.apiUrl}/preview`, { params }),
+    );
+  }
+
+  invalidateCache(): void {
+    this.cache.invalidatePrefix(WorkshopService.CACHE_PREFIX);
   }
 
   getWorkshopSessions(

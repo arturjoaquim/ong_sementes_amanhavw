@@ -5,8 +5,10 @@ import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { filter, finalize } from 'rxjs/operators';
 import { LucideAngularModule, LogOut, Menu, KeyRound } from 'lucide-angular';
 import { SidebarComponent } from '../../shared/components/sidebar/sidebar.component';
+import { GlobalSearchBarComponent } from '../../shared/components/global-search-bar/global-search-bar.component';
 import { ButtonDirective } from '../../shared/directives/button.directive';
 import { AuthService } from '../../core/services/auth.service';
+import { MemoryCacheService } from '../../core/services/memory-cache.service';
 import { NotificationService } from '../../shared/services/notification.service';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ToastModule } from 'primeng/toast';
@@ -18,13 +20,14 @@ import { ToastModule } from 'primeng/toast';
     RouterOutlet,
     ReactiveFormsModule,
     SidebarComponent,
+    GlobalSearchBarComponent,
     ButtonDirective,
     LucideAngularModule,
     ConfirmDialogModule,
     ToastModule,
   ],
   template: `
-    <div class="min-h-screen bg-gray-50">
+    <div class="min-h-screen bg-[#F9F9FF]">
       <p-toast
         position="top-right"
         [baseZIndex]="10000"
@@ -44,28 +47,39 @@ import { ToastModule } from 'primeng/toast';
       <app-sidebar [isOpen]="isMobileMenuOpen()" (closeMenu)="closeMobileMenu()" />
 
       <header
-        class="fixed top-0 left-0 lg:left-64 right-0 h-16 bg-white border-b border-gray-200 z-20 flex items-center justify-between lg:justify-end px-4 sm:px-6 gap-4"
+        class="fixed top-0 left-0 lg:left-64 right-0 h-16 bg-[#F2F3FD] border-b border-[#C1C6D6] z-20 flex items-center justify-between px-4 sm:px-6 gap-4"
       >
-        <button
-          type="button"
-          class="lg:hidden p-2 rounded-lg text-gray-600 hover:bg-gray-100 hover:text-gray-900"
-          aria-label="Abrir menu"
-          (click)="toggleMobileMenu()"
-        >
-          <lucide-icon [img]="icons.menu" [size]="20" />
-        </button>
+        <div class="flex items-center gap-3 flex-1 min-w-0">
+          <button
+            type="button"
+            class="lg:hidden p-2 rounded-full text-[#414754] hover:bg-[#E6E8F2] hover:text-[#191C23]"
+            aria-label="Abrir menu"
+            (click)="toggleMobileMenu()"
+          >
+            <lucide-icon [img]="icons.menu" [size]="20" />
+          </button>
+          <div class="hidden sm:block flex-1 max-w-xl">
+            <app-global-search-bar />
+          </div>
+        </div>
 
-        <div class="flex items-center gap-3 sm:gap-4 min-w-0">
+        <div class="flex items-center gap-2 sm:gap-3 min-w-0">
           @if (authService.getUser(); as user) {
-            <span class="text-sm text-gray-600 truncate max-w-[140px] sm:max-w-xs">
-              {{ user.employeeName || user.username }}
-            </span>
+            <div class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full bg-white border border-[#C1C6D6] max-w-xs">
+              <span class="w-6 h-6 rounded-full bg-[#E8F0FE] text-[#005BBF] text-xs font-semibold flex items-center justify-center shrink-0">
+                {{ (user.employeeName || user.username).charAt(0).toUpperCase() }}
+              </span>
+              <span class="text-sm font-medium text-[#191C23] truncate">
+                {{ user.employeeName || user.username }}
+              </span>
+            </div>
           }
           <button
             appButton
             type="button"
             variant="outline"
             size="sm"
+            class="!rounded-full !border-[#C1C6D6] !bg-white !text-[#005BBF] hover:!bg-[#E8F0FE]"
             (click)="openChangePasswordModal()"
           >
             <lucide-icon [img]="icons.keyRound" [size]="16" />
@@ -76,6 +90,7 @@ import { ToastModule } from 'primeng/toast';
             type="button"
             variant="outline"
             size="sm"
+            class="!rounded-full !border-[#C1C6D6] !bg-white !text-[#414754] hover:!bg-[#E6E8F2] hover:!text-[#191C23]"
             [disabled]="isLoggingOut()"
             (click)="onLogout()"
           >
@@ -86,7 +101,9 @@ import { ToastModule } from 'primeng/toast';
       </header>
 
       <main class="ml-0 lg:ml-64 pt-16 min-w-0">
-        <router-outlet />
+        <div class="max-w-[1280px] mx-auto p-4 sm:p-6">
+          <router-outlet />
+        </div>
       </main>
 
       @if (isChangePasswordOpen()) {
@@ -163,6 +180,7 @@ import { ToastModule } from 'primeng/toast';
 })
 export class MainLayoutComponent {
   readonly authService = inject(AuthService);
+  private readonly memoryCache = inject(MemoryCacheService);
   private readonly router = inject(Router);
   private readonly fb = inject(FormBuilder);
   private readonly notification = inject(NotificationService);
@@ -239,6 +257,7 @@ export class MainLayoutComponent {
   onLogout(): void {
     if (this.isLoggingOut()) return;
     this.isLoggingOut.set(true);
+    this.memoryCache.clear();
 
     this.authService
       .logout()

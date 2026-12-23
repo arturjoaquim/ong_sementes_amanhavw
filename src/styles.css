@@ -6,43 +6,53 @@
 
 :root {
   --font-size: 16px;
-  --background: #ffffff;
-  --foreground: oklch(0.145 0 0);
+  --font-display: 'Afacad Flux', 'Instrument Sans', sans-serif;
+  --font-sans: 'Instrument Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'Source Code Pro', monospace;
+  --background: #f9f9ff;
+  --foreground: #191c23;
   --card: #ffffff;
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: #030213;
-  --primary-foreground: oklch(1 0 0);
-  --secondary: oklch(0.95 0.0058 264.53);
-  --secondary-foreground: #030213;
-  --muted: #ececf0;
-  --muted-foreground: #717182;
-  --accent: #e9ebef;
-  --accent-foreground: #030213;
-  --destructive: #d4183d;
+  --card-foreground: #191c23;
+  --popover: #ffffff;
+  --popover-foreground: #191c23;
+  --primary: #1a73e8;
+  --primary-hover: #005bbf;
+  --primary-tint: #e8f0fe;
+  --primary-tint-foreground: #004493;
+  --primary-foreground: #ffffff;
+  --brand-sprout: #1e8e3e;
+  --brand-sprout-container: #e6f4ea;
+  --brand-sprout-foreground: #137333;
+  --secondary: #f2f3fd;
+  --secondary-foreground: #475e8c;
+  --muted: #ecedf7;
+  --muted-foreground: #414754;
+  --accent: #e8f0fe;
+  --accent-foreground: #005bbf;
+  --destructive: #ba1a1a;
   --destructive-foreground: #ffffff;
-  --border: rgba(0, 0, 0, 0.1);
-  --input: transparent;
-  --input-background: #f3f3f5;
-  --switch-background: #cbced4;
+  --border: #c1c6d6;
+  --outline: #727785;
+  --input: #c1c6d6;
+  --input-background: #f2f3fd;
+  --switch-background: #c1c6d6;
   --font-weight-medium: 500;
   --font-weight-normal: 400;
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: #030213;
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --ring: #1a73e8;
+  --chart-1: #1a73e8;
+  --chart-2: #1e8e3e;
+  --chart-3: #475e8c;
+  --chart-4: #9e4300;
+  --chart-5: #681da8;
+  --radius: 0.75rem;
+  --sidebar: #f2f3fd;
+  --sidebar-foreground: #191c23;
+  --sidebar-primary: #1a73e8;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #e8f0fe;
+  --sidebar-accent-foreground: #005bbf;
+  --sidebar-border: #c1c6d6;
+  --sidebar-ring: #1a73e8;
 }
 
 .dark {
@@ -129,7 +139,16 @@
   }
 
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground antialiased;
+    font-family: var(--font-sans);
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+  }
+
+  .font-mono {
+    font-family: var(--font-mono);
   }
 }
 
@@ -285,6 +304,35 @@ html {
 
   .app-avatar-image {
     @apply aspect-square size-full;
+  }
+
+  /* G Suite (ONG Manager — Workspace Admin) reusable surfaces & controls */
+  .gsuite-card {
+    @apply rounded-xl border border-border bg-card;
+  }
+
+  .gsuite-btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-[#1A73E8] px-5 py-2 text-sm font-medium text-white transition-colors duration-150 hover:bg-[#005BBF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1A73E8] focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-40;
+  }
+
+  .gsuite-btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-full border border-border bg-white px-4 py-2 text-sm font-medium text-[#005BBF] transition-colors duration-150 hover:bg-[#E8F0FE] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1A73E8] focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-40;
+  }
+
+  .gsuite-badge-active {
+    @apply inline-flex items-center gap-1.5 rounded-full bg-[#E6F4EA] px-2.5 py-0.5 text-xs font-medium text-[#137333];
+  }
+
+  .gsuite-badge-inactive {
+    @apply inline-flex items-center gap-1.5 rounded-full bg-[#ECEDF7] px-2.5 py-0.5 text-xs font-medium text-[#414754];
+  }
+
+  .gsuite-table-container {
+    @apply w-full overflow-hidden rounded-xl border border-border bg-white;
+  }
+
+  .gsuite-table-header {
+    @apply bg-[#F2F3FD] border-b border-border text-xs font-semibold uppercase tracking-wider text-[#414754];
   }
 }
 

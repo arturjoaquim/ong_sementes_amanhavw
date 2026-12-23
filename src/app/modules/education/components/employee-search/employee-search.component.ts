@@ -1,5 +1,7 @@
 import { Component, inject, OnInit, output, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Filter, LucideAngularModule, Search, Plus } from 'lucide-angular';
+import { debounceTime, distinctUntilChanged, map } from 'rxjs/operators';
 import { BadgeComponent } from '../../../../shared/components/badge/badge.component';
 import { EmployeeFilters } from '../../types/employee-filters.type';
 import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -52,6 +54,22 @@ export class EmployeeSearchComponent implements OnInit {
     nameSearch: '',
     positionId: 'all',
   });
+
+  constructor() {
+    this.nameSearchFilter.valueChanges
+      .pipe(
+        map((v) => (v ?? '').trim()),
+        debounceTime(350),
+        distinctUntilChanged(),
+        takeUntilDestroyed(),
+      )
+      .subscribe((term) => {
+        if (term.length === 0 || term.length >= 2) {
+          this.filters.update((filters) => ({ ...filters, nameSearch: term }));
+          this.search(this.filters());
+        }
+      });
+  }
 
   ngOnInit() {
     this.route.queryParams.subscribe((params) => {
@@ -111,16 +129,7 @@ export class EmployeeSearchComponent implements OnInit {
       this.updateQueryParams(filters);
     }
     this.employeeService.searchEmployees(filters, page, size).subscribe((result) => {
-      let filtered = result.content;
-      if (filters.nameSearch) {
-        filtered = filtered.filter((e) =>
-          e.name.toLowerCase().includes(filters.nameSearch!.toLowerCase()),
-        );
-      }
-      this.searchCompleted.emit({
-        ...result,
-        content: filtered,
-      });
+      this.searchCompleted.emit(result);
     });
   }
 

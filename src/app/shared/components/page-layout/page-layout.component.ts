@@ -6,23 +6,23 @@ import { Component, input } from '@angular/core';
   standalone: true,
   imports: [CommonModule],
   template: `
-    <div class="p-6 md:p-8 space-y-6">
-      <!-- Page Header -->
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-2 border-b border-border">
-        <div class="flex items-center gap-3">
-          <div class="flex items-center justify-center p-2 rounded-lg bg-primary/10 text-primary shrink-0">
+    <div class="space-y-6">
+      <!-- Page Header (G Suite) -->
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-[#C1C6D6]">
+        <div class="flex items-center gap-3.5">
+          <div class="flex items-center justify-center w-10 h-10 rounded-xl bg-[#E8F0FE] text-[#005BBF] shrink-0">
             <ng-content select="[page-icon]" />
           </div>
           <div>
-            <h1 class="text-2xl font-bold tracking-tight text-foreground">{{ title() }}</h1>
+            <h1 class="font-display text-2xl font-semibold tracking-tight text-[#191C23]">{{ title() }}</h1>
             @if (description()) {
-              <p class="text-sm text-muted-foreground mt-0.5">{{ description() }}</p>
+              <p class="text-sm text-[#414754] mt-0.5">{{ description() }}</p>
             }
           </div>
         </div>
 
         <!-- Page Actions (New Record, Export, etc.) -->
-        <div class="flex items-center gap-3 self-start sm:self-auto">
+        <div class="flex items-center gap-2.5 self-start sm:self-auto">
           <ng-content select="[page-actions]" />
         </div>
       </div>

@@ -1,4 +1,5 @@
 export interface StudentFilters {
+  search?: string;
   studentName?: string;
   guardianName?: string;
   minAge?: number;
