@@ -27,6 +27,7 @@ import { DynamicFormDialogComponent } from '../../../../shared/components/dynami
 import { StudentService } from '../../services/student.service';
 import { AuthService } from '../../../../core/services/auth.service';
 import { ROLES } from '../../../../core/constants/roles';
+import { NotificationService } from '../../../../shared/services/notification.service';
 
 interface Option {
   value: number;
@@ -46,6 +47,7 @@ interface Option {
   templateUrl: './student-academic-detail.component.html',
 })
 export class StudentAcademicDetailComponent implements OnInit {
+  private readonly notification = inject(NotificationService);
   @Input({ required: true }) student!: WritableSignal<Student>;
   dialog = inject(Dialog);
   private studentService = inject(StudentService);
@@ -135,12 +137,12 @@ export class StudentAcademicDetailComponent implements OnInit {
         this.studentService.updateStudent(updatedStudent).subscribe({
             next: () => {
                 console.log('Estudante atualizado com sucesso');
-                alert('Dados atualizados com sucesso!');
+                this.notification.success('Dados atualizados com sucesso!');
                 this.student.set(updatedStudent);
             },
             error: (err) => {
                 console.error('Erro ao atualizar estudante', err);
-                alert('Erro ao atualizar dados. Tente novamente.');
+                this.notification.error('Erro ao atualizar dados. Tente novamente.');
             }
         });
       }

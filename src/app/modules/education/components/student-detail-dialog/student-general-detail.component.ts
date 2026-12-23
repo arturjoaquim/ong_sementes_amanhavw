@@ -26,6 +26,7 @@ import { switchMap } from 'rxjs/operators';
 import { PersonDocumentDTO } from '../../../../shared/types/dtos/person-document.dto';
 import { AuthService } from '../../../../core/services/auth.service';
 import { ROLES } from '../../../../core/constants/roles';
+import { NotificationService } from '../../../../shared/services/notification.service';
 
 @Component({
   selector: 'app-student-general-detail',
@@ -34,6 +35,7 @@ import { ROLES } from '../../../../core/constants/roles';
   templateUrl: './student-general-detail.component.html',
 })
 export class StudentGeneralDetailComponent {
+  private readonly notification = inject(NotificationService);
   @Input({ required: true }) student!: WritableSignal<Student>;
   private dialog = inject(Dialog);
   private studentService = inject(StudentService);
@@ -249,11 +251,11 @@ export class StudentGeneralDetailComponent {
             this.studentService.updateStudent(updatedStudent).subscribe({
                 next: () => {
                     console.log('Estudante atualizado com sucesso');
-                    alert('Dados atualizados com sucesso!');
+                    this.notification.success('Dados atualizados com sucesso!');
                 },
                 error: (err) => {
                     console.error('Erro ao atualizar estudante', err);
-                    alert('Erro ao atualizar dados. Tente novamente.');
+                    this.notification.error('Erro ao atualizar dados. Tente novamente.');
                     // Opcional: Reverter a atualização local em caso de erro
                 }
             });
@@ -294,13 +296,13 @@ export class StudentGeneralDetailComponent {
           })
       ).subscribe({
           next: () => {
-              alert('Documentos atualizados com sucesso!');
+              this.notification.success('Documentos atualizados com sucesso!');
               // Recarregar estudante para atualizar a lista de documentos
               this.studentService.getStudentDetailsById(this.student().id).subscribe(s => this.student.set(s));
           },
           error: (err: any) => {
               console.error('Erro ao atualizar documentos', err);
-              alert('Erro ao atualizar documentos.');
+              this.notification.error('Erro ao atualizar documentos.');
           }
       });
   }

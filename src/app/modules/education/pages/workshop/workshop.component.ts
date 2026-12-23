@@ -11,6 +11,7 @@ import { WorkshopPreview } from '../../types/workshop-preview.type';
 import { WorkshopSessionFormDialogComponent } from '../../components/workshop-session-form-dialog/workshop-session-form-dialog.component';
 import { PageLayoutComponent } from '../../../../shared/components/page-layout/page-layout.component';
 import { createPaginationState } from '../../../../shared/utils/pagination-state';
+import { NotificationService } from '../../../../shared/services/notification.service';
 
 @Component({
   selector: 'app-workshop',
@@ -24,6 +25,7 @@ import { createPaginationState } from '../../../../shared/utils/pagination-state
   standalone: true,
 })
 export class WorkshopComponent implements OnInit {
+  private readonly notification = inject(NotificationService);
   icons = {
     briefcase: Briefcase,
   };
@@ -69,12 +71,12 @@ export class WorkshopComponent implements OnInit {
         } else {
           this.workshopService.createWorkshop(result).subscribe({
             next: () => {
-              alert('Oficina criada com sucesso!');
+              this.notification.success('Oficina criada com sucesso!');
               this.loadWorkshops();
             },
             error: (err) => {
               console.error('Erro ao criar oficina', err);
-              alert('Erro ao criar oficina.');
+              this.notification.error('Erro ao criar oficina.');
             },
           });
         }
@@ -90,7 +92,7 @@ export class WorkshopComponent implements OnInit {
 
     dialogRef.closed.subscribe((result) => {
       if (result) {
-        alert('Sessão criada com sucesso!');
+        this.notification.success('Sessão criada com sucesso!');
         this.loadWorkshops();
       }
     });

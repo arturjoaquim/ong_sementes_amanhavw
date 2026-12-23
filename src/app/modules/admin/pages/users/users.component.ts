@@ -12,7 +12,7 @@ import {
   Mail,
   X,
 } from 'lucide-angular';
-import { MessageService } from 'primeng/api';
+import { ConfirmationService, MessageService } from 'primeng/api';
 import { tap, catchError, EMPTY } from 'rxjs';
 import { AuthService } from '../../../../core/services/auth.service';
 import { ROLES } from '../../../../core/constants/roles';
@@ -48,6 +48,7 @@ export class UsersComponent implements OnInit {
   private userService = inject(UserManagementService);
   private accessGroupService = inject(AccessGroupService);
   private messageService = inject(MessageService);
+  private confirmationService = inject(ConfirmationService, { optional: true });
   private authService = inject(AuthService);
 
   icons = {
@@ -349,5 +350,39 @@ export class UsersComponent implements OnInit {
         });
       },
     });
+  }
+
+  sendNewPassword(user: SystemUser): void {
+    const executeReset = () => {
+      this.userService.resetPasswordByAdmin(user.id).subscribe({
+        next: (res) => {
+          this.messageService.add({
+            severity: 'success',
+            summary: 'Sucesso',
+            detail: res?.message || `Nova senha enviada por e-mail para ${user.username}.`,
+          });
+        },
+        error: (err) => {
+          this.messageService.add({
+            severity: 'error',
+            summary: 'Erro',
+            detail: err?.error?.message || 'Não foi possível enviar a nova senha por e-mail.',
+          });
+        },
+      });
+    };
+
+    if (this.confirmationService) {
+      this.confirmationService.confirm({
+        header: 'Enviar nova senha',
+        message: `Gerar uma nova senha aleatória e enviar por e-mail para o usuário "${user.username}"?`,
+        acceptLabel: 'Enviar',
+        rejectLabel: 'Cancelar',
+        accept: executeReset,
+      });
+      return;
+    }
+
+    executeReset();
   }
 }

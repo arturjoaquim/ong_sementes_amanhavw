@@ -72,6 +72,12 @@ import { ButtonDirective } from '../../../../shared/directives/button.directive'
               }
             </button>
           </div>
+
+          <div class="text-center">
+            <p class="text-xs text-gray-500">
+              Esqueceu a senha? Solicite uma nova ao administrador.
+            </p>
+          </div>
         </form>
       </div>
     </div>

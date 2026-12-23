@@ -18,6 +18,7 @@ import { ROLES } from '../../../../core/constants/roles';
 import { SectionHeaderComponent } from '../student-detail-dialog/section-header.component';
 import { DynamicFormDialogComponent, DynamicFormDialogData } from '../../../../shared/components/dynamic-form-dialog/dynamic-form-dialog.component';
 import { UpdateEmployeeDTO } from '../../types/dtos/update-employee.dto';
+import { NotificationService } from '../../../../shared/services/notification.service';
 
 @Component({
   selector: 'app-employee-detail-dialog',
@@ -35,6 +36,7 @@ import { UpdateEmployeeDTO } from '../../types/dtos/update-employee.dto';
   ],
 })
 export class EmployeeDetailDialogComponent {
+  private readonly notification = inject(NotificationService);
   data = inject<{ employee: EmployeeResponseDTO }>(DIALOG_DATA);
   dialogRef = inject<DialogRef<boolean>>(DialogRef);
   private dialog = inject(Dialog);
@@ -181,11 +183,11 @@ export class EmployeeDetailDialogComponent {
           this.employeeService.updateEmployee(this.employee().id, updateDto).subscribe({
               next: (updatedEmployee) => {
                   this.employee.set(updatedEmployee); // Atualiza localmente com o retorno do backend
-                  alert('Dados atualizados com sucesso!');
+                  this.notification.success('Dados atualizados com sucesso!');
               },
               error: (err) => {
                   console.error('Erro ao atualizar funcionário', err);
-                  alert('Erro ao atualizar dados.');
+                  this.notification.error('Erro ao atualizar dados.');
               }
           });
         }

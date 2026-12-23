@@ -19,6 +19,7 @@ import { WorkshopSessionFormDialogComponent } from '../workshop-session-form-dia
 import { WorkshopPresenceDialogComponent } from '../workshop-presence-dialog/workshop-presence-dialog.component';
 import { WorkshopEnrollmentDialogComponent } from '../workshop-enrollment-dialog/workshop-enrollment-dialog.component';
 import { downloadSessionAttendanceList } from '../../utils/attendance-list.util';
+import { NotificationService } from '../../../../shared/services/notification.service';
 
 @Component({
   selector: 'app-workshop-detail-dialog',
@@ -38,6 +39,7 @@ import { downloadSessionAttendanceList } from '../../utils/attendance-list.util'
   ],
 })
 export class WorkshopDetailDialogComponent {
+  private readonly notification = inject(NotificationService);
   data = inject(DIALOG_DATA);
   dialogRef = inject<DialogRef>(DialogRef);
   private dialog = inject(Dialog);
@@ -98,11 +100,11 @@ export class WorkshopDetailDialogComponent {
         console.log(updatedWorkshop);
         this.workshopService.updateWorkshop(updatedWorkshop).subscribe({
           next: () => {
-            alert('Informações atualizadas com sucesso!');
+            this.notification.success('Informações atualizadas com sucesso!');
             this.reloadWorkshop();
           },
           error: () => {
-            alert('Erro ao atualizar informações.');
+            this.notification.error('Erro ao atualizar informações.');
           }
         }
         );
@@ -141,13 +143,13 @@ export class WorkshopDetailDialogComponent {
   }
 
   downloadAttendanceList(session: WorkshopSession) {
-    downloadSessionAttendanceList(this.workshopService, session);
+    downloadSessionAttendanceList(this.workshopService, session, (msg) => this.notification.error(msg));
   }
 
   deleteSession(sessionId: number) {
       if (confirm('Tem certeza que deseja excluir esta sessão?')) {
           console.log('Delete session not implemented yet', sessionId);
-          alert('Exclusão de sessão não implementada no backend ainda.');
+          this.notification.error('Exclusão de sessão não implementada no backend ainda.');
       }
   }
 
@@ -173,12 +175,12 @@ export class WorkshopDetailDialogComponent {
       if (confirm('Tem certeza que deseja remover a matrícula deste aluno?')) {
           this.workshopService.unenrollStudent(this.workshop().id, studentId).subscribe({
               next: () => {
-                  alert('Matrícula removida com sucesso!');
+                  this.notification.success('Matrícula removida com sucesso!');
                   this.reloadWorkshop();
               },
               error: (err) => {
                   console.error('Erro ao remover matrícula', err);
-                  alert('Erro ao remover matrícula.');
+                  this.notification.error('Erro ao remover matrícula.');
               }
           });
       }
@@ -198,12 +200,12 @@ export class WorkshopDetailDialogComponent {
           if (result) {
               this.workshopService.updateSessionPresences(session.id, result).subscribe({
                   next: () => {
-                      alert('Presenças atualizadas com sucesso!');
+                      this.notification.success('Presenças atualizadas com sucesso!');
                       this.reloadWorkshop();
                   },
                   error: (err) => {
                       console.error('Erro ao atualizar presenças', err);
-                      alert('Erro ao atualizar presenças.');
+                      this.notification.error('Erro ao atualizar presenças.');
                   }
               });
           }

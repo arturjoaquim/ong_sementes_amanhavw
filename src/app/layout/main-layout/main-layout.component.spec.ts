@@ -8,11 +8,13 @@ import { AuthService, User } from '../../core/services/auth.service';
 
 describe('MainLayoutComponent', () => {
   let logoutSpy: jasmine.Spy;
+  let changePasswordSpy: jasmine.Spy;
   let currentUserSignal: ReturnType<typeof signal<User | null>>;
   let router: Router;
 
   beforeEach(async () => {
     logoutSpy = jasmine.createSpy('logout').and.returnValue(of(void 0));
+    changePasswordSpy = jasmine.createSpy('changePassword').and.returnValue(of({ message: 'ok' }));
     currentUserSignal = signal<User | null>({
       id: 1,
       username: 'admin',
@@ -31,6 +33,7 @@ describe('MainLayoutComponent', () => {
           useValue: {
             getUser: () => currentUserSignal(),
             logout: logoutSpy,
+            changePassword: changePasswordSpy,
             hasAnyRole: () => true,
             hasRole: () => true,
           },
@@ -57,11 +60,44 @@ describe('MainLayoutComponent', () => {
     const fixture = TestBed.createComponent(MainLayoutComponent);
     fixture.detectChanges();
 
-    const button = fixture.nativeElement.querySelector('header button') as HTMLButtonElement;
-    button.click();
+    const buttons = Array.from(
+      fixture.nativeElement.querySelectorAll('header button') as NodeListOf<HTMLButtonElement>,
+    );
+    const logoutButton = buttons.find((b) => b.textContent?.includes('Sair'))!;
+    logoutButton.click();
 
     expect(logoutSpy).toHaveBeenCalledTimes(1);
     expect(router.navigate).toHaveBeenCalledWith(['/login']);
+  });
+
+  it('deve alternar o menu responsivo ao clicar no botão de menu', () => {
+    const fixture = TestBed.createComponent(MainLayoutComponent);
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.isMobileMenuOpen()).toBeFalse();
+    const menuButton = fixture.nativeElement.querySelector(
+      'button[aria-label="Abrir menu"]',
+    ) as HTMLButtonElement;
+    menuButton.click();
+    expect(fixture.componentInstance.isMobileMenuOpen()).toBeTrue();
+
+    fixture.componentInstance.closeMobileMenu();
+    expect(fixture.componentInstance.isMobileMenuOpen()).toBeFalse();
+  });
+
+  it('deve chamar AuthService.changePassword ao enviar alteração de senha válida', () => {
+    const fixture = TestBed.createComponent(MainLayoutComponent);
+    fixture.detectChanges();
+
+    fixture.componentInstance.openChangePasswordModal();
+    fixture.componentInstance.changePasswordForm.setValue({
+      currentPassword: 'OldPassword1',
+      newPassword: 'NewPassword2',
+      confirmPassword: 'NewPassword2',
+    });
+    fixture.componentInstance.onSubmitChangePassword();
+
+    expect(changePasswordSpy).toHaveBeenCalledWith('OldPassword1', 'NewPassword2');
   });
 
   it('deve redirecionar para /login mesmo se o logout falhar no servidor', () => {

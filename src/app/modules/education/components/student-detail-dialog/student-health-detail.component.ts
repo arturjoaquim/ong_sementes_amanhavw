@@ -25,6 +25,7 @@ import { AuthService } from '../../../../core/services/auth.service';
 import { ROLES } from '../../../../core/constants/roles';
 import { PaginationComponent } from '../../../../shared/components/pagination/pagination.component';
 import { createPaginationState } from '../../../../shared/utils/pagination-state';
+import { NotificationService } from '../../../../shared/services/notification.service';
 
 @Component({
   selector: 'app-student-health-detail',
@@ -43,6 +44,7 @@ import { createPaginationState } from '../../../../shared/utils/pagination-state
   templateUrl: './student-health-detail.component.html',
 })
 export class StudentHealthDetailComponent {
+  private readonly notification = inject(NotificationService);
   @Input({ required: true }) student!: WritableSignal<Student>;
   private dialog = inject(Dialog);
   private studentService = inject(StudentService);
@@ -111,12 +113,12 @@ export class StudentHealthDetailComponent {
         if (result) {
             this.studentHealthService.addMedication(this.student().id, result).subscribe({
                 next: () => {
-                    alert('Medicamento adicionado com sucesso!');
+                    this.notification.success('Medicamento adicionado com sucesso!');
                     this.medicationsPagination.reload();
                 },
                 error: (err) => {
                     console.error('Erro ao adicionar medicamento', err);
-                    alert('Erro ao adicionar medicamento.');
+                    this.notification.error('Erro ao adicionar medicamento.');
                 }
             });
         }
@@ -157,12 +159,12 @@ export class StudentHealthDetailComponent {
         if (result) {
             this.studentHealthService.addTreatment(this.student().id, result).subscribe({
                 next: () => {
-                    alert('Tratamento adicionado com sucesso!');
+                    this.notification.success('Tratamento adicionado com sucesso!');
                     this.treatmentsPagination.reload();
                 },
                 error: (err) => {
                     console.error('Erro ao adicionar tratamento', err);
-                    alert('Erro ao adicionar tratamento.');
+                    this.notification.error('Erro ao adicionar tratamento.');
                 }
             });
         }
@@ -186,12 +188,12 @@ export class StudentHealthDetailComponent {
         if (result) {
             this.studentHealthService.updateMedication(this.student().id, medication.id, result).subscribe({
                 next: () => {
-                    alert('Medicamento atualizado com sucesso!');
+                    this.notification.success('Medicamento atualizado com sucesso!');
                     this.medicationsPagination.reload();
                 },
                 error: (err) => {
                     console.error('Erro ao atualizar medicamento', err);
-                    alert('Erro ao atualizar medicamento.');
+                    this.notification.error('Erro ao atualizar medicamento.');
                 }
             });
         }
@@ -202,12 +204,12 @@ export class StudentHealthDetailComponent {
     if (confirm('Tem certeza que deseja remover este medicamento?')) {
         this.studentHealthService.removeMedication(this.student().id, medicationId).subscribe({
             next: () => {
-                alert('Medicamento removido com sucesso!');
+                this.notification.success('Medicamento removido com sucesso!');
                 this.medicationsPagination.reload();
             },
             error: (err) => {
                 console.error('Erro ao remover medicamento', err);
-                alert('Erro ao remover medicamento.');
+                this.notification.error('Erro ao remover medicamento.');
             }
         });
     }
@@ -253,12 +255,12 @@ export class StudentHealthDetailComponent {
         if (result) {
             this.studentHealthService.updateTreatment(this.student().id, treatment.id, result).subscribe({
                 next: () => {
-                    alert('Tratamento atualizado com sucesso!');
+                    this.notification.success('Tratamento atualizado com sucesso!');
                     this.treatmentsPagination.reload();
                 },
                 error: (err) => {
                     console.error('Erro ao atualizar tratamento', err);
-                    alert('Erro ao atualizar tratamento.');
+                    this.notification.error('Erro ao atualizar tratamento.');
                 }
             });
         }
@@ -269,12 +271,12 @@ export class StudentHealthDetailComponent {
     if (confirm('Tem certeza que deseja remover este tratamento?')) {
         this.studentHealthService.removeTreatment(this.student().id, treatmentId).subscribe({
             next: () => {
-                alert('Tratamento removido com sucesso!');
+                this.notification.success('Tratamento removido com sucesso!');
                 this.treatmentsPagination.reload();
             },
             error: (err) => {
                 console.error('Erro ao remover tratamento', err);
-                alert('Erro ao remover tratamento.');
+                this.notification.error('Erro ao remover tratamento.');
             }
         });
     }
@@ -334,12 +336,12 @@ export class StudentHealthDetailComponent {
           this.studentService.updateStudent(updatedStudent).subscribe({
               next: () => {
                   console.log('Estudante atualizado com sucesso');
-                  alert('Dados atualizados com sucesso!');
+                  this.notification.success('Dados atualizados com sucesso!');
                   this.student.set(updatedStudent);
               },
               error: (err) => {
                   console.error('Erro ao atualizar estudante', err);
-                  alert('Erro ao atualizar dados. Tente novamente.');
+                  this.notification.error('Erro ao atualizar dados. Tente novamente.');
               }
           });
         }

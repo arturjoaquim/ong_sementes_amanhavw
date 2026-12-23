@@ -142,4 +142,12 @@ export class AuthService {
         }),
       );
   }
+
+  changePassword(currentPassword: string, newPassword: string): Observable<{ message: string }> {
+    return this.http.post<{ message: string }>(
+      `${this.authUrl}/change-password`,
+      { currentPassword, newPassword },
+      { withCredentials: true },
+    );
+  }
 }
