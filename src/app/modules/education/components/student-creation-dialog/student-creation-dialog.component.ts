@@ -42,6 +42,7 @@ import {
   phoneValidator,
 } from '../../../../shared/utils/brazilian-masks.util';
 import { parseApiError } from '../../../../shared/utils/http-error.util';
+import { NotificationService } from '../../../../shared/services/notification.service';
 
 @Component({
   selector: 'app-student-form-dialog',
@@ -60,6 +61,7 @@ import { parseApiError } from '../../../../shared/utils/http-error.util';
   ],
 })
 export class StudentCreationDialogComponent implements OnInit {
+  private readonly notification = inject(NotificationService);
   data = inject(DIALOG_DATA);
   dialogRef = inject<DialogRef<boolean | Student>>(DialogRef<boolean | Student>);
   private dialog = inject(Dialog);
@@ -424,7 +426,7 @@ export class StudentCreationDialogComponent implements OnInit {
       })
     ).subscribe({
       next: () => {
-          alert('Estudante criado com sucesso!');
+          this.notification.success('Estudante criado com sucesso!');
           this.dialogRef.close(true);
       },
       error: (err) => {

@@ -29,7 +29,8 @@ export function extractApiErrorMessage(err: any, fallback: string): string {
  */
 export function downloadSessionAttendanceList(
   workshopService: WorkshopService,
-  session: WorkshopSession
+  session: WorkshopSession,
+  onError?: (message: string) => void
 ): void {
   const link = session.attendanceListLink;
   if (!link) {
@@ -55,7 +56,7 @@ export function downloadSessionAttendanceList(
     },
     error: (err) => {
       console.error('Erro ao baixar lista de presença', err);
-      alert(extractApiErrorMessage(err, 'Erro ao baixar lista de presença.'));
+      onError?.(extractApiErrorMessage(err, 'Erro ao baixar lista de presença.'));
     },
   });
 }

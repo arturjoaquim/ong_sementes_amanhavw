@@ -23,6 +23,7 @@ import { catchError, debounceTime, distinctUntilChanged, finalize, map, switchMa
 import { StudentPreview } from '../../types/student-preview.type';
 import { Download, FileText, LucideAngularModule, Trash2, Upload, X } from 'lucide-angular';
 import { downloadSessionAttendanceList, extractApiErrorMessage } from '../../utils/attendance-list.util';
+import { NotificationService } from '../../../../shared/services/notification.service';
 
 const MAX_ATTENDANCE_FILE_SIZE_BYTES = 10 * 1024 * 1024; // 10MB
 const ALLOWED_ATTENDANCE_MIME_TYPES = ['application/pdf', 'image/jpeg', 'image/png'];
@@ -48,6 +49,7 @@ type SelectedStudent = Pick<StudentPreview, 'id' | 'name'>;
   ],
 })
 export class WorkshopSessionFormDialogComponent implements OnInit {
+  private readonly notification = inject(NotificationService);
   data = inject<{ workshopId?: number; session?: WorkshopSession }>(DIALOG_DATA);
   dialogRef = inject<DialogRef<boolean>>(DialogRef);
   private workshopService = inject(WorkshopService);
@@ -228,7 +230,7 @@ export class WorkshopSessionFormDialogComponent implements OnInit {
 
   downloadExistingAttendanceList() {
     if (this.data?.session) {
-      downloadSessionAttendanceList(this.workshopService, this.data.session);
+      downloadSessionAttendanceList(this.workshopService, this.data.session, (msg) => this.notification.error(msg));
     }
   }
 
@@ -263,14 +265,14 @@ export class WorkshopSessionFormDialogComponent implements OnInit {
           },
           error: (err) => {
             console.error('Erro ao atualizar sessão', err);
-            alert(extractApiErrorMessage(err, 'Erro ao atualizar sessão.'));
+            this.notification.error(extractApiErrorMessage(err, 'Erro ao atualizar sessão.'));
           },
         });
       return;
     }
 
     if (!this.currentEducatorId) {
-      alert('Não foi possível identificar o educador logado.');
+      this.notification.error('Não foi possível identificar o educador logado.');
       return;
     }
 
@@ -298,7 +300,7 @@ export class WorkshopSessionFormDialogComponent implements OnInit {
         },
         error: (err) => {
           console.error('Erro ao criar sessão', err);
-          alert(extractApiErrorMessage(err, 'Erro ao criar sessão.'));
+          this.notification.error(extractApiErrorMessage(err, 'Erro ao criar sessão.'));
         },
       });
   }

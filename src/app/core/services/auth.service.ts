@@ -142,4 +142,26 @@ export class AuthService {
         }),
       );
   }
+
+  forgotPassword(loginOrEmail: string): Observable<{ message: string }> {
+    return this.http.post<{ message: string }>(
+      `${this.authUrl}/forgot-password`,
+      { loginOrEmail },
+    );
+  }
+
+  resetPassword(token: string, newPassword: string): Observable<{ message: string }> {
+    return this.http.post<{ message: string }>(
+      `${this.authUrl}/reset-password`,
+      { token, newPassword },
+    );
+  }
+
+  changePassword(currentPassword: string, newPassword: string): Observable<{ message: string }> {
+    return this.http.post<{ message: string }>(
+      `${this.authUrl}/change-password`,
+      { currentPassword, newPassword },
+      { withCredentials: true },
+    );
+  }
 }

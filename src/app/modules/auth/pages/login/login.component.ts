@@ -1,7 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../../core/services/auth.service';
 import { LucideAngularModule, LogIn } from 'lucide-angular';
 import { ButtonDirective } from '../../../../shared/directives/button.directive';
@@ -9,7 +9,7 @@ import { ButtonDirective } from '../../../../shared/directives/button.directive'
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, LucideAngularModule, ButtonDirective],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink, LucideAngularModule, ButtonDirective],
   template: `
     <div class="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
       <div class="max-w-md w-full space-y-8 bg-white p-8 rounded-xl shadow-lg">
@@ -71,6 +71,15 @@ import { ButtonDirective } from '../../../../shared/directives/button.directive'
                 Entrar
               }
             </button>
+          </div>
+
+          <div class="text-center">
+            <a
+              routerLink="/forgot-password"
+              class="text-sm font-medium text-green-700 hover:text-green-800"
+            >
+              Esqueci minha senha
+            </a>
           </div>
         </form>
       </div>

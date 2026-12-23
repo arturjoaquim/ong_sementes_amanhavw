@@ -1,5 +1,9 @@
-<div class="w-64 h-screen bg-white border-r border-gray-200 fixed left-0 top-0 flex flex-col">
-  <div class="p-6 border-b border-gray-200">
+<aside
+  class="w-64 h-screen bg-white border-r border-gray-200 fixed left-0 top-0 z-40 flex flex-col transition-transform duration-200 ease-in-out lg:translate-x-0"
+  [class.-translate-x-full]="!isOpen()"
+  [class.translate-x-0]="isOpen()"
+>
+  <div class="p-6 border-b border-gray-200 flex items-center justify-between gap-2">
     <div class="flex items-center gap-3">
       <div
         class="w-10 h-10 bg-gradient-to-br from-green-300 to-green-400 rounded-lg flex items-center justify-center"
@@ -11,13 +15,22 @@
         <p class="text-xs text-gray-500">Sementes do Amanhã</p>
       </div>
     </div>
+    <button
+      type="button"
+      class="lg:hidden p-1.5 rounded-lg text-gray-500 hover:bg-gray-100 hover:text-gray-900"
+      aria-label="Fechar menu"
+      (click)="closeMenu.emit()"
+    >
+      <lucide-icon [img]="closeIcon" [size]="18" />
+    </button>
   </div>
 
-  <nav class="flex-1 p-4 space-y-1">
+  <nav class="flex-1 p-4 space-y-1 overflow-y-auto">
     @for (menuItem of menuItems(); track menuItem.id) {
       <a
         [routerLink]="menuItem.route"
         routerLinkActive="bg-green-50 text-green-700"
+        (click)="closeMenu.emit()"
         class="w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-all text-gray-600 hover:bg-gray-50 hover:text-gray-900"
       >
         <lucide-icon [img]="menuItem.icon" size="20" strokeWidth="1.5" />
@@ -32,4 +45,4 @@
       <p class="text-sm text-gray-900 mt-1">Entre em contato com o suporte</p>
     </div>
   </div>
-</div>
+</aside>

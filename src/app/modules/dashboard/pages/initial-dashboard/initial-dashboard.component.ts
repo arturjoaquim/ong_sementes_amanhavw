@@ -14,6 +14,7 @@ import { StudentCreationDialogComponent } from '../../../education/components/st
 import { WorkshopFormDialogComponent } from '../../../education/components/workshop-form-dialog/workshop-form-dialog.component';
 import { WorkshopService } from '../../../education/services/workshop.service';
 import { Workshop } from '../../../education/types/workshop.type';
+import { NotificationService } from '../../../../shared/services/notification.service';
 
 @Component({
   selector: 'app-initial-dashboard',
@@ -22,6 +23,7 @@ import { Workshop } from '../../../education/types/workshop.type';
   imports: [CommonModule, StatCardComponent, LucideAngularModule],
 })
 export class InitialDashboardComponent implements OnInit {
+  private readonly notification = inject(NotificationService);
   private dashboardService = inject(DashboardService);
   private dialog = inject(Dialog);
   private workshopService = inject(WorkshopService);
@@ -106,12 +108,12 @@ export class InitialDashboardComponent implements OnInit {
       if (result) {
           this.workshopService.createWorkshop(result).subscribe({
               next: () => {
-                  alert('Oficina criada com sucesso!');
+                  this.notification.success('Oficina criada com sucesso!');
                   this.loadDashboardData(); // Recarrega dashboard
               },
               error: (err) => {
                   console.error('Erro ao criar oficina', err);
-                  alert('Erro ao criar oficina.');
+                  this.notification.error('Erro ao criar oficina.');
               }
           });
       }

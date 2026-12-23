@@ -20,6 +20,7 @@ describe('StudentListComponent', () => {
         {
           id: 1,
           name: 'Isaac Oliveira',
+          avatar: '',
           age: 12,
           grade: '6º Ano',
           guardian: 'Célia',

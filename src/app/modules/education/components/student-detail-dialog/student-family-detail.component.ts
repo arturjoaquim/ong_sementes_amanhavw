@@ -44,6 +44,7 @@ import { IndividualPersonDTO } from '../../../../shared/types/dtos/individual-pe
 import { createPaginationState } from '../../../../shared/utils/pagination-state';
 import { AuthService } from '../../../../core/services/auth.service';
 import { ROLES } from '../../../../core/constants/roles';
+import { NotificationService } from '../../../../shared/services/notification.service';
 
 @Component({
   selector: 'app-student-family-detail',
@@ -64,6 +65,7 @@ import { ROLES } from '../../../../core/constants/roles';
   templateUrl: './student-family-detail.component.html',
 })
 export class StudentFamilyDetailComponent {
+  private readonly notification = inject(NotificationService);
   @Input({ required: true }) student!: WritableSignal<Student>;
   private dialog = inject(Dialog);
   private studentService = inject(StudentService);
@@ -201,12 +203,12 @@ export class StudentFamilyDetailComponent {
 
           this.studentService.updateStudent(updatedStudent).subscribe({
               next: () => {
-                  alert('Dados atualizados com sucesso!');
+                  this.notification.success('Dados atualizados com sucesso!');
                   this.student.set(updatedStudent);
               },
               error: (err) => {
                   console.error('Erro ao atualizar', err);
-                  alert('Erro ao atualizar dados.');
+                  this.notification.error('Erro ao atualizar dados.');
               }
           });
         }
@@ -266,18 +268,18 @@ export class StudentFamilyDetailComponent {
 
                     this.studentGuardianService.addGuardian(this.student().id, createdGuardian.id, result.kinshipDegreeId).subscribe({
                         next: () => {
-                            alert('Responsável adicionado com sucesso!');
+                            this.notification.success('Responsável adicionado com sucesso!');
                             this.studentService.getStudentDetailsById(this.student().id).subscribe(s => this.student.set(s));
                         },
                         error: (err) => {
                             console.error('Erro ao vincular responsável', err);
-                            alert('Erro ao vincular responsável.');
+                            this.notification.error('Erro ao vincular responsável.');
                         }
                     });
                 },
                 error: (err) => {
                     console.error('Erro ao criar responsável', err);
-                    alert('Erro ao criar responsável.');
+                    this.notification.error('Erro ao criar responsável.');
                 }
             });
         }
@@ -356,12 +358,12 @@ export class StudentFamilyDetailComponent {
 
             forkJoin(observables).subscribe({
                 next: () => {
-                    alert('Responsável atualizado com sucesso!');
+                    this.notification.success('Responsável atualizado com sucesso!');
                     this.studentService.getStudentDetailsById(this.student().id).subscribe(s => this.student.set(s));
                 },
                 error: (err) => {
                     console.error('Erro ao atualizar responsável', err);
-                    alert('Erro ao atualizar responsável.');
+                    this.notification.error('Erro ao atualizar responsável.');
                 }
             });
         }
@@ -372,12 +374,12 @@ export class StudentFamilyDetailComponent {
     if (confirm('Tem certeza que deseja remover este responsável?')) {
         this.studentGuardianService.removeGuardian(this.student().id, guardianId).subscribe({
             next: () => {
-                alert('Responsável removido com sucesso!');
+                this.notification.success('Responsável removido com sucesso!');
                 this.studentService.getStudentDetailsById(this.student().id).subscribe(s => this.student.set(s));
             },
             error: (err) => {
                 console.error('Erro ao remover responsável', err);
-                alert('Erro ao remover responsável.');
+                this.notification.error('Erro ao remover responsável.');
             }
         });
     }
@@ -412,18 +414,18 @@ export class StudentFamilyDetailComponent {
         if (result) {
             const familyId = this.family?.id;
             if (!familyId) {
-                alert('Família não encontrada para adicionar membro.');
+                this.notification.error('Família não encontrada para adicionar membro.');
                 return;
             }
 
             this.familyMemberService.addMember(familyId, result).subscribe({
                 next: () => {
-                    alert('Membro adicionado com sucesso!');
+                    this.notification.success('Membro adicionado com sucesso!');
                     this.familyMembersPagination.reload();
                 },
                 error: (err) => {
                     console.error('Erro ao adicionar membro', err);
-                    alert('Erro ao adicionar membro.');
+                    this.notification.error('Erro ao adicionar membro.');
                 }
             });
         }
@@ -464,12 +466,12 @@ export class StudentFamilyDetailComponent {
 
             this.familyMemberService.updateMember(familyId, Number(familyMember.id), result).subscribe({
                 next: () => {
-                    alert('Membro atualizado com sucesso!');
+                    this.notification.success('Membro atualizado com sucesso!');
                     this.familyMembersPagination.reload();
                 },
                 error: (err) => {
                     console.error('Erro ao atualizar membro', err);
-                    alert('Erro ao atualizar membro.');
+                    this.notification.error('Erro ao atualizar membro.');
                 }
             });
         }
@@ -483,12 +485,12 @@ export class StudentFamilyDetailComponent {
 
         this.familyMemberService.removeMember(familyId, Number(familyMember.id)).subscribe({
             next: () => {
-                alert('Membro removido com sucesso!');
+                this.notification.success('Membro removido com sucesso!');
                 this.familyMembersPagination.reload();
             },
             error: (err) => {
                 console.error('Erro ao remover membro', err);
-                alert('Erro ao remover membro.');
+                this.notification.error('Erro ao remover membro.');
             }
         });
     }

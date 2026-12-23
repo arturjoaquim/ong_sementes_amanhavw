@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, input, output } from '@angular/core';
 import {
   LayoutDashboard,
   Users,
@@ -6,6 +6,7 @@ import {
   Briefcase,
   FileText,
   Shield,
+  X,
   LucideAngularModule,
 } from 'lucide-angular';
 import { RouterModule } from '@angular/router';
@@ -21,6 +22,10 @@ import { ROLES } from '../../../core/constants/roles';
 })
 export class SidebarComponent {
   private authService = inject(AuthService);
+
+  readonly isOpen = input<boolean>(false);
+  readonly closeMenu = output<void>();
+  readonly closeIcon = X;
 
   private readonly allMenuItems = [
     { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard, route: '/dashboard', requiredRoles: [ROLES.VISUALIZAR_DASHBOARD] },

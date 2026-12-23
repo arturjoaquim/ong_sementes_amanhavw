@@ -19,6 +19,7 @@ import { createPaginationState } from '../../../../shared/utils/pagination-state
 import { downloadSessionAttendanceList } from '../../utils/attendance-list.util';
 import { AuthService } from '../../../../core/services/auth.service';
 import { ROLES } from '../../../../core/constants/roles';
+import { NotificationService } from '../../../../shared/services/notification.service';
 
 @Component({
   selector: 'app-workshop-detail',
@@ -37,6 +38,7 @@ import { ROLES } from '../../../../core/constants/roles';
   templateUrl: './workshop-detail.component.html',
 })
 export class WorkshopDetailComponent implements OnInit {
+  private readonly notification = inject(NotificationService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private dialog = inject(Dialog);
@@ -193,11 +195,11 @@ export class WorkshopDetailComponent implements OnInit {
         const updatedWorkshop = { ...w, ...result };
         this.workshopService.updateWorkshop(updatedWorkshop).subscribe({
           next: () => {
-            alert('Informações atualizadas com sucesso!');
+            this.notification.success('Informações atualizadas com sucesso!');
             this.reloadWorkshop();
           },
           error: () => {
-            alert('Erro ao atualizar informações.');
+            this.notification.error('Erro ao atualizar informações.');
           },
         });
         this.workshop.set(updatedWorkshop);
@@ -240,7 +242,7 @@ export class WorkshopDetailComponent implements OnInit {
   }
 
   downloadAttendanceList(session: WorkshopSession): void {
-    downloadSessionAttendanceList(this.workshopService, session);
+    downloadSessionAttendanceList(this.workshopService, session, (msg) => this.notification.error(msg));
   }
 
   deleteSession(sessionId: number): void {
@@ -250,7 +252,7 @@ export class WorkshopDetailComponent implements OnInit {
           this.sessionsPagination.loadPage(this.sessionsPagination.page());
         },
         error: () => {
-          alert('Erro ao inativar sessão.');
+          this.notification.error('Erro ao inativar sessão.');
         },
       });
     }
@@ -283,12 +285,12 @@ export class WorkshopDetailComponent implements OnInit {
     if (confirm('Tem certeza que deseja remover a matrícula deste aluno?')) {
       this.workshopService.unenrollStudent(w.id, studentId).subscribe({
         next: () => {
-          alert('Matrícula removida com sucesso!');
+          this.notification.success('Matrícula removida com sucesso!');
           this.reloadWorkshop();
         },
         error: (err) => {
           console.error('Erro ao remover matrícula', err);
-          alert('Erro ao remover matrícula.');
+          this.notification.error('Erro ao remover matrícula.');
         },
       });
     }
@@ -311,12 +313,12 @@ export class WorkshopDetailComponent implements OnInit {
       if (result) {
         this.workshopService.updateSessionPresences(session.id, result).subscribe({
           next: () => {
-            alert('Presenças atualizadas com sucesso!');
+            this.notification.success('Presenças atualizadas com sucesso!');
             this.reloadWorkshop();
           },
           error: (err) => {
             console.error('Erro ao atualizar presenças', err);
-            alert('Erro ao atualizar presenças.');
+            this.notification.error('Erro ao atualizar presenças.');
           },
         });
       }

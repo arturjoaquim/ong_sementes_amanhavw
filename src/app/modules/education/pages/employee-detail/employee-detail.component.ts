@@ -16,6 +16,7 @@ import { UserManagementService } from '../../../admin/services/user-management.s
 import { SystemUser } from '../../../admin/types/user-management.type';
 import { AuthService } from '../../../../core/services/auth.service';
 import { ROLES } from '../../../../core/constants/roles';
+import { NotificationService } from '../../../../shared/services/notification.service';
 
 @Component({
   selector: 'app-employee-detail',
@@ -32,6 +33,7 @@ import { ROLES } from '../../../../core/constants/roles';
   templateUrl: './employee-detail.component.html',
 })
 export class EmployeeDetailComponent implements OnInit {
+  private readonly notification = inject(NotificationService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private dialog = inject(Dialog);
@@ -238,11 +240,11 @@ export class EmployeeDetailComponent implements OnInit {
           this.employeeService.updateEmployee(emp.id, updateDto).subscribe({
             next: (updatedEmployee) => {
               this.employee.set(updatedEmployee);
-              alert('Dados atualizados com sucesso!');
+              this.notification.success('Dados atualizados com sucesso!');
             },
             error: (err) => {
               console.error('Erro ao atualizar funcionário', err);
-              alert('Erro ao atualizar dados.');
+              this.notification.error('Erro ao atualizar dados.');
             },
           });
         }
