@@ -17,6 +17,9 @@ import {
 import { ButtonDirective } from '../../../../shared/directives/button.directive';
 import { EmployeeService } from '../../services/employee.service';
 import { UserManagementService } from '../../../admin/services/user-management.service';
+import { LookupService } from '../../../../shared/services/lookup.service';
+import { LookupDTO } from '../../../../shared/types/lookup.dto';
+import { LookupTypeEnum } from '../../../../shared/utils/lookup-type.enum';
 import { SystemUser } from '../../../admin/types/user-management.type';
 import { NgSelectComponent } from '@ng-select/ng-select';
 import { CommonModule } from '@angular/common';
@@ -68,6 +71,8 @@ export class EmployeeCreationDialogComponent implements OnInit {
   raceOptions!: RaceType[];
   naturalnessOptions!: NaturalnessType[];
   usersOptions: SystemUser[] = [];
+  ufOptions = signal<LookupDTO[]>([]);
+  private readonly lookupService = inject(LookupService);
 
   tabs: Tab[] = [
     { id: 'personal', label: 'Dados Pessoais' },
@@ -100,7 +105,7 @@ export class EmployeeCreationDialogComponent implements OnInit {
       complement: new FormControl(''),
       neighborhood: new FormControl('', [Validators.required]),
       city: new FormControl('', [Validators.required]),
-      state: new FormControl('', [Validators.required]),
+      state: new FormControl<number | null>(null, [Validators.required]),
     }),
     contact: new FormGroup({
       email: new FormControl('', [Validators.email]),
@@ -135,6 +140,11 @@ export class EmployeeCreationDialogComponent implements OnInit {
     this.sexOptions = Object.values(SexMap);
     this.raceOptions = Object.values(RaceTypeMap);
     this.naturalnessOptions = Object.values(NaturalnessTypeMap);
+
+    this.lookupService.getLookupAsList(LookupTypeEnum.UF).subscribe({
+      next: (ufs) => this.ufOptions.set(ufs),
+      error: () => this.ufOptions.set([]),
+    });
 
     this.userService.getAll(0, 100).subscribe({
       next: (res) => {
@@ -294,7 +304,7 @@ export class EmployeeCreationDialogComponent implements OnInit {
           complement: formValue.address.complement || '',
           neighborhood: formValue.address.neighborhood || '',
           city: formValue.address.city || '',
-          uf: formValue.address.state || '',
+          ufId: formValue.address.state ?? null,
           cep: formValue.address.zipCode || '',
         },
         contact: {

@@ -5,6 +5,7 @@ import { of, throwError } from 'rxjs';
 import { EmployeeCreationDialogComponent } from './employee-creation-dialog.component';
 import { EmployeeService } from '../../services/employee.service';
 import { UserManagementService } from '../../../admin/services/user-management.service';
+import { LookupService } from '../../../../shared/services/lookup.service';
 
 describe('EmployeeCreationDialogComponent', () => {
   let component: EmployeeCreationDialogComponent;
@@ -39,6 +40,14 @@ describe('EmployeeCreationDialogComponent', () => {
         provideZonelessChangeDetection(),
         { provide: EmployeeService, useValue: mockEmployeeService },
         { provide: UserManagementService, useValue: mockUserService },
+        {
+          provide: LookupService,
+          useValue: {
+            getLookupAsList: jasmine
+              .createSpy('getLookupAsList')
+              .and.returnValue(of([{ id: 25, name: 'São Paulo', description: 'SP' }])),
+          },
+        },
         { provide: DialogRef, useValue: mockDialogRef },
       ],
     }).compileComponents();
@@ -86,7 +95,7 @@ describe('EmployeeCreationDialogComponent', () => {
         complement: '',
         neighborhood: 'Sé',
         city: 'São Paulo',
-        state: 'SP',
+        state: 25,
       },
       contact: {
         email: 'maria@ong.org',

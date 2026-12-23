@@ -4,6 +4,6 @@ export interface PersonAddressDTO {
   street: string;
   neighborhood: string;
   city: string;
-  uf: string;
+  ufId: number | null;
   complement: string;
 }

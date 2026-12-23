@@ -1,4 +1,4 @@
-import { Component, Input, WritableSignal, inject } from '@angular/core';
+import { Component, Input, OnInit, WritableSignal, inject, signal } from '@angular/core';
 import {
   Calendar,
   FileText,
@@ -27,6 +27,10 @@ import { PersonDocumentDTO } from '../../../../shared/types/dtos/person-document
 import { AuthService } from '../../../../core/services/auth.service';
 import { ROLES } from '../../../../core/constants/roles';
 import { NotificationService } from '../../../../shared/services/notification.service';
+import { LookupService } from '../../../../shared/services/lookup.service';
+import { LookupDTO } from '../../../../shared/types/lookup.dto';
+import { LookupTypeEnum } from '../../../../shared/utils/lookup-type.enum';
+import { buildUfSelectOptions, formatUfSigla } from '../../../../shared/utils/uf-lookup.util';
 
 @Component({
   selector: 'app-student-general-detail',
@@ -34,13 +38,22 @@ import { NotificationService } from '../../../../shared/services/notification.se
   imports: [CommonModule, CardComponent, DetailFieldComponent, SectionHeaderComponent],
   templateUrl: './student-general-detail.component.html',
 })
-export class StudentGeneralDetailComponent {
+export class StudentGeneralDetailComponent implements OnInit {
   private readonly notification = inject(NotificationService);
+  private readonly lookupService = inject(LookupService);
   @Input({ required: true }) student!: WritableSignal<Student>;
   private dialog = inject(Dialog);
   private studentService = inject(StudentService);
   private personDocumentService = inject(PersonDocumentService);
   private authService = inject(AuthService);
+  readonly ufMap = signal<Record<number, LookupDTO>>({});
+
+  ngOnInit(): void {
+    this.lookupService.getLookupAsMap(LookupTypeEnum.UF).subscribe({
+      next: (map) => this.ufMap.set(map),
+      error: () => this.ufMap.set({}),
+    });
+  }
 
   get canEditStudent(): boolean {
     return this.authService.hasAnyRole(ROLES.EDITAR_ALUNOS);
@@ -157,7 +170,7 @@ export class StudentGeneralDetailComponent {
         initialData: {
             ...this.student().personData.address,
             number: this.student().personData.address?.streetNumber, // Mapeia streetNumber -> number
-            state: this.student().personData.address?.uf, // Mapeia uf -> state
+            state: this.student().personData.address?.ufId, // Mapeia ufId -> state
             zipCode: this.student().personData.address?.cep // Mapeia cep -> zipCode
         },
         formConfig: [
@@ -166,7 +179,13 @@ export class StudentGeneralDetailComponent {
           { name: 'complement', label: 'Complemento', type: 'text' },
           { name: 'neighborhood', label: 'Bairro', type: 'text', required: true },
           { name: 'city', label: 'Cidade', type: 'text', required: true },
-          { name: 'state', label: 'Estado', type: 'text', required: true },
+          {
+            name: 'state',
+            label: 'Estado (UF)',
+            type: 'select',
+            options: buildUfSelectOptions(this.ufMap()),
+            required: true,
+          },
           { name: 'zipCode', label: 'CEP', type: 'text', required: true },
         ],
       },
@@ -235,7 +254,7 @@ export class StudentGeneralDetailComponent {
                         complement: '',
                         neighborhood: '',
                         city: '',
-                        uf: state, // Mapeia de volta state -> uf
+                        ufId: state != null ? Number(state) : null, // Mapeia de volta state -> ufId
                         cep: zipCode, // Mapeia de volta zipCode -> cep
                         ...currentStudent.personData.address,
                         ...restAddress
@@ -448,7 +467,7 @@ export class StudentGeneralDetailComponent {
   }
 
   get state(): string {
-    return this.student().personData.address?.uf || 'Não informado';
+    return formatUfSigla(this.student().personData.address?.ufId, this.ufMap()) || 'Não informado';
   }
 
   get zipCode(): string {
