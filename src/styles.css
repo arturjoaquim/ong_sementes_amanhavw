@@ -143,6 +143,12 @@
     font-family: var(--font-sans);
   }
 
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']),
+  a[href] {
+    cursor: pointer;
+  }
+
   h1, h2, h3, .font-display {
     font-family: var(--font-display);
   }

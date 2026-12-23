@@ -2,13 +2,13 @@
   title="Relatórios"
   description="Monte consultas personalizadas, visualize em tela e exporte planilhas CSV"
 >
-  <lucide-icon page-icon [img]="icons.fileText" size="24" class="text-green-600" />
+  <lucide-icon page-icon [img]="icons.fileText" size="24" class="text-primary" />
 
-  <div page-actions class="flex items-center gap-2">
+  <div page-actions class="flex items-center gap-2.5">
     @if (canManageTemplates) {
       <button
         appButton
-        variant="outline"
+        variant="secondary"
         (click)="openSaveTemplateDialog()"
         [disabled]="!selectedDatasetKey() || selectedColumns().length === 0"
         class="flex items-center gap-2"
@@ -19,6 +19,7 @@
     }
     <button
       appButton
+      variant="outline"
       (click)="exportCsv()"
       [disabled]="exporting() || !selectedDatasetKey() || selectedColumns().length === 0 || !previewResult()"
       [title]="!previewResult() ? 'Gere uma pré-visualização antes de exportar' : 'Exportar CSV'"
@@ -31,52 +32,16 @@
 
   <div class="flex flex-col gap-6">
     @if (errorMessage()) {
-      <div class="p-4 bg-red-50 border border-red-200 rounded-lg text-sm text-red-700">
+      <div class="p-4 bg-red-50 border border-red-200 rounded-md text-sm text-red-700">
         {{ errorMessage() }}
       </div>
     }
 
-    <!-- Bloco 1: Modelos Salvos -->
-    <app-card contentClass="p-5">
-      <div class="flex flex-col md:flex-row md:items-center gap-4 justify-between">
-        <label for="saved-template-select" class="flex items-center gap-2 text-sm font-medium text-foreground">
-          <lucide-icon [img]="icons.bookmark" [size]="18" class="text-green-600" />
-          <span>Meus Relatórios Salvos</span>
-        </label>
-
-        <div class="flex flex-1 max-w-xl items-center gap-2">
-          <ng-select
-            labelForId="saved-template-select"
-            class="app-select flex-1"
-            [items]="templates()"
-            bindLabel="name"
-            bindValue="id"
-            [ngModel]="selectedTemplateId()"
-            (ngModelChange)="applyTemplate($event)"
-            placeholder="Selecione um modelo salvo..."
-            [clearable]="true"
-          />
-          @if (selectedTemplate()?.owner) {
-            <button
-              appButton
-              variant="outline"
-              size="sm"
-              (click)="deleteSelectedTemplate()"
-              class="text-red-600 hover:text-red-700"
-              title="Excluir modelo"
-            >
-              <lucide-icon [img]="icons.trash2" [size]="16" />
-            </button>
-          }
-        </div>
-      </div>
-    </app-card>
-
-    <!-- Bloco 2: Construtor de Consulta -->
+    <!-- Bloco Principal: Construtor de Consulta -->
     <app-card contentClass="p-6">
       <div class="space-y-6">
-        <!-- Fonte de Dados -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-end">
+        <!-- Fonte de Dados + Modelos Salvos -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
           <div>
             <label for="report-dataset" class="block text-sm font-medium text-foreground mb-1.5">Fonte de Dados</label>
             <ng-select
@@ -90,23 +55,55 @@
               [clearable]="false"
               placeholder="Escolha os dados..."
             />
+            @if (currentDataset(); as ds) {
+              <p class="text-xs text-muted-foreground mt-1.5">{{ ds.description }}</p>
+            }
           </div>
-          @if (currentDataset(); as ds) {
-            <p class="text-xs text-muted-foreground pb-2">{{ ds.description }}</p>
-          }
+
+          <div>
+            <label for="saved-template-select" class="block text-sm font-medium text-foreground mb-1.5">
+              Meus Relatórios Salvos
+            </label>
+            <div class="flex items-center gap-2">
+              <ng-select
+                labelForId="saved-template-select"
+                class="app-select flex-1"
+                [items]="templates()"
+                bindLabel="name"
+                bindValue="id"
+                [ngModel]="selectedTemplateId()"
+                (ngModelChange)="applyTemplate($event)"
+                placeholder="Selecione um modelo salvo..."
+                [clearable]="true"
+              />
+              @if (selectedTemplate()?.owner) {
+                <button
+                  appButton
+                  variant="outline"
+                  size="sm"
+                  (click)="deleteSelectedTemplate()"
+                  class="text-destructive hover:bg-red-50 border-border"
+                  title="Excluir modelo"
+                >
+                  <lucide-icon [img]="icons.trash2" [size]="16" />
+                </button>
+              }
+            </div>
+            <p class="text-xs text-muted-foreground mt-1.5">Carregue filtros e colunas pré-configuradas</p>
+          </div>
         </div>
 
         <!-- Seleção de Colunas -->
         @if (currentDataset(); as ds) {
-          <div>
-            <div class="flex items-center justify-between mb-2">
-              <span class="text-sm font-medium text-foreground">
+          <div class="pt-5 border-t border-border">
+            <div class="flex items-center justify-between mb-2.5">
+              <span class="text-sm font-medium text-foreground tabular-nums">
                 Colunas do Relatório ({{ selectedColumns().length }} selecionadas)
               </span>
               <button
                 type="button"
                 (click)="restoreDefaultColumns()"
-                class="text-xs text-green-700 hover:underline cursor-pointer"
+                class="text-xs font-medium text-primary hover:underline cursor-pointer"
               >
                 Restaurar padrão
               </button>
@@ -117,9 +114,9 @@
                   type="button"
                   (click)="toggleColumn(col.key)"
                   [ngClass]="{
-                    'px-3 py-1.5 rounded-full text-xs font-medium border transition-colors cursor-pointer': true,
-                    'bg-green-600 text-white border-green-600': selectedColumns().includes(col.key),
-                    'bg-white text-gray-700 border-gray-300 hover:bg-gray-50': !selectedColumns().includes(col.key)
+                    'px-3 py-1 rounded-full text-xs font-medium border transition-colors cursor-pointer': true,
+                    'bg-[#e8f0fe] text-[#004493] border-[#1a73e8]/30': selectedColumns().includes(col.key),
+                    'bg-[#f2f3fd] text-muted-foreground border-border hover:bg-[#ecedf7]': !selectedColumns().includes(col.key)
                   }"
                 >
                   {{ col.label }}
@@ -130,13 +127,28 @@
 
           <!-- Filtros Dinâmicos -->
           @if (ds.filters.length > 0) {
-            <div class="pt-4 border-t border-border">
-              <div class="flex items-center gap-2 mb-3">
-                <lucide-icon [img]="icons.filter" [size]="16" class="text-muted-foreground" />
-                <span class="text-sm font-medium text-foreground">Filtros</span>
+            <div class="pt-5 border-t border-border">
+              <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+                <div class="flex items-center gap-2">
+                  <lucide-icon [img]="icons.filter" [size]="16" class="text-muted-foreground" />
+                  <span class="text-sm font-medium text-foreground">Filtros</span>
+                </div>
+                @if (ds.filters.length > 6) {
+                  <button
+                    type="button"
+                    (click)="toggleAllFilters()"
+                    [attr.aria-expanded]="showAllFilters()"
+                    class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-primary hover:bg-[#e8f0fe] text-xs font-medium transition-colors cursor-pointer"
+                  >
+                    <lucide-icon [img]="icons.sliders" [size]="15" />
+                    <span>
+                      {{ showAllFilters() ? 'Mostrar menos filtros' : 'Mostrar todos os ' + ds.filters.length + ' filtros' }}
+                    </span>
+                  </button>
+                }
               </div>
               <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                @for (f of ds.filters; track f.key) {
+                @for (f of (showAllFilters() ? ds.filters : ds.filters.slice(0, 6)); track f.key) {
                   <div>
                     <label [for]="'filter-' + f.key" class="block text-xs text-muted-foreground mb-1">{{ f.label }}</label>
                     @if (f.type === 'BOOLEAN' || f.type === 'SELECT') {
@@ -225,7 +237,7 @@
     <app-card contentClass="p-6">
       @if (loadingPreview()) {
         <div class="flex items-center justify-center py-12">
-          <div class="animate-spin rounded-full h-7 w-7 border-b-2 border-green-600"></div>
+          <div class="animate-spin rounded-full h-7 w-7 border-b-2 border-primary"></div>
           <span class="ml-3 text-sm text-muted-foreground">Gerando relatório...</span>
         </div>
       } @else if (previewResult(); as result) {

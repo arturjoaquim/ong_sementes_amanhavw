@@ -1,194 +1,80 @@
-<div class="flex flex-col space-y-4">
-  <!-- Dados da Matrícula -->
-  <app-card contentClass="p-6">
-    <app-section-header [showEditButton]="canEditStudent" (edit)="editData('enrollment')">Dados da Matrícula</app-section-header>
-    <div class="grid grid-cols-3 gap-6">
-      <app-detail-field
-        label="Período"
-        [value]="period"
-        [icon]="icons['graduationCap']"
-        iconBgColor="bg-blue-50"
-        iconColor="text-blue-600"
-      />
-      <app-detail-field
-        label="Origem da Inscrição"
-        [value]="enrollmentOriginDescription"
-        [icon]="icons['mapPin']"
-        iconBgColor="bg-teal-50"
-        iconColor="text-teal-600"
-      />
-      <app-detail-field
-        label="Data da Inscrição"
-        [value]="student().enrollmentDate | date: 'dd/MM/yyyy'"
-        [icon]="icons['calendar']"
-        iconBgColor="bg-orange-50"
-        iconColor="text-orange-600"
-      />
-      <app-detail-field
-        label="Vem Acompanhado?"
-        [value]="student().accompaniedStatus ? 'Sim' : 'Não'"
-        [icon]="icons['users']"
-        iconBgColor="bg-yellow-50"
-        iconColor="text-yellow-600"
-      />
-      @if (student().accompaniedStatus) {
-        <app-detail-field
-          label="Nome do Acompanhante"
-          [value]="student().transportGuardianName || 'Não informado'"
-          [icon]="icons['userCircle']"
-          iconBgColor="bg-green-50"
-          iconColor="text-green-600"
-        />
-      }
-    </div>
-  </app-card>
-
-  <!-- Dados Pessoais -->
-  <app-card contentClass="p-6">
-    <app-section-header [showEditButton]="canEditStudent" (edit)="editData('personal')">Dados Pessoais</app-section-header>
-    <div class="grid grid-cols-3 gap-6">
-      <app-detail-field
-        label="Nome Completo"
-        [value]="student().personData.personName"
-        [icon]="icons['userCircle']"
-        iconBgColor="bg-green-50"
-        iconColor="text-green-600"
-      />
-      @if (canViewPersonalData) {
-        <app-detail-field
-          label="Data de Nascimento"
-          [value]="birthDate | date: 'dd/MM/yyyy'"
-          [icon]="icons['calendar']"
-          iconBgColor="bg-orange-50"
-          iconColor="text-orange-600"
-        />
-      }
-      <app-detail-field
-        label="Gênero"
-        [value]="gender"
-        [icon]="icons['users']"
-        iconBgColor="bg-yellow-50"
-        iconColor="text-yellow-600"
-      />
-      @if (canViewSensitiveData) {
-        <app-detail-field
-          label="Raça/Cor"
-          [value]="race"
-          [icon]="icons['users']"
-          iconBgColor="bg-indigo-50"
-          iconColor="text-indigo-600"
-        />
-      }
-      @if (canViewPersonalData) {
-        <app-detail-field
-          label="Naturalidade"
-          [value]="naturalness"
-          [icon]="icons['mapPin']"
-          iconBgColor="bg-teal-50"
-          iconColor="text-teal-600"
-        />
-        <app-detail-field
-          label="Nome da Mãe"
-          [value]="motherName"
-          [icon]="icons['userCircle']"
-          iconBgColor="bg-gray-50"
-          iconColor="text-gray-600"
-        />
-        <app-detail-field
-          label="Nome do Pai"
-          [value]="fatherName"
-          [icon]="icons['userCircle']"
-          iconBgColor="bg-gray-50"
-          iconColor="text-gray-600"
-        />
-      }
-    </div>
-  </app-card>
-
-  @if (canViewPersonalData) {
-    <!-- Documentos Civis -->
+<div class="grid grid-cols-1 xl:grid-cols-2 gap-6 items-start">
+  <!-- Coluna Esquerda -->
+  <div class="flex flex-col gap-6">
+    <!-- Dados da Matrícula -->
     <app-card contentClass="p-6">
-      <app-section-header [showEditButton]="canEditStudent" (edit)="editData('documents')">Documentos Civis</app-section-header>
-      <div class="grid grid-cols-3 gap-6">
-        @if (cpf) {
-          <app-detail-field
-            label="CPF"
-            [value]="cpf"
-            [icon]="icons['fileText']"
-            iconBgColor="bg-blue-50"
-            iconColor="text-blue-600"
-          />
-        }
-        <app-detail-field
-          label="NIS"
-          [value]="nisNumber"
-          [icon]="icons['fileText']"
-          iconBgColor="bg-pink-50"
-          iconColor="text-pink-600"
-        />
-        @if (rg) {
-          <app-detail-field
-            label="RG"
-            [value]="rg"
-            [icon]="icons['fileText']"
-            iconBgColor="bg-purple-50"
-            iconColor="text-purple-600"
-          />
-        }
-        @if (birthCertificate) {
-          <app-detail-field
-            label="Certidão de Nascimento"
-            [value]="birthCertificate.number"
-            [icon]="icons['fileText']"
-            iconBgColor="bg-gray-50"
-            iconColor="text-gray-600"
-          />
+      <app-section-header [showEditButton]="canEditStudent" (edit)="editData('enrollment')">Dados da Matrícula</app-section-header>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+        <app-detail-field label="Período" [value]="period" />
+        <app-detail-field label="Origem da Inscrição" [value]="enrollmentOriginDescription" />
+        <app-detail-field label="Data da Inscrição" [value]="student().enrollmentDate | date: 'dd/MM/yyyy'" />
+        <app-detail-field label="Vem Acompanhado?" [value]="student().accompaniedStatus ? 'Sim' : 'Não'" />
+        @if (student().accompaniedStatus) {
+          <div class="sm:col-span-2">
+            <app-detail-field label="Nome do Acompanhante" [value]="student().transportGuardianName || 'Não informado'" />
+          </div>
         }
       </div>
     </app-card>
 
-    <!-- Endereço -->
-    <app-card contentClass="p-6">
-      <app-section-header [showEditButton]="canEditStudent" (edit)="editData('address')">Endereço</app-section-header>
-      <div class="grid grid-cols-3 gap-6">
-        <div class="col-span-2">
-          <app-detail-field
-            label="Rua, Número e Complemento"
-            [value]="fullStreet"
-            [icon]="icons['mapPin']"
-            iconBgColor="bg-teal-50"
-            iconColor="text-teal-600"
-          />
+    @if (canViewPersonalData) {
+      <!-- Documentos Civis -->
+      <app-card contentClass="p-6">
+        <app-section-header [showEditButton]="canEditStudent" (edit)="editData('documents')">Documentos Civis</app-section-header>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+          @if (cpf) {
+            <app-detail-field label="CPF" [value]="cpf" />
+          }
+          <app-detail-field label="NIS" [value]="nisNumber" />
+          @if (rg) {
+            <app-detail-field label="RG" [value]="rg" />
+          }
+          @if (birthCertificate) {
+            <app-detail-field label="Certidão de Nascimento" [value]="birthCertificate.number" />
+          }
         </div>
-        <app-detail-field
-          label="Bairro"
-          [value]="neighborhood"
-          [icon]="icons['mapPin']"
-          iconBgColor="bg-teal-50"
-          iconColor="text-teal-600"
-        />
-        <app-detail-field
-          label="Cidade"
-          [value]="city"
-          [icon]="icons['mapPin']"
-          iconBgColor="bg-teal-50"
-          iconColor="text-teal-600"
-        />
-        <app-detail-field
-          label="Estado"
-          [value]="state"
-          [icon]="icons['mapPin']"
-          iconBgColor="bg-teal-50"
-          iconColor="text-teal-600"
-        />
-        <app-detail-field
-          label="CEP"
-          [value]="zipCode"
-          [icon]="icons['mapPin']"
-          iconBgColor="bg-teal-50"
-          iconColor="text-teal-600"
-        />
+      </app-card>
+    }
+  </div>
+
+  <!-- Coluna Direita -->
+  <div class="flex flex-col gap-6">
+    <!-- Dados Pessoais -->
+    <app-card contentClass="p-6">
+      <app-section-header [showEditButton]="canEditStudent" (edit)="editData('personal')">Dados Pessoais</app-section-header>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+        <div class="sm:col-span-2">
+          <app-detail-field label="Nome Completo" [value]="student().personData.personName" />
+        </div>
+        @if (canViewPersonalData) {
+          <app-detail-field label="Data de Nascimento" [value]="birthDate | date: 'dd/MM/yyyy'" />
+        }
+        <app-detail-field label="Gênero" [value]="gender" />
+        @if (canViewSensitiveData) {
+          <app-detail-field label="Raça/Cor" [value]="race" />
+        }
+        @if (canViewPersonalData) {
+          <app-detail-field label="Naturalidade" [value]="naturalness" />
+          <app-detail-field label="Nome da Mãe" [value]="motherName" />
+          <app-detail-field label="Nome do Pai" [value]="fatherName" />
+        }
       </div>
     </app-card>
-  }
+
+    @if (canViewPersonalData) {
+      <!-- Endereço -->
+      <app-card contentClass="p-6">
+        <app-section-header [showEditButton]="canEditStudent" (edit)="editData('address')">Endereço</app-section-header>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+          <div class="sm:col-span-2">
+            <app-detail-field label="Rua, Número e Complemento" [value]="fullStreet" />
+          </div>
+          <app-detail-field label="Bairro" [value]="neighborhood" />
+          <app-detail-field label="Cidade" [value]="city" />
+          <app-detail-field label="Estado" [value]="state" />
+          <app-detail-field label="CEP" [value]="zipCode" />
+        </div>
+      </app-card>
+    }
+  </div>
 </div>

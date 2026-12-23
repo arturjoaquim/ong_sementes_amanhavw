@@ -8,13 +8,14 @@ import { LucideAngularModule, Pencil } from 'lucide-angular';
   imports: [CommonModule, LucideAngularModule],
   template: `
     <div class="flex items-center justify-between mb-4">
-      <h4 class="text-base font-semibold text-gray-900">
+      <h4 class="text-base font-semibold text-foreground">
         <ng-content></ng-content>
       </h4>
       @if (showEditButton()) {
         <button
+          type="button"
           (click)="edit.emit()"
-          class="flex items-center gap-1.5 text-sm text-blue-600 hover:text-blue-800 font-medium p-2 rounded-md hover:bg-blue-50 transition-colors -mr-2"
+          class="inline-flex items-center gap-1.5 text-sm text-primary font-medium px-3 py-1 rounded-full hover:bg-[#e8f0fe] transition-colors cursor-pointer"
         >
           <lucide-icon [img]="icons.pencil" [size]="14"></lucide-icon>
           <span>Editar</span>
