@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { NgSelectComponent } from '@ng-select/ng-select';
@@ -62,10 +62,10 @@ export class WorkshopEnrollmentDialogComponent implements OnInit {
   studentInput$ = new Subject<string>();
   students$!: Observable<StudentPreview[]>;
 
-  isLoadingStudents = false;
-  isSubmitting = false;
-  searchError: string | null = null;
-  submitError: string | null = null;
+  isLoadingStudents = signal(false);
+  isSubmitting = signal(false);
+  searchError = signal<string | null>(null);
+  submitError = signal<string | null>(null);
 
   private enrolledStudentIds = new Set<number>();
 
@@ -76,23 +76,23 @@ export class WorkshopEnrollmentDialogComponent implements OnInit {
 
   onSubmit(): void {
     const selectedStudent = this.selectedStudentControl.value;
-    if (this.isSubmitting || !selectedStudent) {
+    if (this.isSubmitting() || !selectedStudent) {
       return;
     }
 
-    this.isSubmitting = true;
-    this.submitError = null;
+    this.isSubmitting.set(true);
+    this.submitError.set(null);
 
     this.workshopService
       .enrollStudent(this.data.workshopId, selectedStudent.id)
-      .pipe(finalize(() => (this.isSubmitting = false)))
+      .pipe(finalize(() => this.isSubmitting.set(false)))
       .subscribe({
         next: () => {
           this.dialogRef.close(true);
         },
         error: (err) => {
           console.error('Erro ao matricular aluno', err);
-          this.submitError = extractApiErrorMessage(err, 'Erro ao matricular aluno.');
+          this.submitError.set(extractApiErrorMessage(err, 'Erro ao matricular aluno.'));
         },
       });
   }
@@ -115,13 +115,13 @@ export class WorkshopEnrollmentDialogComponent implements OnInit {
 
   private searchStudentsByName(term: string): Observable<StudentPreview[]> {
     if (term.length < MIN_STUDENT_SEARCH_LENGTH) {
-      this.isLoadingStudents = false;
-      this.searchError = null;
+      this.isLoadingStudents.set(false);
+      this.searchError.set(null);
       return of([]);
     }
 
-    this.isLoadingStudents = true;
-    this.searchError = null;
+    this.isLoadingStudents.set(true);
+    this.searchError.set(null);
 
     return this.studentService
       .searchStudentsPreview({ studentName: term }, 0, STUDENT_SEARCH_PAGE_SIZE)
@@ -131,11 +131,11 @@ export class WorkshopEnrollmentDialogComponent implements OnInit {
         ),
         catchError((err) => {
           console.error('Erro ao buscar estudantes', err);
-          this.searchError = 'Erro ao buscar estudantes. Tente novamente.';
+          this.searchError.set('Erro ao buscar estudantes. Tente novamente.');
           return of([]);
         }),
         finalize(() => {
-          this.isLoadingStudents = false;
+          this.isLoadingStudents.set(false);
         })
       );
   }

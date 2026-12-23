@@ -52,15 +52,15 @@
     </div>
   }
 
-  @if (apiErrorMessage) {
+  @if (apiErrorMessage()) {
     <div
       role="alert"
       class="mt-4 rounded-md border border-red-400 bg-red-50 p-3 text-sm text-red-900"
     >
-      <p class="font-semibold">{{ apiErrorMessage }}</p>
-      @if (apiFieldErrorList.length > 0) {
+      <p class="font-semibold">{{ apiErrorMessage() }}</p>
+      @if (apiFieldErrorList().length > 0) {
         <ul class="list-disc pl-5 mt-1 space-y-0.5">
-          @for (fieldErr of apiFieldErrorList; track fieldErr) {
+          @for (fieldErr of apiFieldErrorList(); track fieldErr) {
             <li>{{ fieldErr }}</li>
           }
         </ul>
@@ -381,8 +381,8 @@
             Próximo
           </button>
         } @else {
-          <button appButton type="submit" [disabled]="isSubmitting">
-            {{ isSubmitting ? 'Cadastrando...' : 'Criar Funcionário' }}
+          <button appButton type="submit" [disabled]="isSubmitting()">
+            {{ isSubmitting() ? 'Cadastrando...' : 'Criar Funcionário' }}
           </button>
         }
       </div>

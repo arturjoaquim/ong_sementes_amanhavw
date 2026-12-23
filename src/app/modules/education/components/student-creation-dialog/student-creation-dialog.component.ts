@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, inject, OnInit, signal } from '@angular/core';
 import {
   DialogComponent,
   DialogDescriptionComponent,
@@ -86,9 +86,9 @@ export class StudentCreationDialogComponent implements OnInit {
   ];
   activeTab = 'personal';
   stepValidationErrors: string[] = [];
-  apiErrorMessage: string | null = null;
-  apiFieldErrorList: string[] = [];
-  isSubmitting = false;
+  apiErrorMessage = signal<string | null>(null);
+  apiFieldErrorList = signal<string[]>([]);
+  isSubmitting = signal(false);
 
   studentForm = new FormGroup({
     personData: new FormGroup({
@@ -317,10 +317,10 @@ export class StudentCreationDialogComponent implements OnInit {
   }
 
   onSubmit() {
-    this.apiErrorMessage = null;
-    this.apiFieldErrorList = [];
+    this.apiErrorMessage.set(null);
+    this.apiFieldErrorList.set([]);
 
-    if (this.isSubmitting) {
+    if (this.isSubmitting()) {
       return;
     }
 
@@ -329,7 +329,7 @@ export class StudentCreationDialogComponent implements OnInit {
     }
 
     const formValue = this.studentForm.getRawValue();
-    this.isSubmitting = true;
+    this.isSubmitting.set(true);
 
     const guardians = formValue.guardians.map((guardianForm: any) => ({
       guardian: this.guardianService.buildCreateGuardianDto(guardianForm),
@@ -422,7 +422,7 @@ export class StudentCreationDialogComponent implements OnInit {
 
     this.studentService.createStudent(createDto).pipe(
       finalize(() => {
-        this.isSubmitting = false;
+        this.isSubmitting.set(false);
       })
     ).subscribe({
       next: () => {
@@ -432,10 +432,12 @@ export class StudentCreationDialogComponent implements OnInit {
       error: (err) => {
           console.error('Erro ao criar estudante', err);
           const parsed = parseApiError(err);
-          this.apiErrorMessage = parsed.message;
-          this.apiFieldErrorList = parsed.fieldErrors
-            ? Object.entries(parsed.fieldErrors).map(([field, msg]) => `${field}: ${msg}`)
-            : [];
+          this.apiErrorMessage.set(parsed.message);
+          this.apiFieldErrorList.set(
+            parsed.fieldErrors
+              ? Object.entries(parsed.fieldErrors).map(([field, msg]) => `${field}: ${msg}`)
+              : []
+          );
       }
     });
   }

@@ -98,7 +98,7 @@ describe('WorkshopEnrollmentDialogComponent', () => {
       10
     );
     expect(emitted[emitted.length - 1]).toEqual([student1]);
-    expect(component.isLoadingStudents).toBeFalse();
+    expect(component.isLoadingStudents()).toBeFalse();
     sub.unsubscribe();
   }));
 
@@ -113,8 +113,8 @@ describe('WorkshopEnrollmentDialogComponent', () => {
     component.studentInput$.next('Carlos');
     tick(300);
 
-    expect(component.searchError).toBe('Erro ao buscar estudantes. Tente novamente.');
-    expect(component.isLoadingStudents).toBeFalse();
+    expect(component.searchError()).toBe('Erro ao buscar estudantes. Tente novamente.');
+    expect(component.isLoadingStudents()).toBeFalse();
     expect(emitted[emitted.length - 1]).toEqual([]);
     sub.unsubscribe();
   }));
@@ -128,7 +128,7 @@ describe('WorkshopEnrollmentDialogComponent', () => {
 
     expect(mockWorkshopService.enrollStudent).toHaveBeenCalledWith(10, 5);
     expect(mockDialogRef.close).toHaveBeenCalledWith(true);
-    expect(component.isSubmitting).toBeFalse();
+    expect(component.isSubmitting()).toBeFalse();
   });
 
   it('deve exibir mensagem de erro se a matrícula falhar', () => {
@@ -140,9 +140,16 @@ describe('WorkshopEnrollmentDialogComponent', () => {
     component.selectedStudentControl.setValue(student);
     component.onSubmit();
 
-    expect(component.submitError).toBe('Aluno já matriculado na oficina.');
+    expect(component.submitError()).toBe('Aluno já matriculado na oficina.');
     expect(mockDialogRef.close).not.toHaveBeenCalled();
-    expect(component.isSubmitting).toBeFalse();
+    expect(component.isSubmitting()).toBeFalse();
+
+    fixture.detectChanges();
+    const alertEl = fixture.nativeElement.querySelector('[role="alert"]') as HTMLElement | null;
+    expect(alertEl?.textContent).toContain('Aluno já matriculado na oficina.');
+    const submitBtn = fixture.nativeElement.querySelector('button[type="submit"]') as HTMLButtonElement;
+    expect(submitBtn.disabled).toBeFalse();
+    expect(submitBtn.textContent?.trim()).toBe('Matricular');
   });
 
   it('deve fechar o diálogo com false ao cancelar', () => {

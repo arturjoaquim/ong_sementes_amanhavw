@@ -101,8 +101,8 @@
         </div>
       }
 
-      @if (fileError) {
-        <p class="text-xs text-red-600">{{ fileError }}</p>
+      @if (fileError()) {
+        <p class="text-xs text-red-600">{{ fileError() }}</p>
       }
     </div>
 
@@ -116,7 +116,7 @@
           [items]="(students$ | async) || []"
           [multiple]="false"
           [typeahead]="studentInput$"
-          [loading]="loadingStudents"
+          [loading]="loadingStudents()"
           bindLabel="name"
           placeholder="Adicionar estudante..."
         >
@@ -144,12 +144,12 @@
     </div>
 
     <div class="flex justify-end gap-3 pt-4">
-      <button appButton type="button" variant="outline" [disabled]="isSubmitting" (click)="cancel()">
+      <button appButton type="button" variant="outline" [disabled]="isSubmitting()" (click)="cancel()">
         Cancelar
       </button>
-      <button appButton type="submit" [disabled]="!sessionForm.valid || isSubmitting">
+      <button appButton type="submit" [disabled]="!sessionForm.valid || isSubmitting()">
         {{
-          isSubmitting
+          isSubmitting()
             ? 'Salvando...'
             : isEditMode
               ? 'Salvar Alterações'

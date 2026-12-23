@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import {
   DialogComponent,
   DialogDescriptionComponent,
@@ -76,14 +76,14 @@ export class WorkshopSessionFormDialogComponent implements OnInit {
 
   students$!: Observable<StudentPreview[]>;
   studentInput$ = new Subject<string>();
-  loadingStudents = false;
+  loadingStudents = signal(false);
 
   selectedStudents: SelectedStudent[] = [];
   selectedStudentControl = new FormControl(null);
 
   selectedFile: File | null = null;
-  fileError: string | null = null;
-  isSubmitting = false;
+  fileError = signal<string | null>(null);
+  isSubmitting = signal(false);
 
   get isEditMode(): boolean {
     return Boolean(this.data?.session);
@@ -142,16 +142,16 @@ export class WorkshopSessionFormDialogComponent implements OnInit {
       this.studentInput$.pipe(
         distinctUntilChanged(),
         debounceTime(300),
-        tap(() => (this.loadingStudents = true)),
+        tap(() => this.loadingStudents.set(true)),
         switchMap((term) => {
           if (!term || term.length < 3) {
-            this.loadingStudents = false;
+            this.loadingStudents.set(false);
             return of([]);
           }
           return this.studentService.searchStudentsPreview({ studentName: term }, 0, 10).pipe(
             map((res) => res.content),
             catchError(() => of([])),
-            tap(() => (this.loadingStudents = false))
+            tap(() => this.loadingStudents.set(false))
           );
         })
       )
@@ -192,26 +192,26 @@ export class WorkshopSessionFormDialogComponent implements OnInit {
       : true;
 
     if (!hasAllowedExtension || !hasAllowedMimeType) {
-      this.fileError = 'Formato inválido. Selecione um arquivo PDF, JPEG ou PNG.';
+      this.fileError.set('Formato inválido. Selecione um arquivo PDF, JPEG ou PNG.');
       this.selectedFile = null;
       fileInput.value = '';
       return;
     }
 
     if (file.size > MAX_ATTENDANCE_FILE_SIZE_BYTES) {
-      this.fileError = 'O arquivo excede o tamanho máximo permitido de 10MB.';
+      this.fileError.set('O arquivo excede o tamanho máximo permitido de 10MB.');
       this.selectedFile = null;
       fileInput.value = '';
       return;
     }
 
-    this.fileError = null;
+    this.fileError.set(null);
     this.selectedFile = file;
   }
 
   removeSelectedFile(fileInput?: HTMLInputElement) {
     this.selectedFile = null;
-    this.fileError = null;
+    this.fileError.set(null);
     if (fileInput) {
       fileInput.value = '';
     }
@@ -235,7 +235,7 @@ export class WorkshopSessionFormDialogComponent implements OnInit {
   }
 
   onSubmit() {
-    if (this.isSubmitting || !this.sessionForm.valid) {
+    if (this.isSubmitting() || !this.sessionForm.valid) {
       return;
     }
 
@@ -248,7 +248,7 @@ export class WorkshopSessionFormDialogComponent implements OnInit {
         studentIds: formValue.participants || [],
       };
 
-      this.isSubmitting = true;
+      this.isSubmitting.set(true);
       this.workshopService
         .updateSession(sessionId, updateDto)
         .pipe(
@@ -257,7 +257,7 @@ export class WorkshopSessionFormDialogComponent implements OnInit {
               ? this.workshopService.uploadSessionAttendanceList(sessionId, this.selectedFile)
               : of(updated)
           ),
-          finalize(() => (this.isSubmitting = false))
+          finalize(() => this.isSubmitting.set(false))
         )
         .subscribe({
           next: () => {
@@ -283,7 +283,7 @@ export class WorkshopSessionFormDialogComponent implements OnInit {
       studentIds: formValue.participants || [],
     };
 
-    this.isSubmitting = true;
+    this.isSubmitting.set(true);
     this.workshopService
       .createSession(createDto)
       .pipe(
@@ -292,7 +292,7 @@ export class WorkshopSessionFormDialogComponent implements OnInit {
             ? this.workshopService.uploadSessionAttendanceList(created.id, this.selectedFile)
             : of(created)
         ),
-        finalize(() => (this.isSubmitting = false))
+        finalize(() => this.isSubmitting.set(false))
       )
       .subscribe({
         next: () => {

@@ -106,8 +106,15 @@ describe('EmployeeCreationDialogComponent', () => {
 
     component.onSubmit();
 
-    expect(component.apiErrorMessage).toBe('Usuário já vinculado.');
-    expect(component.isSubmitting).toBeFalse();
+    expect(component.apiErrorMessage()).toBe('Usuário já vinculado.');
+    expect(component.isSubmitting()).toBeFalse();
     expect(mockDialogRef.close).not.toHaveBeenCalled();
+
+    fixture.detectChanges();
+    const alertEl = fixture.nativeElement.querySelector('[role="alert"]') as HTMLElement | null;
+    expect(alertEl?.textContent).toContain('Usuário já vinculado.');
+    const submitBtn = fixture.nativeElement.querySelector('button[type="submit"]') as HTMLButtonElement;
+    expect(submitBtn.disabled).toBeFalse();
+    expect(submitBtn.textContent?.trim()).toBe('Criar Funcionário');
   });
 });
