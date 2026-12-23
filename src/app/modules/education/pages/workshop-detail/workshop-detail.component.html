@@ -1,13 +1,17 @@
-<app-page-layout
-  [title]="workshop() ? workshop()!.name : 'Detalhes da Oficina'"
-  description="Visualize as informações completas, alunos matriculados e sessões da oficina"
->
-  <lucide-icon page-icon [img]="icons.briefcase" size="24" class="text-blue-600" />
+<div class="space-y-6">
+  <!-- Compact Top Breadcrumb + Back Action (Stitch G Suite) -->
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 text-sm text-muted-foreground">
+      <a routerLink="/workshops" class="hover:text-foreground transition-colors">Oficinas</a>
+      <lucide-icon [img]="icons.chevronRight" [size]="15" />
+      <span class="text-foreground font-medium">
+        {{ workshop() ? workshop()!.name : 'Detalhes da Oficina' }}
+      </span>
+    </nav>
 
-  <div page-actions>
     <button
       appButton
-      variant="outline"
+      variant="secondary"
       (click)="back()"
       class="flex items-center gap-2 cursor-pointer"
     >
@@ -18,215 +22,220 @@
 
   @if (loading()) {
     <div class="flex items-center justify-center p-12">
-      <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+      <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
       <span class="ml-3 text-muted-foreground text-sm">Carregando detalhes da oficina...</span>
     </div>
   } @else if (errorMessage()) {
-    <div class="p-6 bg-red-50 border border-red-200 rounded-lg flex items-center gap-3 text-red-700">
+    <div class="p-6 bg-red-50 border border-red-200 rounded-md flex items-center gap-3 text-red-700">
       <lucide-icon [img]="icons.alertCircle" [size]="20" />
       <span>{{ errorMessage() }}</span>
     </div>
   } @else if (workshop(); as currentWorkshop) {
-    <div class="flex flex-col gap-6">
-      <!-- Cabeçalho da Oficina -->
-      <div class="bg-card border border-border rounded-xl p-6 shadow-sm">
-        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+    <div class="space-y-6">
+      <!-- Integrated Workshop Hero Banner (Stitch G Suite) -->
+      <section class="bg-card border border-border rounded-md p-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+        <div class="flex items-center gap-4">
+          <div class="w-14 h-14 rounded-full bg-[#e8f0fe] text-[#004493] flex items-center justify-center shrink-0">
+            <lucide-icon [img]="icons.briefcase" [size]="24" />
+          </div>
+
+          <div class="flex flex-col gap-1">
+            <div class="flex flex-wrap items-center gap-2.5">
+              <h1 class="font-display text-2xl font-semibold tracking-tight text-foreground">
+                {{ currentWorkshop.name }}
+              </h1>
+              <app-badge [contentClass]="getStatusColor(currentWorkshop.active)">
+                {{ currentWorkshop.active ? 'Ativa' : 'Inativa' }}
+              </app-badge>
+            </div>
+            <p class="text-sm text-muted-foreground tabular-nums">Identificador / ID: {{ currentWorkshop.id }}</p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-6 pt-4 lg:pt-0 lg:pl-6 border-t lg:border-t-0 lg:border-l border-border shrink-0">
           <div>
-            <h3 class="text-xl font-bold text-foreground">{{ currentWorkshop.name }}</h3>
-            <p class="text-sm text-muted-foreground mt-0.5">Identificador / ID: {{ currentWorkshop.id }}</p>
+            <p class="text-xs text-muted-foreground">Limite de Participantes</p>
+            <p class="text-sm font-semibold text-foreground mt-0.5 tabular-nums">
+              {{ currentWorkshop.enrollmentLimit }}
+            </p>
           </div>
-          <app-badge [contentClass]="getStatusColor(currentWorkshop.active)">
-            {{ currentWorkshop.active ? 'Ativa' : 'Inativa' }}
-          </app-badge>
-        </div>
-      </div>
-
-      <!-- Informações Gerais em Card -->
-      <app-card contentClass="p-6">
-        <app-section-header [showEditButton]="canManageWorkshop" (edit)="editGeneralInfo()">
-          <div class="flex items-center gap-2">
-            <lucide-icon [img]="icons.clock" [size]="20" class="text-blue-600"></lucide-icon>
-            <span class="font-semibold text-foreground">Informações Gerais</span>
+          <div>
+            <p class="text-xs text-muted-foreground">Matriculados Atualmente</p>
+            <p class="text-sm font-semibold text-foreground mt-0.5 tabular-nums">
+              {{ enrollmentsPagination.totalElements() }}
+            </p>
           </div>
-        </app-section-header>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 mt-4">
-          <div class="flex items-start gap-3">
-            <div class="bg-green-50 p-2.5 rounded-lg">
-              <lucide-icon [img]="icons.users" [size]="20" class="text-green-600"></lucide-icon>
-            </div>
-            <div>
-              <p class="text-xs text-muted-foreground">Limite de Participantes</p>
-              <p class="text-base font-semibold text-foreground mt-0.5">
-                {{ currentWorkshop.enrollmentLimit }}
-              </p>
-            </div>
-          </div>
-
-          <div class="flex items-start gap-3">
-            <div class="bg-blue-50 p-2.5 rounded-lg">
-              <lucide-icon [img]="icons.users" [size]="20" class="text-blue-600"></lucide-icon>
-            </div>
-            <div>
-              <p class="text-xs text-muted-foreground">Matriculados Atualmente</p>
-              <p class="text-base font-semibold text-foreground mt-0.5">
-                {{ enrollmentsPagination.totalElements() }}
-              </p>
-            </div>
-          </div>
-        </div>
-      </app-card>
-
-      <!-- Lista de Alunos Matriculados -->
-      <app-card contentClass="p-6">
-        <div class="flex items-center justify-between mb-4">
-          <h4 class="text-base font-semibold text-foreground">Alunos Matriculados</h4>
-          @if (canManageEnrollments) {
+          @if (canManageWorkshop) {
             <button
-              appButton
-              size="sm"
-              variant="outline"
-              (click)="addEnrollment()"
-              class="flex items-center gap-1 cursor-pointer"
+              type="button"
+              (click)="editGeneralInfo()"
+              class="inline-flex items-center gap-1.5 text-sm text-primary font-medium px-3 py-1 rounded-full hover:bg-[#e8f0fe] transition-colors cursor-pointer"
             >
-              <lucide-icon [img]="icons.userPlus" [size]="16"></lucide-icon>
-              Matricular Aluno
+              <lucide-icon [img]="icons.pencil" [size]="15" />
+              <span>Editar</span>
             </button>
           }
         </div>
+      </section>
 
-        <div class="space-y-2">
-          @for (student of enrollmentsPagination.items(); track student.id) {
-            <div class="flex items-center justify-between p-3 bg-muted/40 hover:bg-muted/60 transition-colors rounded-lg border border-border">
-              <div class="flex items-center gap-3">
-                <div class="bg-blue-100 p-2 rounded-full">
-                  <lucide-icon [img]="icons.users" [size]="16" class="text-blue-600"></lucide-icon>
+      <!-- Side-by-Side: Alunos Matriculados & Sessões da Oficina -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+        <!-- Alunos Matriculados -->
+        <app-card contentClass="p-6">
+          <div class="flex items-center justify-between gap-4 mb-4">
+            <h4 class="text-base font-semibold text-foreground">Alunos Matriculados</h4>
+            @if (canManageEnrollments) {
+              <button
+                appButton
+                size="sm"
+                variant="outline"
+                (click)="addEnrollment()"
+                class="flex items-center gap-1.5 cursor-pointer"
+              >
+                <lucide-icon [img]="icons.userPlus" [size]="16" />
+                Matricular Aluno
+              </button>
+            }
+          </div>
+
+          <div class="space-y-2">
+            @for (student of enrollmentsPagination.items(); track student.id) {
+              <div class="flex items-center justify-between p-3 bg-[#f9f9ff] hover:bg-[#f2f3fd] transition-colors rounded-md border border-border">
+                <div class="flex items-center gap-3">
+                  <div class="w-8 h-8 rounded-full bg-[#e8f0fe] text-[#004493] flex items-center justify-center shrink-0">
+                    <lucide-icon [img]="icons.users" [size]="16" />
+                  </div>
+                  <div>
+                    <p class="text-sm font-medium text-foreground">{{ student.studentName }}</p>
+                    <p class="text-xs text-muted-foreground tabular-nums">ID do Estudante: {{ student.studentId }}</p>
+                  </div>
                 </div>
-                <div>
-                  <p class="text-sm font-medium text-foreground">{{ student.studentName }}</p>
-                  <p class="text-xs text-muted-foreground">ID do Estudante: {{ student.studentId }}</p>
-                </div>
-              </div>
-              @if (canManageEnrollments) {
-                <button
-                  (click)="removeEnrollment(student.studentId)"
-                  class="text-destructive hover:text-destructive/80 p-1.5 rounded hover:bg-destructive/10 transition-colors cursor-pointer"
-                  title="Remover Matrícula"
-                >
-                  <lucide-icon [img]="icons.userMinus" [size]="16"></lucide-icon>
-                </button>
-              }
-            </div>
-          } @empty {
-            <p class="text-sm text-muted-foreground italic text-center py-6">Nenhum aluno matriculado nesta oficina.</p>
-          }
-        </div>
-
-        <div class="mt-4">
-          <app-pagination [state]="enrollmentsPagination" />
-        </div>
-      </app-card>
-
-      <!-- Lista de Sessões -->
-      <app-card contentClass="p-6">
-        <div class="flex items-center justify-between mb-4">
-          <h4 class="text-base font-semibold text-foreground">Sessões da Oficina</h4>
-          @if (canCreateSession) {
-            <button
-              appButton
-              size="sm"
-              variant="outline"
-              (click)="addSession()"
-              class="flex items-center gap-1 cursor-pointer"
-            >
-              <lucide-icon [img]="icons.plus" [size]="16"></lucide-icon>
-              Nova Sessão
-            </button>
-          }
-        </div>
-
-        <div class="space-y-4">
-          @for (session of sessionsPagination.items(); track session.id) {
-            <div class="p-4 bg-muted/30 rounded-lg border border-border">
-              <div class="flex justify-between items-start mb-2">
-                <h5 class="text-sm font-semibold text-foreground">{{ session.description }}</h5>
-                <div class="flex items-center gap-2">
-                  <span class="text-xs text-muted-foreground mr-1">ID: {{ session.id }}</span>
-                  @if (canRegisterSessionPresence(session)) {
-                    <button
-                      (click)="managePresences(session)"
-                      class="text-green-600 hover:text-green-800 p-1.5 rounded hover:bg-green-50 transition-colors cursor-pointer"
-                      title="Gerenciar Presenças"
-                    >
-                      <lucide-icon [img]="icons.checkSquare" [size]="15"></lucide-icon>
-                    </button>
-                  }
-                  @if (canEditSession(session)) {
-                    <button
-                      (click)="editSession(session)"
-                      class="text-blue-600 hover:text-blue-800 p-1.5 rounded hover:bg-blue-50 transition-colors cursor-pointer"
-                      title="Editar Sessão"
-                    >
-                      <lucide-icon [img]="icons.pencil" [size]="15"></lucide-icon>
-                    </button>
-                  }
-                  @if (canInactivateSession) {
-                    <button
-                      (click)="deleteSession(session.id)"
-                      class="text-destructive hover:text-destructive/80 p-1.5 rounded hover:bg-destructive/10 transition-colors cursor-pointer"
-                      title="Inativar Sessão"
-                    >
-                      <lucide-icon [img]="icons.trash" [size]="15"></lucide-icon>
-                    </button>
-                  }
-                </div>
-              </div>
-
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm mt-3 pt-3 border-t border-border">
-                <div>
-                  <p class="text-xs text-muted-foreground">Educador Responsável</p>
-                  <p class="text-foreground font-medium mt-0.5">{{ session.responsibleEducatorName || 'Não especificado' }}</p>
-                </div>
-                <div>
-                  <p class="text-xs text-muted-foreground">Total de Participantes Registrados</p>
-                  <p class="text-foreground font-medium mt-0.5">{{ session.participantsCount }}</p>
-                </div>
-              </div>
-
-              @if (session.attendanceListLink) {
-                <div class="mt-3">
+                @if (canManageEnrollments) {
                   <button
-                    type="button"
-                    (click)="downloadAttendanceList(session)"
-                    class="text-xs text-primary hover:underline flex items-center gap-1 cursor-pointer"
+                    (click)="removeEnrollment(student.studentId)"
+                    class="text-destructive hover:bg-red-50 p-1.5 rounded-full transition-colors cursor-pointer"
+                    title="Remover Matrícula"
                   >
-                    <lucide-icon [img]="icons.link" [size]="12"></lucide-icon>
-                    Lista de Presença Digital
+                    <lucide-icon [img]="icons.userMinus" [size]="16" />
                   </button>
-                </div>
-              }
+                }
+              </div>
+            } @empty {
+              <p class="text-sm text-muted-foreground text-center py-8 border-t border-border">
+                Nenhum aluno matriculado nesta oficina.
+              </p>
+            }
+          </div>
 
-              @if (session.presences && session.presences.length > 0) {
-                <div class="mt-4 pt-3 border-t border-border">
-                  <h6 class="text-xs font-semibold text-muted-foreground mb-2">Alunos Presentes / Participantes:</h6>
-                  <div class="flex flex-wrap gap-2">
-                    @for (presence of session.presences; track presence.id) {
-                      <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-medium bg-green-50 text-green-700 ring-1 ring-inset ring-green-600/20">
-                        {{ presence.studentName }}
-                      </span>
+          <div class="mt-4">
+            <app-pagination [state]="enrollmentsPagination" />
+          </div>
+        </app-card>
+
+        <!-- Sessões da Oficina -->
+        <app-card contentClass="p-6">
+          <div class="flex items-center justify-between gap-4 mb-4">
+            <h4 class="text-base font-semibold text-foreground">Sessões da Oficina</h4>
+            @if (canCreateSession) {
+              <button
+                appButton
+                size="sm"
+                variant="outline"
+                (click)="addSession()"
+                class="flex items-center gap-1.5 cursor-pointer"
+              >
+                <lucide-icon [img]="icons.plus" [size]="16" />
+                Nova Sessão
+              </button>
+            }
+          </div>
+
+          <div class="space-y-4">
+            @for (session of sessionsPagination.items(); track session.id) {
+              <div class="p-4 bg-[#f9f9ff] rounded-md border border-border">
+                <div class="flex justify-between items-start mb-2">
+                  <h5 class="text-sm font-semibold text-foreground">{{ session.description }}</h5>
+                  <div class="flex items-center gap-1.5">
+                    <span class="text-xs text-muted-foreground tabular-nums mr-1">ID: {{ session.id }}</span>
+                    @if (canRegisterSessionPresence(session)) {
+                      <button
+                        (click)="managePresences(session)"
+                        class="text-[#137333] hover:bg-[#e6f4ea] p-1.5 rounded-full transition-colors cursor-pointer"
+                        title="Gerenciar Presenças"
+                      >
+                        <lucide-icon [img]="icons.checkSquare" [size]="15" />
+                      </button>
+                    }
+                    @if (canEditSession(session)) {
+                      <button
+                        (click)="editSession(session)"
+                        class="text-primary hover:bg-[#e8f0fe] p-1.5 rounded-full transition-colors cursor-pointer"
+                        title="Editar Sessão"
+                      >
+                        <lucide-icon [img]="icons.pencil" [size]="15" />
+                      </button>
+                    }
+                    @if (canInactivateSession) {
+                      <button
+                        (click)="deleteSession(session.id)"
+                        class="text-destructive hover:bg-red-50 p-1.5 rounded-full transition-colors cursor-pointer"
+                        title="Inativar Sessão"
+                      >
+                        <lucide-icon [img]="icons.trash" [size]="15" />
+                      </button>
                     }
                   </div>
                 </div>
-              }
-            </div>
-          } @empty {
-            <p class="text-sm text-muted-foreground italic text-center py-6">Nenhuma sessão registrada nesta oficina.</p>
-          }
-        </div>
 
-        <div class="mt-4">
-          <app-pagination [state]="sessionsPagination" />
-        </div>
-      </app-card>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm mt-3 pt-3 border-t border-border">
+                  <div>
+                    <p class="text-xs text-muted-foreground">Educador Responsável</p>
+                    <p class="text-foreground font-medium mt-0.5">{{ session.responsibleEducatorName || 'Não especificado' }}</p>
+                  </div>
+                  <div>
+                    <p class="text-xs text-muted-foreground">Total de Participantes Registrados</p>
+                    <p class="text-foreground font-medium mt-0.5 tabular-nums">{{ session.participantsCount }}</p>
+                  </div>
+                </div>
+
+                @if (session.attendanceListLink) {
+                  <div class="mt-3">
+                    <button
+                      type="button"
+                      (click)="downloadAttendanceList(session)"
+                      class="text-xs text-primary hover:underline flex items-center gap-1 cursor-pointer"
+                    >
+                      <lucide-icon [img]="icons.link" [size]="12" />
+                      Lista de Presença Digital
+                    </button>
+                  </div>
+                }
+
+                @if (session.presences && session.presences.length > 0) {
+                  <div class="mt-4 pt-3 border-t border-border">
+                    <h6 class="text-xs font-semibold text-muted-foreground mb-2">Alunos Presentes / Participantes:</h6>
+                    <div class="flex flex-wrap gap-2">
+                      @for (presence of session.presences; track presence.id) {
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#e6f4ea] text-[#137333]">
+                          {{ presence.studentName }}
+                        </span>
+                      }
+                    </div>
+                  </div>
+                }
+              </div>
+            } @empty {
+              <p class="text-sm text-muted-foreground text-center py-8 border-t border-border">
+                Nenhuma sessão registrada nesta oficina.
+              </p>
+            }
+          </div>
+
+          <div class="mt-4">
+            <app-pagination [state]="sessionsPagination" />
+          </div>
+        </app-card>
+      </div>
     </div>
   }
-</app-page-layout>
+</div>
