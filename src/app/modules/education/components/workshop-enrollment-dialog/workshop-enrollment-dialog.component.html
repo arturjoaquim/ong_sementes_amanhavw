@@ -6,7 +6,7 @@
     </app-dialog-description>
   </app-dialog-header>
 
-  <form (ngSubmit)="onSubmit()" class="space-y-4 mt-4">
+  <form [formGroup]="enrollmentForm" (ngSubmit)="onSubmit()" class="space-y-4 mt-4">
     <div class="space-y-2">
       <label for="studentSearch" class="text-sm font-medium text-gray-700">Estudante</label>
       <ng-select

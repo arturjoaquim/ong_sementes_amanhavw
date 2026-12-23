@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
-import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { NgSelectComponent } from '@ng-select/ng-select';
 import { concat, Observable, of, Subject } from 'rxjs';
 import {
@@ -59,6 +59,9 @@ export class WorkshopEnrollmentDialogComponent implements OnInit {
   private workshopService = inject(WorkshopService);
 
   selectedStudentControl = new FormControl<StudentPreview | null>(null, [Validators.required]);
+  enrollmentForm = new FormGroup({
+    student: this.selectedStudentControl,
+  });
   studentInput$ = new Subject<string>();
   students$!: Observable<StudentPreview[]>;
 
