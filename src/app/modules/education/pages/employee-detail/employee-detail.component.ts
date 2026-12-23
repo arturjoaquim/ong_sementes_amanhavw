@@ -1,11 +1,10 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
-import { LucideAngularModule, ArrowLeft, Briefcase, User, MapPin, Phone, FileText, Mail, AlertCircle } from 'lucide-angular';
+import { LucideAngularModule, ArrowLeft, ChevronRight, Briefcase, User, MapPin, Phone, FileText, Mail, AlertCircle } from 'lucide-angular';
 import { Dialog } from '@angular/cdk/dialog';
 import { EmployeeResponseDTO } from '../../types/dtos/employee-response.dto';
 import { EmployeeService } from '../../services/employee.service';
-import { PageLayoutComponent } from '../../../../shared/components/page-layout/page-layout.component';
 import { CardComponent } from '../../../../shared/components/card/card.component';
 import { ButtonDirective } from '../../../../shared/directives/button.directive';
 import { SectionHeaderComponent } from '../../components/student-detail-dialog/section-header.component';
@@ -29,7 +28,6 @@ import { buildUfSelectOptions, formatUfSigla } from '../../../../shared/utils/uf
     CommonModule,
     RouterModule,
     LucideAngularModule,
-    PageLayoutComponent,
     CardComponent,
     ButtonDirective,
     SectionHeaderComponent,
@@ -54,6 +52,7 @@ export class EmployeeDetailComponent implements OnInit {
 
   icons = {
     arrowLeft: ArrowLeft,
+    chevronRight: ChevronRight,
     briefcase: Briefcase,
     user: User,
     mapPin: MapPin,
