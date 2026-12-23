@@ -42,7 +42,7 @@ describe('EmployeeDetailComponent', () => {
         complement: 'Apto 1',
         neighborhood: 'Centro',
         city: 'São Paulo',
-        uf: 'SP',
+        ufId: 25,
         cep: '01001-000',
       },
       contact: {

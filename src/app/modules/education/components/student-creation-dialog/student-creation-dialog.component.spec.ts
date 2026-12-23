@@ -5,6 +5,7 @@ import { of } from 'rxjs';
 import { StudentCreationDialogComponent } from './student-creation-dialog.component';
 import { StudentService } from '../../services/student.service';
 import { GuardianService } from '../../services/guardian.service';
+import { LookupService } from '../../../../shared/services/lookup.service';
 
 describe('StudentCreationDialogComponent', () => {
   let component: StudentCreationDialogComponent;
@@ -24,6 +25,14 @@ describe('StudentCreationDialogComponent', () => {
         {
           provide: GuardianService,
           useValue: { buildCreateGuardianDto: jasmine.createSpy('buildCreateGuardianDto') },
+        },
+        {
+          provide: LookupService,
+          useValue: {
+            getLookupAsList: jasmine
+              .createSpy('getLookupAsList')
+              .and.returnValue(of([{ id: 25, name: 'São Paulo', description: 'SP' }])),
+          },
         },
       ],
     }).compileComponents();
@@ -48,7 +57,7 @@ describe('StudentCreationDialogComponent', () => {
         complement: '',
         neighborhood: 'Centro',
         city: 'São Paulo',
-        state: 'SP',
+        state: 25,
       },
       documents: [
         { documentTypeId: 1, documentNumber: '529.982.247-25' },

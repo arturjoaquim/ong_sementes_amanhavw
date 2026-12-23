@@ -24,7 +24,7 @@ export interface PersonAddress {
   complement: string;
   neighborhood: string;
   city: string;
-  uf: string;
+  ufId: number | null;
   cep: string;
 }
 

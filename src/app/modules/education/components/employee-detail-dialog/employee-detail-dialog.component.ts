@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import {
   DialogComponent,
   DialogHeaderComponent,
@@ -19,6 +19,10 @@ import { SectionHeaderComponent } from '../student-detail-dialog/section-header.
 import { DynamicFormDialogComponent, DynamicFormDialogData } from '../../../../shared/components/dynamic-form-dialog/dynamic-form-dialog.component';
 import { UpdateEmployeeDTO } from '../../types/dtos/update-employee.dto';
 import { NotificationService } from '../../../../shared/services/notification.service';
+import { LookupService } from '../../../../shared/services/lookup.service';
+import { LookupDTO } from '../../../../shared/types/lookup.dto';
+import { LookupTypeEnum } from '../../../../shared/utils/lookup-type.enum';
+import { buildUfSelectOptions, formatUfSigla } from '../../../../shared/utils/uf-lookup.util';
 
 @Component({
   selector: 'app-employee-detail-dialog',
@@ -42,8 +46,17 @@ export class EmployeeDetailDialogComponent {
   private dialog = inject(Dialog);
   private employeeService = inject(EmployeeService);
   private authService = inject(AuthService);
+  private lookupService = inject(LookupService);
 
   employee = signal(this.data.employee);
+  ufMap = signal<Record<number, LookupDTO>>({});
+
+  ngOnInit(): void {
+    this.lookupService.getLookupAsMap(LookupTypeEnum.UF).subscribe({
+      next: (map) => this.ufMap.set(map),
+      error: () => this.ufMap.set({}),
+    });
+  }
 
   get canManageEmployees(): boolean {
     return this.authService.hasAnyRole(ROLES.GERENCIAR_FUNCIONARIOS);
@@ -98,7 +111,7 @@ export class EmployeeDetailDialogComponent {
         initialData: {
             ...this.employee().person.address,
             number: this.employee().person.address?.streetNumber,
-            state: this.employee().person.address?.uf,
+            state: this.employee().person.address?.ufId,
             zipCode: this.employee().person.address?.cep
         },
         formConfig: [
@@ -107,7 +120,13 @@ export class EmployeeDetailDialogComponent {
           { name: 'complement', label: 'Complemento', type: 'text' },
           { name: 'neighborhood', label: 'Bairro', type: 'text', required: true },
           { name: 'city', label: 'Cidade', type: 'text', required: true },
-          { name: 'state', label: 'Estado', type: 'text', required: true },
+          {
+            name: 'state',
+            label: 'Estado (UF)',
+            type: 'select',
+            options: buildUfSelectOptions(this.ufMap()),
+            required: true,
+          },
           { name: 'zipCode', label: 'CEP', type: 'text', required: true },
         ],
       },
@@ -162,7 +181,7 @@ export class EmployeeDetailDialogComponent {
                           complement: result.complement,
                           neighborhood: result.neighborhood,
                           city: result.city,
-                          uf: result.state,
+                          ufId: result.state != null ? Number(result.state) : null,
                           cep: result.zipCode
                       }
                   }
@@ -203,7 +222,8 @@ export class EmployeeDetailDialogComponent {
     let address = `${addr.street}, ${addr.streetNumber}`;
     if (addr.complement) address += ` - ${addr.complement}`;
     address += ` - ${addr.neighborhood}`;
-    address += ` - ${addr.city}/${addr.uf}`;
+    const ufSigla = formatUfSigla(addr.ufId, this.ufMap());
+    address += ufSigla ? ` - ${addr.city}/${ufSigla}` : ` - ${addr.city}`;
     address += ` - CEP: ${addr.cep}`;
     return address;
   }

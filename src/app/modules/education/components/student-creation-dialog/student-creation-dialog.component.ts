@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, inject, OnInit, signal } from '@angular/core';
 import {
   DialogComponent,
   DialogDescriptionComponent,
@@ -33,6 +33,9 @@ import {
   MedicalLocation, MedicalLocationMap,
 } from '../../../../shared/utils/lookup.enums';
 import { StudentService } from '../../services/student.service';
+import { LookupService } from '../../../../shared/services/lookup.service';
+import { LookupDTO } from '../../../../shared/types/lookup.dto';
+import { LookupTypeEnum } from '../../../../shared/utils/lookup-type.enum';
 import { GuardianService } from '../../services/guardian.service';
 import { finalize } from 'rxjs/operators';
 import {
@@ -76,6 +79,8 @@ export class StudentCreationDialogComponent implements OnInit {
   educationStatusOptions!: EducationStatus[];
   enrollmentOriginOptions!: EnrollmentOrigin[];
   dwellingTypeOptions!: DwellingType[];
+  ufOptions = signal<LookupDTO[]>([]);
+  private readonly lookupService = inject(LookupService);
 
   tabs: Tab[] = [
     { id: 'personal', label: 'Dados Pessoais' },
@@ -105,7 +110,7 @@ export class StudentCreationDialogComponent implements OnInit {
         complement: new FormControl(''),
         neighborhood: new FormControl('', [Validators.required]),
         city: new FormControl('', [Validators.required]),
-        state: new FormControl('', [Validators.required]),
+        state: new FormControl<number | null>(null, [Validators.required]),
         zipCode: new FormControl('', [Validators.required]),
       }),
       documents: new FormArray([
@@ -153,6 +158,11 @@ export class StudentCreationDialogComponent implements OnInit {
   });
 
   ngOnInit(): void {
+    this.lookupService.getLookupAsList(LookupTypeEnum.UF).subscribe({
+      next: (ufs) => this.ufOptions.set(ufs),
+      error: () => this.ufOptions.set([]),
+    });
+
     this.raceTypeOptions = Object.values(RaceType).map((raceType) => ({
       id: raceType.id,
       descricao: raceType.descricao,
@@ -351,7 +361,7 @@ export class StudentCreationDialogComponent implements OnInit {
                       complement: formValue.personData.address.complement,
                       neighborhood: formValue.personData.address.neighborhood,
                       city: formValue.personData.address.city,
-                      uf: formValue.personData.address.state,
+                      ufId: formValue.personData.address.state,
                       cep: formValue.personData.address.zipCode
                   },
                   contact: {

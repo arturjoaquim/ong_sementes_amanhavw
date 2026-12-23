@@ -17,6 +17,10 @@ import { SystemUser } from '../../../admin/types/user-management.type';
 import { AuthService } from '../../../../core/services/auth.service';
 import { ROLES } from '../../../../core/constants/roles';
 import { NotificationService } from '../../../../shared/services/notification.service';
+import { LookupService } from '../../../../shared/services/lookup.service';
+import { LookupDTO } from '../../../../shared/types/lookup.dto';
+import { LookupTypeEnum } from '../../../../shared/utils/lookup-type.enum';
+import { buildUfSelectOptions, formatUfSigla } from '../../../../shared/utils/uf-lookup.util';
 
 @Component({
   selector: 'app-employee-detail',
@@ -40,9 +44,11 @@ export class EmployeeDetailComponent implements OnInit {
   private employeeService = inject(EmployeeService);
   private userService = inject(UserManagementService);
   private authService = inject(AuthService);
+  private lookupService = inject(LookupService);
 
   employee = signal<EmployeeResponseDTO | null>(null);
   availableUsers = signal<SystemUser[]>([]);
+  ufMap = signal<Record<number, LookupDTO>>({});
   loading = signal<boolean>(true);
   errorMessage = signal<string | null>(null);
 
@@ -62,6 +68,10 @@ export class EmployeeDetailComponent implements OnInit {
     if (id) {
       this.loadEmployee(Number(id));
       this.loadUsers();
+      this.lookupService.getLookupAsMap(LookupTypeEnum.UF).subscribe({
+        next: (map) => this.ufMap.set(map),
+        error: () => this.ufMap.set({}),
+      });
     } else {
       this.errorMessage.set('Identificador do funcionário não informado.');
       this.loading.set(false);
@@ -154,7 +164,7 @@ export class EmployeeDetailComponent implements OnInit {
         initialData: {
           ...emp.person.address,
           number: emp.person.address?.streetNumber,
-          state: emp.person.address?.uf,
+          state: emp.person.address?.ufId,
           zipCode: emp.person.address?.cep,
         },
         formConfig: [
@@ -163,7 +173,13 @@ export class EmployeeDetailComponent implements OnInit {
           { name: 'complement', label: 'Complemento', type: 'text' },
           { name: 'neighborhood', label: 'Bairro', type: 'text', required: true },
           { name: 'city', label: 'Cidade', type: 'text', required: true },
-          { name: 'state', label: 'Estado', type: 'text', required: true },
+          {
+            name: 'state',
+            label: 'Estado (UF)',
+            type: 'select',
+            options: buildUfSelectOptions(this.ufMap()),
+            required: true,
+          },
           { name: 'zipCode', label: 'CEP', type: 'text', required: true },
         ],
       },
@@ -219,7 +235,7 @@ export class EmployeeDetailComponent implements OnInit {
                   complement: result.complement,
                   neighborhood: result.neighborhood,
                   city: result.city,
-                  uf: result.state,
+                  ufId: result.state != null ? Number(result.state) : null,
                   cep: result.zipCode,
                 },
               },
@@ -258,7 +274,8 @@ export class EmployeeDetailComponent implements OnInit {
     let address = `${addr.street}, ${addr.streetNumber}`;
     if (addr.complement) address += ` - ${addr.complement}`;
     address += ` - ${addr.neighborhood}`;
-    address += ` - ${addr.city}/${addr.uf}`;
+    const ufSigla = formatUfSigla(addr.ufId, this.ufMap());
+    address += ufSigla ? ` - ${addr.city}/${ufSigla}` : ` - ${addr.city}`;
     address += ` - CEP: ${addr.cep}`;
     return address;
   }

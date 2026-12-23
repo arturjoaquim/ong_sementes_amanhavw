@@ -264,12 +264,16 @@
             </div>
             <div class="w-full mb-2">
               <label class="app-label pb-1" for="state-input"
-                >Estado <span class="text-red-500">*</span></label
+                >Estado (UF) <span class="text-red-500">*</span></label
               >
-              <input
-                class="app-input"
-                id="state-input"
+              <ng-select
+                class="app-select"
+                labelForId="state-input"
                 formControlName="state"
+                [items]="ufOptions()"
+                bindLabel="name"
+                bindValue="id"
+                placeholder="Selecione o estado..."
                 [class.!border-red-500]="isControlInvalid('personData.address.state')"
               />
               @if (isControlInvalid('personData.address.state')) {

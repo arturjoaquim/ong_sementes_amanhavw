@@ -20,7 +20,7 @@ export class PersonConverter {
         complement: dto.address.complement,
         neighborhood: dto.address.neighborhood,
         city: dto.address.city,
-        uf: dto.address.uf,
+        ufId: dto.address.ufId ?? null,
         cep: dto.address.cep
       } : undefined,
       contact: dto.contact ? {
@@ -63,7 +63,7 @@ export class PersonConverter {
         street: person.address.street,
         neighborhood: person.address.neighborhood,
         city: person.address.city,
-        uf: person.address.uf,
+        ufId: person.address.ufId ?? null,
         complement: person.address.complement
       } : null as any,
       contact: person.contact ? {

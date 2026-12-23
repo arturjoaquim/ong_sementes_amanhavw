@@ -269,12 +269,15 @@
             }
           </div>
           <div>
-            <label class="app-label pb-1">Estado <span class="text-red-500">*</span></label>
-            <input
-              class="app-input"
-              [class.!border-red-500]="isInvalid('address.state')"
-              type="text"
+            <label class="app-label pb-1">Estado (UF) <span class="text-red-500">*</span></label>
+            <ng-select
+              class="app-select"
               formControlName="state"
+              [items]="ufOptions()"
+              bindLabel="name"
+              bindValue="id"
+              placeholder="Selecione o estado..."
+              [class.!border-red-500]="isInvalid('address.state')"
             />
             @if (isInvalid('address.state')) {
               <p class="text-xs text-red-600 mt-1">Estado é obrigatório.</p>
