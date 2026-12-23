@@ -156,4 +156,19 @@ describe('WorkshopEnrollmentDialogComponent', () => {
     component.cancel();
     expect(mockDialogRef.close).toHaveBeenCalledWith(false);
   });
+
+  it('deve chamar enrollStudent ao clicar no botão Matricular no DOM sem submit nativo', () => {
+    const student = makeStudent(7, 'Pedro Santos');
+    mockWorkshopService.enrollStudent.and.returnValue(of(void 0));
+
+    component.selectedStudentControl.setValue(student);
+    fixture.detectChanges();
+
+    const submitBtn = fixture.nativeElement.querySelector('button[type="submit"]') as HTMLButtonElement;
+    expect(submitBtn.disabled).toBeFalse();
+    submitBtn.click();
+
+    expect(mockWorkshopService.enrollStudent).toHaveBeenCalledWith(10, 7);
+    expect(mockDialogRef.close).toHaveBeenCalledWith(true);
+  });
 });
