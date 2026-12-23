@@ -104,6 +104,15 @@
                         >
                           <lucide-icon [img]="icons.pencil" [size]="16" />
                         </button>
+                        @if (user.active) {
+                          <button
+                            (click)="sendNewPassword(user)"
+                            class="text-emerald-600 hover:text-emerald-800 p-1.5 rounded hover:bg-emerald-50 transition-colors cursor-pointer"
+                            title="Enviar nova senha por e-mail"
+                          >
+                            <lucide-icon [img]="icons.mail" [size]="16" />
+                          </button>
+                        }
                         @if (!isCurrentUser(user)) {
                           <button
                             (click)="toggleUserActive(user)"

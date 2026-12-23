@@ -10,20 +10,6 @@ export const routes: Routes = [
       import('./modules/auth/pages/login/login.component').then((m) => m.LoginComponent),
   },
   {
-    path: 'forgot-password',
-    loadComponent: () =>
-      import('./modules/auth/pages/forgot-password/forgot-password.component').then(
-        (m) => m.ForgotPasswordComponent,
-      ),
-  },
-  {
-    path: 'reset-password',
-    loadComponent: () =>
-      import('./modules/auth/pages/reset-password/reset-password.component').then(
-        (m) => m.ResetPasswordComponent,
-      ),
-  },
-  {
     path: '',
     loadComponent: () => import('./layout/main-layout/main-layout.component').then(m => m.MainLayoutComponent),
     canActivate: [authGuard], // O Guard protege o layout inteiro

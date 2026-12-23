@@ -33,4 +33,12 @@ export class UserManagementService {
   update(id: number, dto: UpdateUserDTO): Observable<SystemUser> {
     return this.http.patch<SystemUser>(`${this.apiUrl}/${id}`, dto, { withCredentials: true });
   }
+
+  resetPasswordByAdmin(id: number, email?: string): Observable<{ message: string }> {
+    return this.http.post<{ message: string }>(
+      `${this.apiUrl}/${id}/reset-password`,
+      email ? { email } : {},
+      { withCredentials: true },
+    );
+  }
 }
