@@ -52,15 +52,15 @@
     </div>
   }
 
-  @if (apiErrorMessage) {
+  @if (apiErrorMessage()) {
     <div
       role="alert"
       class="mt-4 rounded-md border border-red-300 bg-red-50 p-3 text-sm text-red-800"
     >
-      <p class="font-semibold">{{ apiErrorMessage }}</p>
-      @if (apiFieldErrorList.length > 0) {
+      <p class="font-semibold">{{ apiErrorMessage() }}</p>
+      @if (apiFieldErrorList().length > 0) {
         <ul class="list-disc list-inside mt-1 space-y-0.5">
-          @for (fieldErr of apiFieldErrorList; track fieldErr) {
+          @for (fieldErr of apiFieldErrorList(); track fieldErr) {
             <li>{{ fieldErr }}</li>
           }
         </ul>
@@ -726,7 +726,7 @@
     }
 
     <div class="flex items-center justify-between gap-3 pt-4 mt-6 border-t">
-      <button appButton type="button" variant="outline" [disabled]="isSubmitting" (click)="cancel()">
+      <button appButton type="button" variant="outline" [disabled]="isSubmitting()" (click)="cancel()">
         Cancelar
       </button>
 
@@ -736,7 +736,7 @@
             appButton
             type="button"
             variant="outline"
-            [disabled]="isSubmitting"
+            [disabled]="isSubmitting()"
             (click)="previousStep()"
           >
             Anterior
@@ -746,8 +746,8 @@
         @if (!isLastStep) {
           <button appButton type="button" (click)="nextStep()">Próximo</button>
         } @else {
-          <button appButton type="submit" [disabled]="isSubmitting">
-            {{ isSubmitting ? 'Salvando...' : 'Criar Estudante' }}
+          <button appButton type="submit" [disabled]="isSubmitting()">
+            {{ isSubmitting() ? 'Salvando...' : 'Criar Estudante' }}
           </button>
         }
       </div>

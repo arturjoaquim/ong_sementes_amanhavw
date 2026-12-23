@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import {
   DialogComponent,
   DialogDescriptionComponent,
@@ -77,9 +77,9 @@ export class EmployeeCreationDialogComponent implements OnInit {
   ];
   activeTab = 'personal';
   stepValidationErrors: string[] = [];
-  apiErrorMessage: string | null = null;
-  apiFieldErrorList: string[] = [];
-  isSubmitting = false;
+  apiErrorMessage = signal<string | null>(null);
+  apiFieldErrorList = signal<string[]>([]);
+  isSubmitting = signal(false);
 
   employeeForm = new FormGroup({
     personal: new FormGroup({
@@ -265,10 +265,10 @@ export class EmployeeCreationDialogComponent implements OnInit {
   }
 
   onSubmit(): void {
-    this.apiErrorMessage = null;
-    this.apiFieldErrorList = [];
+    this.apiErrorMessage.set(null);
+    this.apiFieldErrorList.set([]);
 
-    if (this.isSubmitting) {
+    if (this.isSubmitting()) {
       return;
     }
 
@@ -277,7 +277,7 @@ export class EmployeeCreationDialogComponent implements OnInit {
     }
 
     const formValue = this.employeeForm.getRawValue();
-    this.isSubmitting = true;
+    this.isSubmitting.set(true);
 
     const dto: any = {
       person: {
@@ -317,15 +317,15 @@ export class EmployeeCreationDialogComponent implements OnInit {
 
     this.employeeService
       .createEmployee(dto)
-      .pipe(finalize(() => (this.isSubmitting = false)))
+      .pipe(finalize(() => this.isSubmitting.set(false)))
       .subscribe({
         next: () => {
           this.dialogRef.close(true);
         },
         error: (err) => {
           const parsed = parseApiError(err, 'Erro ao criar funcionário.');
-          this.apiErrorMessage = parsed.message;
-          this.apiFieldErrorList = parsed.fieldErrors ? Object.values(parsed.fieldErrors) : [];
+          this.apiErrorMessage.set(parsed.message);
+          this.apiFieldErrorList.set(parsed.fieldErrors ? Object.values(parsed.fieldErrors) : []);
         },
       });
   }

@@ -16,7 +16,7 @@
         [items]="(students$ | async) || []"
         [multiple]="false"
         [typeahead]="studentInput$"
-        [loading]="isLoadingStudents"
+        [loading]="isLoadingStudents()"
         bindLabel="name"
         placeholder="Digite o nome do estudante..."
         notFoundText="Nenhum estudante encontrado"
@@ -25,25 +25,25 @@
       >
       </ng-select>
 
-      @if (searchError) {
-        <p class="text-xs text-red-600">{{ searchError }}</p>
+      @if (searchError()) {
+        <p class="text-xs text-red-600">{{ searchError() }}</p>
       }
     </div>
 
-    @if (submitError) {
-      <p class="text-sm text-red-600">{{ submitError }}</p>
+    @if (submitError()) {
+      <p role="alert" class="text-sm text-red-600">{{ submitError() }}</p>
     }
 
     <div class="flex justify-end gap-3 pt-4">
-      <button appButton type="button" variant="outline" [disabled]="isSubmitting" (click)="cancel()">
+      <button appButton type="button" variant="outline" [disabled]="isSubmitting()" (click)="cancel()">
         Cancelar
       </button>
       <button
         appButton
         type="submit"
-        [disabled]="!selectedStudentControl.valid || isSubmitting"
+        [disabled]="!selectedStudentControl.valid || isSubmitting()"
       >
-        {{ isSubmitting ? 'Matriculando...' : 'Matricular' }}
+        {{ isSubmitting() ? 'Matriculando...' : 'Matricular' }}
       </button>
     </div>
   </form>
