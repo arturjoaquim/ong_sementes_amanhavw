@@ -100,6 +100,16 @@ describe('MainLayoutComponent', () => {
     expect(changePasswordSpy).toHaveBeenCalledWith('OldPassword1', 'NewPassword2');
   });
 
+  it('deve configurar p-toast acima do header e com margem superior', () => {
+    const fixture = TestBed.createComponent(MainLayoutComponent);
+    fixture.detectChanges();
+
+    const toastEl = fixture.nativeElement.querySelector('p-toast') as HTMLElement;
+    expect(toastEl).toBeTruthy();
+    expect(toastEl.classList.contains('!z-[100]')).toBeTrue();
+    expect(toastEl.style.marginTop).toBe('4.5rem');
+  });
+
   it('deve redirecionar para /login mesmo se o logout falhar no servidor', () => {
     logoutSpy.and.returnValue(throwError(() => new Error('401')));
     const fixture = TestBed.createComponent(MainLayoutComponent);

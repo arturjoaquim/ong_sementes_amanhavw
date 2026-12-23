@@ -25,7 +25,12 @@ import { ToastModule } from 'primeng/toast';
   ],
   template: `
     <div class="min-h-screen bg-gray-50">
-      <p-toast position="top-right" />
+      <p-toast
+        position="top-right"
+        [baseZIndex]="10000"
+        styleClass="!z-[100]"
+        [style]="{ marginTop: '4.5rem' }"
+      />
       <p-confirmDialog [style]="{ width: '450px' }" />
 
       @if (isMobileMenuOpen()) {
