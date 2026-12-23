@@ -2,25 +2,22 @@
   [title]="canManageStudents ? 'Gerenciar estudantes' : 'Estudantes'"
   description="Pesquise, visualize e gerencie registros de estudantes."
 >
-  <lucide-icon page-icon [img]="icons.users" size="24" class="text-green-600" />
+  <lucide-icon page-icon [img]="icons.users" size="24" class="text-primary" />
 
-  <div page-filters>
-    <app-student-search (searchCompleted)="pagination.setResult($event)">
-      @if (canCreateStudent) {
-        <button
-          appButton
-          (click)="handleCreateStudent(undefined)"
-          class="bg-green-600 hover:bg-green-700"
-        >
-          <lucide-icon [img]="icons.userPlus" size="18" class="mr-2" />
-          Adicionar Estudante
-        </button>
-      }
-    </app-student-search>
+  <div page-actions>
+    @if (canCreateStudent) {
+      <button appButton (click)="handleCreateStudent(undefined)">
+        <lucide-icon [img]="icons.userPlus" size="18" />
+        Adicionar Estudante
+      </button>
+    }
   </div>
 
-  <app-student-list
-    [pagination]="pagination"
-    (viewStudentDetail)="showStudentDetails($event)"
-  />
+  <div class="w-full rounded-md border border-border bg-card overflow-hidden">
+    <app-student-search (searchCompleted)="pagination.setResult($event)" />
+    <app-student-list
+      [pagination]="pagination"
+      (viewStudentDetail)="showStudentDetails($event)"
+    />
+  </div>
 </app-page-layout>

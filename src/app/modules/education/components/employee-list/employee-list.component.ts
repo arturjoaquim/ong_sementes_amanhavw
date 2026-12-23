@@ -1,6 +1,5 @@
 import { Component, input, output } from '@angular/core';
 import { Eye, LucideAngularModule, User, Mail, Phone } from 'lucide-angular';
-import { CardComponent } from '../../../../shared/components/card/card.component';
 import { EmployeePreview } from '../../types/employee-preview.type';
 import { CommonModule } from '@angular/common';
 import { ButtonDirective } from '../../../../shared/directives/button.directive';
@@ -17,7 +16,6 @@ import { PaginationState } from '../../../../shared/utils/pagination-state';
     CommonModule,
     LucideAngularModule,
     ButtonDirective,
-    CardComponent,
     BadgeComponent,
     PaginationComponent,
   ],

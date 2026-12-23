@@ -1,19 +1,33 @@
 <app-page-layout
   title="Oficinas"
-  description="Gerencie as oficinas e atividades educacionais"
+  description="Gerencie as oficinas, limites de vagas e atividades educacionais."
 >
-  <lucide-icon page-icon [img]="icons.briefcase" [size]="24" class="text-blue-600"></lucide-icon>
+  <lucide-icon page-icon [img]="icons.briefcase" [size]="24" class="text-primary" />
 
-  <div page-filters>
+  <div page-actions class="flex items-center gap-2.5">
+    @if (canCreateSession) {
+      <button appButton variant="outline" (click)="handleCreateSession()">
+        <lucide-icon [img]="icons.calendarPlus" [size]="18" />
+        Nova Sessão
+      </button>
+    }
+    @if (canCreateWorkshop) {
+      <button appButton (click)="handleCreateWorkshop()">
+        <lucide-icon [img]="icons.plus" [size]="18" />
+        Nova Oficina
+      </button>
+    }
+  </div>
+
+  <div class="w-full rounded-md border border-border bg-card overflow-hidden">
     <app-workshop-search
       (searchCompleted)="pagination.setResult($event)"
       (createWorkshop)="handleCreateWorkshop()"
       (createSession)="handleCreateSession()"
-    ></app-workshop-search>
+    />
+    <app-workshop-list
+      [pagination]="pagination"
+      (viewWorkshopDetail)="showWorkshopDetails($event)"
+    />
   </div>
-
-  <app-workshop-list
-    [pagination]="pagination"
-    (viewWorkshopDetail)="showWorkshopDetails($event)"
-  ></app-workshop-list>
 </app-page-layout>

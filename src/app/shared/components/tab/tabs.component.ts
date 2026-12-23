@@ -7,17 +7,17 @@ import { CommonModule } from '@angular/common';
   standalone: true,
   imports: [CommonModule],
   template: `
-    <div class="border-b border-gray-200">
+    <div class="border-b border-border">
       <nav class="-mb-px flex space-x-8 flex-wrap" aria-label="Tabs">
         @for (tab of tabs(); track tab.id) {
           <button
             (click)="selectTab(tab.id)"
             [ngClass]="
               activeTab() === tab.id
-                ? 'border-blue-500 text-blue-600'
-                : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                ? 'border-primary text-primary'
+                : 'border-transparent text-muted-foreground hover:text-foreground hover:border-border'
             "
-            class="whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm"
+            class="whitespace-nowrap pb-3 pt-1 px-1 border-b-2 font-medium text-sm transition-colors cursor-pointer"
           >
             {{ tab.label }}
           </button>

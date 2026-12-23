@@ -1,7 +1,6 @@
 import { Component, input, output } from '@angular/core';
 import { Eye, LucideAngularModule, Users, Clock } from 'lucide-angular';
 import { BadgeComponent } from '../../../../shared/components/badge/badge.component';
-import { CardComponent } from '../../../../shared/components/card/card.component';
 import { WorkshopPreview } from '../../types/workshop-preview.type';
 import { CommonModule } from '@angular/common';
 import { ButtonDirective } from '../../../../shared/directives/button.directive';
@@ -12,7 +11,7 @@ import { PaginationState } from '../../../../shared/utils/pagination-state';
   selector: 'app-workshop-list',
   templateUrl: './workshop-list.component.html',
   standalone: true,
-  imports: [CommonModule, LucideAngularModule, BadgeComponent, ButtonDirective, CardComponent, PaginationComponent],
+  imports: [CommonModule, LucideAngularModule, BadgeComponent, ButtonDirective, PaginationComponent],
 })
 export class WorkshopListComponent {
   icons = {

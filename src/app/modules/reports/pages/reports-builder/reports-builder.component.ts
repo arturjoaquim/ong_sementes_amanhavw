@@ -14,6 +14,7 @@ import {
   Play,
   RotateCcw,
   Save,
+  SlidersHorizontal,
   Trash2,
 } from 'lucide-angular';
 import { ButtonDirective } from '../../../../shared/directives/button.directive';
@@ -61,6 +62,7 @@ export class ReportsBuilderComponent implements OnInit {
     trash2: Trash2,
     bookmark: Bookmark,
     filter: Filter,
+    sliders: SlidersHorizontal,
     arrowDownUp: ArrowDownUp,
     chevronLeft: ChevronLeft,
     chevronRight: ChevronRight,
@@ -85,9 +87,14 @@ export class ReportsBuilderComponent implements OnInit {
   savingTemplate = signal<boolean>(false);
   errorMessage = signal<string | null>(null);
 
+  showAllFilters = signal<boolean>(false);
   showSaveDialog = signal<boolean>(false);
   templateName = signal<string>('');
   templateDescription = signal<string>('');
+
+  toggleAllFilters(): void {
+    this.showAllFilters.update((v) => !v);
+  }
   templateShared = signal<boolean>(false);
 
   currentDataset = computed<DatasetMetadata | null>(() => {

@@ -1,6 +1,6 @@
 import { Component, inject, OnInit, viewChild } from '@angular/core';
 import { Router } from '@angular/router';
-import { LucideAngularModule, Briefcase } from 'lucide-angular';
+import { LucideAngularModule, Briefcase, Plus, CalendarPlus } from 'lucide-angular';
 import { WorkshopSearchComponent } from '../../components/workshop-search/workshop-search.component';
 import { WorkshopListComponent } from '../../components/workshop-list/workshop-list.component';
 import { Workshop } from '../../types/workshop.type';
@@ -10,6 +10,9 @@ import { WorkshopService } from '../../services/workshop.service';
 import { WorkshopPreview } from '../../types/workshop-preview.type';
 import { WorkshopSessionFormDialogComponent } from '../../components/workshop-session-form-dialog/workshop-session-form-dialog.component';
 import { PageLayoutComponent } from '../../../../shared/components/page-layout/page-layout.component';
+import { ButtonDirective } from '../../../../shared/directives/button.directive';
+import { AuthService } from '../../../../core/services/auth.service';
+import { ROLES } from '../../../../core/constants/roles';
 import { createPaginationState } from '../../../../shared/utils/pagination-state';
 import { NotificationService } from '../../../../shared/services/notification.service';
 
@@ -21,14 +24,29 @@ import { NotificationService } from '../../../../shared/services/notification.se
     WorkshopSearchComponent,
     WorkshopListComponent,
     PageLayoutComponent,
+    ButtonDirective,
   ],
   standalone: true,
 })
 export class WorkshopComponent implements OnInit {
   private readonly notification = inject(NotificationService);
+  private readonly authService = inject(AuthService);
   icons = {
     briefcase: Briefcase,
+    plus: Plus,
+    calendarPlus: CalendarPlus,
   };
+
+  get canCreateWorkshop(): boolean {
+    return this.authService.hasAnyRole(ROLES.GERENCIAR_OFICINAS);
+  }
+
+  get canCreateSession(): boolean {
+    return this.authService.hasAnyRole(
+      ROLES.GERENCIAR_OFICINAS,
+      ROLES.CRIAR_E_EDITAR_SESSOES_PROPRIAS,
+    );
+  }
 
   dialog = inject(Dialog);
   router = inject(Router);
