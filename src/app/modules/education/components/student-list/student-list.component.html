@@ -1,84 +1,73 @@
 <div class="relative w-full overflow-x-auto">
-  <div>
-    <table class="w-full caption-bottom text-sm">
-      <thead class="[&_tr]:border-b">
-        <tr class="hover:bg-muted/50 data-[state=selected]:bg-muted">
-          <th>Aluno</th>
-          <th>ID</th>
-          <th>Idade</th>
-          <th>Grau de Ensino</th>
-          <th>Responsável</th>
-          <th>Contato do Responsável</th>
-          <th>Frequência</th>
-          <th>Status</th>
-          <th class="text-right">Ações</th>
+  <table class="w-full text-left border-collapse text-sm">
+    <thead class="bg-[#f2f3fd]/60 border-b border-border">
+      <tr>
+        <th class="px-4 py-3 text-xs font-medium uppercase tracking-wider text-muted-foreground">Aluno</th>
+        <th class="px-4 py-3 text-xs font-medium uppercase tracking-wider text-muted-foreground">ID</th>
+        <th class="px-4 py-3 text-xs font-medium uppercase tracking-wider text-muted-foreground">Idade</th>
+        <th class="px-4 py-3 text-xs font-medium uppercase tracking-wider text-muted-foreground">Grau de Ensino</th>
+        <th class="px-4 py-3 text-xs font-medium uppercase tracking-wider text-muted-foreground">Responsável</th>
+        <th class="px-4 py-3 text-xs font-medium uppercase tracking-wider text-muted-foreground">Contato do Responsável</th>
+        <th class="px-4 py-3 text-xs font-medium uppercase tracking-wider text-muted-foreground">Frequência</th>
+        <th class="px-4 py-3 text-xs font-medium uppercase tracking-wider text-muted-foreground">Status</th>
+        <th class="px-4 py-3 text-xs font-medium uppercase tracking-wider text-muted-foreground text-right">Ações</th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-border">
+      @if (pagination().items().length === 0) {
+        <tr>
+          <td colSpan="9" class="text-center py-8 text-muted-foreground">
+            Nenhum estudante corresponde aos filtros.
+          </td>
         </tr>
-      </thead>
-      <tbody>
-        @if (pagination().items().length === 0) {
-          <tr class="hover:bg-muted/50 data-[state=selected]:bg-muted">
-            <td colSpan="9" class="text-center py-8 text-gray-500">
-              Nenhum estudante corresponde aos filtros.
+      } @else {
+        @for (student of pagination().items(); track student.id) {
+          <tr class="hover:bg-[#f2f3fd]/40 transition-colors">
+            <td class="px-4 py-3 whitespace-nowrap">
+              <div class="flex items-center gap-3">
+                <app-avatar contentClass="h-8 w-8">
+                  @if (student.avatar) {
+                    <img class="app-avatar-image" [src]="student.avatar" [alt]="student.name" />
+                  }
+                  <app-avatar-fallback>{{ getInitials(student.name) }}</app-avatar-fallback>
+                </app-avatar>
+                <span class="font-medium text-foreground">{{ student.name }}</span>
+              </div>
+            </td>
+            <td class="px-4 py-3 whitespace-nowrap tabular-nums text-muted-foreground">{{ student.id }}</td>
+            <td class="px-4 py-3 whitespace-nowrap tabular-nums text-foreground">{{ student.age }} anos</td>
+            <td class="px-4 py-3 whitespace-nowrap text-foreground">{{ student.grade }}</td>
+            <td class="px-4 py-3 whitespace-nowrap text-foreground">{{ student.guardian }}</td>
+            <td class="px-4 py-3 whitespace-nowrap tabular-nums text-muted-foreground">{{ student.guardianPhone }}</td>
+            <td class="px-4 py-3 whitespace-nowrap tabular-nums">
+              <span [class]="getAttendanceColor(student.attendance)">
+                {{ student.attendance | number:'1.2-2' }}%
+              </span>
+            </td>
+            <td class="px-4 py-3 whitespace-nowrap">
+              <app-badge [contentClass]="getStatusColor(student.status)">
+                {{ getStatusLabel(student.status) }}
+              </app-badge>
+            </td>
+            <td class="px-4 py-3 whitespace-nowrap text-right">
+              <button
+                appButton
+                variant="ghost"
+                size="sm"
+                (click)="viewDetails(student)"
+                class="text-primary hover:bg-[#e8f0fe]"
+              >
+                <lucide-icon [img]="icons.eye" size="16" />
+                Ver Detalhes
+              </button>
             </td>
           </tr>
-        } @else {
-          @for (student of pagination().items(); track student.id) {
-            <tr key="{student.id}" class="hover:bg-gray-50">
-              <td class="whitespace-nowrap">
-                <div class="flex items-center gap-3">
-                  <app-avatar>
-                    @if (student.avatar) {
-                      <img
-                        class="app-avatar-image"
-                        src="{{ student.avatar }}"
-                        alt="{{ student.name }}"
-                      />
-                    }
-                    <app-avatar-fallback>{{ getInitials(student.name) }}</app-avatar-fallback>
-                  </app-avatar>
-                  <span className="text-gray-900">{{ student.name }}</span>
-                </div>
-              </td>
-              <td class="whitespace-nowrap text-gray-600">{{ student.id }}</td>
-              <td class="whitespace-nowrap text-gray-600">{{ student.age }}</td>
-              <td class="whitespace-nowrap text-gray-600">{{ student.grade }}</td>
-              <td class="whitespace-nowrap text-gray-600">{{ student.guardian }}</td>
-              <td class="whitespace-nowrap">
-                <div class="flex items-center gap-2 text-sm text-gray-600">
-                  <lucide-icon [img]="icons.phone" size="16" />
-                  <span>{{ formatPhoneDisplay(student.guardianPhone) }}</span>
-                </div>
-              </td>
-              <td class="whitespace-nowrap">
-                <span [class]="getAttendanceColor(student.attendance)">
-                  {{ student.attendance | number:'1.2-2' }}%
-                </span>
-              </td>
-              <td class="whitespace-nowrap">
-                <app-badge [contentClass]="getStatusColor(student.status)">{{
-                  getStatusLabel(student.status)
-                }}</app-badge>
-              </td>
-              <td class="whitespace-nowrap text-right">
-                <button
-                  appButton
-                  variant="ghost"
-                  size="sm"
-                  (click)="viewDetails(student)"
-                  class="text-green-600 hover:text-green-700 hover:bg-green-50"
-                >
-                  <lucide-icon [img]="icons.eye" size="16" class="mr-1" />
-                  Ver Detalhes
-                </button>
-              </td>
-            </tr>
-          }
         }
-      </tbody>
-    </table>
-  </div>
+      }
+    </tbody>
+  </table>
+</div>
 
-  <div class="mt-4">
-    <app-pagination [state]="pagination()" />
-  </div>
+<div class="px-4 py-2 border-t border-border bg-card">
+  <app-pagination [state]="pagination()" />
 </div>

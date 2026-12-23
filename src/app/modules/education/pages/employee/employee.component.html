@@ -1,18 +1,26 @@
 <app-page-layout
   title="Funcionários"
-  description="Gerencie os funcionários da instituição"
+  description="Gerencie os funcionários, cargos e contatos da instituição."
 >
-  <lucide-icon page-icon [img]="icons.briefcase" [size]="24" class="text-blue-600"></lucide-icon>
+  <lucide-icon page-icon [img]="icons.briefcase" [size]="24" class="text-primary" />
 
-  <div page-filters>
+  <div page-actions>
+    @if (canManageEmployees) {
+      <button appButton (click)="openCreationDialog()">
+        <lucide-icon [img]="icons.plus" [size]="18" />
+        Novo Funcionário
+      </button>
+    }
+  </div>
+
+  <div class="w-full rounded-md border border-border bg-card overflow-hidden">
     <app-employee-search
       (searchCompleted)="pagination.setResult($event)"
       (createEmployee)="openCreationDialog()"
-    ></app-employee-search>
+    />
+    <app-employee-list
+      [pagination]="pagination"
+      (viewEmployeeDetail)="showEmployeeDetails($event)"
+    />
   </div>
-
-  <app-employee-list
-    [pagination]="pagination"
-    (viewEmployeeDetail)="showEmployeeDetails($event)"
-  ></app-employee-list>
 </app-page-layout>
