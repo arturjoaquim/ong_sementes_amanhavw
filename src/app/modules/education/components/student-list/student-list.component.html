@@ -3,11 +3,8 @@
     <thead class="bg-[#f2f3fd]/60 border-b border-border">
       <tr>
         <th class="px-4 py-3 text-xs font-medium uppercase tracking-wider text-muted-foreground">Aluno</th>
-        <th class="px-4 py-3 text-xs font-medium uppercase tracking-wider text-muted-foreground">ID</th>
-        <th class="px-4 py-3 text-xs font-medium uppercase tracking-wider text-muted-foreground">Idade</th>
         <th class="px-4 py-3 text-xs font-medium uppercase tracking-wider text-muted-foreground">Grau de Ensino</th>
         <th class="px-4 py-3 text-xs font-medium uppercase tracking-wider text-muted-foreground">Responsável</th>
-        <th class="px-4 py-3 text-xs font-medium uppercase tracking-wider text-muted-foreground">Contato do Responsável</th>
         <th class="px-4 py-3 text-xs font-medium uppercase tracking-wider text-muted-foreground">Frequência</th>
         <th class="px-4 py-3 text-xs font-medium uppercase tracking-wider text-muted-foreground">Status</th>
         <th class="px-4 py-3 text-xs font-medium uppercase tracking-wider text-muted-foreground text-right">Ações</th>
@@ -16,7 +13,7 @@
     <tbody class="divide-y divide-border">
       @if (pagination().items().length === 0) {
         <tr>
-          <td colSpan="9" class="text-center py-8 text-muted-foreground">
+          <td colSpan="6" class="text-center py-8 text-muted-foreground">
             Nenhum estudante corresponde aos filtros.
           </td>
         </tr>
@@ -25,20 +22,27 @@
           <tr class="hover:bg-[#f2f3fd]/40 transition-colors">
             <td class="px-4 py-3 whitespace-nowrap">
               <div class="flex items-center gap-3">
-                <app-avatar contentClass="h-8 w-8">
+                <app-avatar contentClass="h-8 w-8 bg-[#e8f0fe] text-[#004493]">
                   @if (student.avatar) {
                     <img class="app-avatar-image" [src]="student.avatar" [alt]="student.name" />
                   }
                   <app-avatar-fallback>{{ getInitials(student.name) }}</app-avatar-fallback>
                 </app-avatar>
-                <span class="font-medium text-foreground">{{ student.name }}</span>
+                <div class="flex flex-col">
+                  <span class="font-medium text-foreground">{{ student.name }}</span>
+                  <span class="text-xs text-muted-foreground tabular-nums">
+                    ID {{ student.id }} · {{ student.age }} anos
+                  </span>
+                </div>
               </div>
             </td>
-            <td class="px-4 py-3 whitespace-nowrap tabular-nums text-muted-foreground">{{ student.id }}</td>
-            <td class="px-4 py-3 whitespace-nowrap tabular-nums text-foreground">{{ student.age }} anos</td>
             <td class="px-4 py-3 whitespace-nowrap text-foreground">{{ student.grade }}</td>
-            <td class="px-4 py-3 whitespace-nowrap text-foreground">{{ student.guardian }}</td>
-            <td class="px-4 py-3 whitespace-nowrap tabular-nums text-muted-foreground">{{ student.guardianPhone }}</td>
+            <td class="px-4 py-3 whitespace-nowrap">
+              <div class="flex flex-col">
+                <span class="text-foreground">{{ student.guardian }}</span>
+                <span class="text-xs text-muted-foreground tabular-nums">{{ student.guardianPhone }}</span>
+              </div>
+            </td>
             <td class="px-4 py-3 whitespace-nowrap tabular-nums">
               <span [class]="getAttendanceColor(student.attendance)">
                 {{ student.attendance | number:'1.2-2' }}%
