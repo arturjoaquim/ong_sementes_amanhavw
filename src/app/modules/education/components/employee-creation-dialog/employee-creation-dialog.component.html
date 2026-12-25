@@ -73,8 +73,8 @@
     <!-- Etapa 1: Dados Pessoais -->
     @if (activeTab === 'personal') {
       <div formGroupName="personal" class="space-y-4">
-        <div class="grid grid-cols-2 gap-4">
-          <div class="col-span-2">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="sm:col-span-2">
             <label class="app-label pb-1">Nome Completo <span class="text-red-500">*</span></label>
             <input
               class="app-input"
@@ -200,7 +200,7 @@
     <!-- Etapa 2: Endereço -->
     @if (activeTab === 'address') {
       <div formGroupName="address" class="space-y-4">
-        <div class="grid grid-cols-2 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label class="app-label pb-1">CEP <span class="text-red-500">*</span></label>
             <input
@@ -290,8 +290,8 @@
     <!-- Etapa 3: Contato -->
     @if (activeTab === 'contact') {
       <div formGroupName="contact" class="space-y-4">
-        <div class="grid grid-cols-2 gap-4">
-          <div class="col-span-2">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="sm:col-span-2">
             <label class="app-label pb-1">E-mail</label>
             <input
               class="app-input"
@@ -344,7 +344,7 @@
     <!-- Etapa 4: Documentos -->
     @if (activeTab === 'documents') {
       <div formArrayName="documents" class="space-y-4">
-        <div class="grid grid-cols-2 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           @for (doc of $any(employeeForm.get('documents')).controls; track $index) {
             <div [formGroupName]="$index">
               <label class="app-label pb-1">
@@ -369,10 +369,10 @@
       </div>
     }
 
-    <div class="flex items-center justify-between gap-3 pt-4 mt-6 border-t">
+    <div class="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-3 pt-4 mt-6 border-t">
       <button appButton type="button" variant="outline" (click)="cancel()">Cancelar</button>
 
-      <div class="flex items-center gap-3">
+      <div class="flex flex-wrap items-center justify-end gap-2 sm:gap-3">
         @if (!isFirstStep) {
           <button appButton type="button" variant="outline" (click)="previousStep()">
             Anterior

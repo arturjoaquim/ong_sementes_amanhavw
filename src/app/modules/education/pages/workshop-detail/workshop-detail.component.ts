@@ -20,6 +20,8 @@ import { downloadSessionAttendanceList } from '../../utils/attendance-list.util'
 import { AuthService } from '../../../../core/services/auth.service';
 import { ROLES } from '../../../../core/constants/roles';
 import { NotificationService } from '../../../../shared/services/notification.service';
+import { ConfirmationService } from 'primeng/api';
+import { confirmAction } from '../../../../shared/utils/confirm-action.util';
 
 @Component({
   selector: 'app-workshop-detail',
@@ -39,6 +41,7 @@ import { NotificationService } from '../../../../shared/services/notification.se
 })
 export class WorkshopDetailComponent implements OnInit {
   private readonly notification = inject(NotificationService);
+  private readonly confirmationService = inject(ConfirmationService, { optional: true });
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private dialog = inject(Dialog);
@@ -246,16 +249,21 @@ export class WorkshopDetailComponent implements OnInit {
   }
 
   deleteSession(sessionId: number): void {
-    if (confirm('Tem certeza que deseja inativar esta sessão?')) {
-      this.workshopService.inactivateSession(sessionId).subscribe({
-        next: () => {
-          this.sessionsPagination.loadPage(this.sessionsPagination.page());
-        },
-        error: () => {
-          this.notification.error('Erro ao inativar sessão.');
-        },
-      });
-    }
+    confirmAction(this.confirmationService, {
+      header: 'Inativar sessão',
+      message: 'Tem certeza que deseja inativar esta sessão?',
+      acceptLabel: 'Inativar',
+      accept: () => {
+        this.workshopService.inactivateSession(sessionId).subscribe({
+          next: () => {
+            this.sessionsPagination.loadPage(this.sessionsPagination.page());
+          },
+          error: () => {
+            this.notification.error('Erro ao inativar sessão.');
+          },
+        });
+      },
+    });
   }
 
   addEnrollment(): void {
@@ -282,18 +290,23 @@ export class WorkshopDetailComponent implements OnInit {
     const w = this.workshop();
     if (!w) return;
 
-    if (confirm('Tem certeza que deseja remover a matrícula deste aluno?')) {
-      this.workshopService.unenrollStudent(w.id, studentId).subscribe({
-        next: () => {
-          this.notification.success('Matrícula removida com sucesso!');
-          this.reloadWorkshop();
-        },
-        error: (err) => {
-          console.error('Erro ao remover matrícula', err);
-          this.notification.error('Erro ao remover matrícula.');
-        },
-      });
-    }
+    confirmAction(this.confirmationService, {
+      header: 'Remover matrícula',
+      message: 'Tem certeza que deseja remover a matrícula deste aluno?',
+      acceptLabel: 'Remover',
+      accept: () => {
+        this.workshopService.unenrollStudent(w.id, studentId).subscribe({
+          next: () => {
+            this.notification.success('Matrícula removida com sucesso!');
+            this.reloadWorkshop();
+          },
+          error: (err) => {
+            console.error('Erro ao remover matrícula', err);
+            this.notification.error('Erro ao remover matrícula.');
+          },
+        });
+      },
+    });
   }
 
   managePresences(session: WorkshopSession): void {

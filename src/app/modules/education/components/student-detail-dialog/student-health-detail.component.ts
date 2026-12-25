@@ -26,6 +26,8 @@ import { ROLES } from '../../../../core/constants/roles';
 import { PaginationComponent } from '../../../../shared/components/pagination/pagination.component';
 import { createPaginationState } from '../../../../shared/utils/pagination-state';
 import { NotificationService } from '../../../../shared/services/notification.service';
+import { ConfirmationService } from 'primeng/api';
+import { confirmAction } from '../../../../shared/utils/confirm-action.util';
 
 @Component({
   selector: 'app-student-health-detail',
@@ -45,6 +47,7 @@ import { NotificationService } from '../../../../shared/services/notification.se
 })
 export class StudentHealthDetailComponent {
   private readonly notification = inject(NotificationService);
+  private readonly confirmationService = inject(ConfirmationService, { optional: true });
   @Input({ required: true }) student!: WritableSignal<Student>;
   private dialog = inject(Dialog);
   private studentService = inject(StudentService);
@@ -201,18 +204,23 @@ export class StudentHealthDetailComponent {
   }
 
   removeMedication(medicationId: number) {
-    if (confirm('Tem certeza que deseja remover este medicamento?')) {
+    confirmAction(this.confirmationService, {
+      header: 'Remover medicamento',
+      message: 'Tem certeza que deseja remover este medicamento?',
+      acceptLabel: 'Remover',
+      accept: () => {
         this.studentHealthService.removeMedication(this.student().id, medicationId).subscribe({
-            next: () => {
-                this.notification.success('Medicamento removido com sucesso!');
-                this.medicationsPagination.reload();
-            },
-            error: (err) => {
-                console.error('Erro ao remover medicamento', err);
-                this.notification.error('Erro ao remover medicamento.');
-            }
+          next: () => {
+            this.notification.success('Medicamento removido com sucesso!');
+            this.medicationsPagination.reload();
+          },
+          error: (err) => {
+            console.error('Erro ao remover medicamento', err);
+            this.notification.error('Erro ao remover medicamento.');
+          },
         });
-    }
+      },
+    });
   }
 
   editTreatment(treatment: any) {
@@ -268,18 +276,23 @@ export class StudentHealthDetailComponent {
   }
 
   removeTreatment(treatmentId: number) {
-    if (confirm('Tem certeza que deseja remover este tratamento?')) {
+    confirmAction(this.confirmationService, {
+      header: 'Remover tratamento',
+      message: 'Tem certeza que deseja remover este tratamento?',
+      acceptLabel: 'Remover',
+      accept: () => {
         this.studentHealthService.removeTreatment(this.student().id, treatmentId).subscribe({
-            next: () => {
-                this.notification.success('Tratamento removido com sucesso!');
-                this.treatmentsPagination.reload();
-            },
-            error: (err) => {
-                console.error('Erro ao remover tratamento', err);
-                this.notification.error('Erro ao remover tratamento.');
-            }
+          next: () => {
+            this.notification.success('Tratamento removido com sucesso!');
+            this.treatmentsPagination.reload();
+          },
+          error: (err) => {
+            console.error('Erro ao remover tratamento', err);
+            this.notification.error('Erro ao remover tratamento.');
+          },
         });
-    }
+      },
+    });
   }
 
   editData(section: string): void {

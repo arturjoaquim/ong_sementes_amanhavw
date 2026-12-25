@@ -11,7 +11,7 @@ import { formatCep, formatCpf, formatPhone } from '../../utils/brazilian-masks.u
   imports: [CommonModule, ReactiveFormsModule, NgSelectModule],
   template: `
     <form [formGroup]="form" (ngSubmit)="submitted.emit(this.form.value)" id="dynamic-form">
-      <div class="grid grid-cols-2 gap-x-4 gap-y-3">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-3">
         @for (field of formConfig(); track field.name) {
           <div class="flex flex-col">
             <label [for]="field.name" class="app-label text-sm font-medium text-gray-700 mb-1">

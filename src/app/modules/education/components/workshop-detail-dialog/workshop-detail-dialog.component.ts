@@ -20,6 +20,8 @@ import { WorkshopPresenceDialogComponent } from '../workshop-presence-dialog/wor
 import { WorkshopEnrollmentDialogComponent } from '../workshop-enrollment-dialog/workshop-enrollment-dialog.component';
 import { downloadSessionAttendanceList } from '../../utils/attendance-list.util';
 import { NotificationService } from '../../../../shared/services/notification.service';
+import { ConfirmationService } from 'primeng/api';
+import { confirmAction } from '../../../../shared/utils/confirm-action.util';
 
 @Component({
   selector: 'app-workshop-detail-dialog',
@@ -40,6 +42,7 @@ import { NotificationService } from '../../../../shared/services/notification.se
 })
 export class WorkshopDetailDialogComponent {
   private readonly notification = inject(NotificationService);
+  private readonly confirmationService = inject(ConfirmationService, { optional: true });
   data = inject(DIALOG_DATA);
   dialogRef = inject<DialogRef>(DialogRef);
   private dialog = inject(Dialog);
@@ -147,10 +150,15 @@ export class WorkshopDetailDialogComponent {
   }
 
   deleteSession(sessionId: number) {
-      if (confirm('Tem certeza que deseja excluir esta sessão?')) {
-          console.log('Delete session not implemented yet', sessionId);
-          this.notification.error('Exclusão de sessão não implementada no backend ainda.');
-      }
+    confirmAction(this.confirmationService, {
+      header: 'Excluir sessão',
+      message: 'Tem certeza que deseja excluir esta sessão?',
+      acceptLabel: 'Excluir',
+      accept: () => {
+        console.log('Delete session not implemented yet', sessionId);
+        this.notification.error('Exclusão de sessão não implementada no backend ainda.');
+      },
+    });
   }
 
   addEnrollment() {
@@ -172,18 +180,23 @@ export class WorkshopDetailDialogComponent {
   }
 
   removeEnrollment(studentId: number) {
-      if (confirm('Tem certeza que deseja remover a matrícula deste aluno?')) {
-          this.workshopService.unenrollStudent(this.workshop().id, studentId).subscribe({
-              next: () => {
-                  this.notification.success('Matrícula removida com sucesso!');
-                  this.reloadWorkshop();
-              },
-              error: (err) => {
-                  console.error('Erro ao remover matrícula', err);
-                  this.notification.error('Erro ao remover matrícula.');
-              }
-          });
-      }
+    confirmAction(this.confirmationService, {
+      header: 'Remover matrícula',
+      message: 'Tem certeza que deseja remover a matrícula deste aluno?',
+      acceptLabel: 'Remover',
+      accept: () => {
+        this.workshopService.unenrollStudent(this.workshop().id, studentId).subscribe({
+          next: () => {
+            this.notification.success('Matrícula removida com sucesso!');
+            this.reloadWorkshop();
+          },
+          error: (err) => {
+            console.error('Erro ao remover matrícula', err);
+            this.notification.error('Erro ao remover matrícula.');
+          },
+        });
+      },
+    });
   }
 
   managePresences(session: WorkshopSession) {
