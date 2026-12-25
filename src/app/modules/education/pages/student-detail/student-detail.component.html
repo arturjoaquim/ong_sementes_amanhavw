@@ -33,9 +33,11 @@
         <div class="flex items-center gap-4">
           <app-avatar contentClass="h-14 w-14 bg-[#e8f0fe] text-[#004493]">
             @if (currentStudent.avatar) {
-              <img class="app-avatar-image" [src]="currentStudent.avatar" [alt]="name" />
+              <img class="app-avatar-image h-full w-full object-cover" [src]="currentStudent.avatar" [alt]="name" />
             }
-            <app-avatar-fallback>{{ getInitials(name) }}</app-avatar-fallback>
+            <app-avatar-fallback contentClass="bg-[#e8f0fe] text-[#004493] font-semibold text-lg">
+              {{ getInitials(name) }}
+            </app-avatar-fallback>
           </app-avatar>
 
           <div class="flex flex-col gap-1">
@@ -55,7 +57,7 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-3 gap-6 pt-4 lg:pt-0 lg:pl-6 border-t lg:border-t-0 lg:border-l border-border shrink-0">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6 pt-4 lg:pt-0 lg:pl-6 border-t lg:border-t-0 lg:border-l border-border shrink-0">
           <div>
             <p class="text-xs text-muted-foreground">Série / Grau Escolar</p>
             <p class="text-sm font-medium text-foreground mt-0.5">{{ studyLevel }}</p>
@@ -94,10 +96,6 @@
 
         @if (activeTab === 'health') {
           <app-student-health-detail [student]="student"></app-student-health-detail>
-        }
-
-        @if (activeTab === 'academic') {
-          <app-student-academic-detail [student]="student"></app-student-academic-detail>
         }
       </div>
     </div>

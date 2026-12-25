@@ -1,135 +1,121 @@
-<div class="flex flex-col space-y-4">
+<div class="grid grid-cols-1 xl:grid-cols-2 gap-6 items-start">
   @if (canViewSensitiveData) {
-  <app-card contentClass="p-6">
-    <app-section-header [showEditButton]="canManageHealth" (edit)="editData('healthData')">Dados de Saúde</app-section-header>
-    <div class="grid grid-cols-3 gap-6">
-      <app-detail-field
-        label="UBS de Referência"
-        [value]="student().healthData?.ubsReference || 'Não informado'"
-        [icon]="icons['house']"
-        iconBgColor="bg-blue-50"
-        iconColor="text-blue-600"
-      />
-      <app-detail-field
-        label="Utiliza óculos"
-        [value]="student().healthData?.wearsGlasses ? 'Sim' : 'Não'"
-        [icon]="icons['glasses']"
-        iconBgColor="bg-yellow-50"
-        iconColor="text-yellow-600"
-      />
-      <app-detail-field
-        label="Data Vencimento das Informações"
-        [value]="(student().healthData?.infoExpirationDate | date: 'dd/MM/yyyy') || 'Não informado'"
-        [icon]="icons['calendar']"
-        iconBgColor="bg-blue-50"
-        iconColor="text-blue-600"
-      />
+    <!-- Coluna Esquerda -->
+    <div class="flex flex-col gap-6">
+      <app-card contentClass="p-6">
+        <app-section-header [showEditButton]="canManageHealth" (edit)="editData('healthData')">
+          Dados de Saúde
+        </app-section-header>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+          <app-detail-field
+            label="UBS de Referência"
+            [value]="student().healthData?.ubsReference || 'Não informado'"
+          />
+          <app-detail-field
+            label="Utiliza óculos"
+            [value]="student().healthData?.wearsGlasses ? 'Sim' : 'Não'"
+          />
+          <app-detail-field
+            label="Data Vencimento das Informações"
+            [value]="(student().healthData?.infoExpirationDate | date: 'dd/MM/yyyy') || 'Não informado'"
+          />
+        </div>
+      </app-card>
     </div>
-  </app-card>
   }
 
-  <app-card contentClass="p-6">
-    <app-section-header (edit)="editData('medications')" [showEditButton]="false">
-      Medicamentos
-    </app-section-header>
-    <div class="space-y-4">
-      @if (medicationsPagination.items().length) {
-        @for (medication of medicationsPagination.items(); track medication.id) {
-          <app-accordion-item
-            [isOpen]="openMedicationIndex === $index"
-            (toggled)="toggleMedication($index)"
-            [showEditButton]="canManageHealth"
-            [showRemoveButton]="canManageHealth"
-            (edit)="editMedication(medication)"
-            (remove)="removeMedication(medication.id)"
-          >
-            <app-accordion-header>
-              <div class="flex justify-between">
-                <p>{{ medication.medicationName }}</p>
-              </div>
-            </app-accordion-header>
-            <app-accordion-body>
-              <div class="grid grid-cols-2 gap-3 mb-5">
-                <app-detail-field
-                  label="Frequência"
-                  [value]="medication.frequency"
-                  [icon]="icons['calendar']"
-                  iconBgColor="bg-blue-50"
-                  iconColor="text-blue-600"
-                />
-                <app-detail-field
-                  label="Dosagem"
-                  [value]="medication.dosage"
-                  [icon]="icons['clipboard']"
-                  iconBgColor="bg-green-50"
-                  iconColor="text-green-600"
-                />
-              </div>
-            </app-accordion-body>
-          </app-accordion-item>
+  <!-- Coluna Direita (ou coluna única quando dados sensíveis ocultos) -->
+  <div class="flex flex-col gap-6" [class.xl:col-span-2]="!canViewSensitiveData">
+    <!-- Medicamentos -->
+    <app-card contentClass="p-6">
+      <app-section-header (edit)="editData('medications')" [showEditButton]="false">
+        Medicamentos
+      </app-section-header>
+      <div class="space-y-3">
+        @if (medicationsPagination.items().length) {
+          @for (medication of medicationsPagination.items(); track medication.id) {
+            <app-accordion-item
+              [isOpen]="openMedicationIndex === $index"
+              (toggled)="toggleMedication($index)"
+              [showEditButton]="canManageHealth"
+              [showRemoveButton]="canManageHealth"
+              (edit)="editMedication(medication)"
+              (remove)="removeMedication(medication.id)"
+            >
+              <app-accordion-header>
+                <span>{{ medication.medicationName }}</span>
+              </app-accordion-header>
+              <app-accordion-body>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                  <app-detail-field label="Frequência" [value]="medication.frequency" />
+                  <app-detail-field label="Dosagem" [value]="medication.dosage" />
+                </div>
+              </app-accordion-body>
+            </app-accordion-item>
+          }
+        } @else {
+          <p class="text-sm text-muted-foreground">Nenhum medicamento registrado.</p>
         }
-      } @else {
-        <p class="text-sm text-gray-600">Nenhum medicamento registrado.</p>
-      }
-      <app-pagination [state]="medicationsPagination" />
-    </div>
-    @if (canManageHealth) {
-      <div class="flex justify-end">
-        <button appButton (click)="addMedication()" class="cursor-pointer" variant="outline">
-          Adicionar Medicamento
-        </button>
+        <app-pagination [state]="medicationsPagination" />
       </div>
-    }
-  </app-card>
+      @if (canManageHealth) {
+        <div class="flex justify-end mt-4">
+          <button appButton (click)="addMedication()" class="cursor-pointer" variant="outline">
+            Adicionar Medicamento
+          </button>
+        </div>
+      }
+    </app-card>
 
-  <app-card contentClass="p-6">
-    <app-section-header (edit)="editData('treatments')" [showEditButton]="false">
-      Tratamentos Médicos
-    </app-section-header>
-    <div class="space-y-4">
-      @if (treatmentsPagination.items().length) {
-        @for (
-          treatment of treatmentsPagination.items();
-          track treatment.id
-        ) {
-          <app-accordion-item
-            [isOpen]="openTreatmentIndex === $index"
-            (toggled)="toggleTreatment($index)"
-            [showEditButton]="canManageHealth"
-            [showRemoveButton]="canManageHealth"
-            (edit)="editTreatment(treatment)"
-            (remove)="removeTreatment(treatment.id)"
-          >
-            <app-accordion-header>
-              {{ treatment.treatmentDescription }}
-            </app-accordion-header>
-            <app-accordion-body>
-              <div class="grid grid-cols-1 gap-3 mb-3">
-                 @if (treatment.monitoringLocationId) {
-                  <app-detail-field
-                    label="Local de Acompanhamento"
-                    [value]="getMedicalLocationName(treatment.monitoringLocationId)"
-                    [icon]="icons['house']"
-                    iconBgColor="bg-blue-50"
-                    iconColor="text-blue-600"
-                  />
-                }
-              </div>
-              <p class="text-sm text-gray-900"><strong>Observações:</strong> {{ treatment.observations }}</p>
-            </app-accordion-body>
-          </app-accordion-item>
+    <!-- Tratamentos Médicos -->
+    <app-card contentClass="p-6">
+      <app-section-header (edit)="editData('treatments')" [showEditButton]="false">
+        Tratamentos Médicos
+      </app-section-header>
+      <div class="space-y-3">
+        @if (treatmentsPagination.items().length) {
+          @for (treatment of treatmentsPagination.items(); track treatment.id) {
+            <app-accordion-item
+              [isOpen]="openTreatmentIndex === $index"
+              (toggled)="toggleTreatment($index)"
+              [showEditButton]="canManageHealth"
+              [showRemoveButton]="canManageHealth"
+              (edit)="editTreatment(treatment)"
+              (remove)="removeTreatment(treatment.id)"
+            >
+              <app-accordion-header>
+                <span>{{ treatment.treatmentDescription }}</span>
+              </app-accordion-header>
+              <app-accordion-body>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                  @if (treatment.monitoringLocationId) {
+                    <app-detail-field
+                      label="Local de Acompanhamento"
+                      [value]="getMedicalLocationName(treatment.monitoringLocationId)"
+                    />
+                  }
+                  <div class="sm:col-span-2">
+                    <app-detail-field
+                      label="Observações"
+                      [value]="treatment.observations || 'Não informado'"
+                    />
+                  </div>
+                </div>
+              </app-accordion-body>
+            </app-accordion-item>
+          }
+        } @else {
+          <p class="text-sm text-muted-foreground">Nenhum tratamento médico registrado.</p>
         }
-      } @else {
-        <p class="text-sm text-gray-600">Nenhum tratamento médico registrado.</p>
-      }
-      <app-pagination [state]="treatmentsPagination" />
-    </div>
-    @if (canManageHealth) {
-      <div class="flex justify-end">
-        <button appButton (click)="addTreatment()" class="cursor-pointer" variant="outline">
-          Adicionar Tratamento Médico
-        </button>
+        <app-pagination [state]="treatmentsPagination" />
       </div>
-    }
-  </app-card>
+      @if (canManageHealth) {
+        <div class="flex justify-end mt-4">
+          <button appButton (click)="addTreatment()" class="cursor-pointer" variant="outline">
+            Adicionar Tratamento Médico
+          </button>
+        </div>
+      }
+    </app-card>
+  </div>
 </div>
