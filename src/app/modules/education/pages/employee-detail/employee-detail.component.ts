@@ -1,11 +1,14 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
-import { LucideAngularModule, ArrowLeft, Briefcase, User, MapPin, Phone, FileText, Mail, AlertCircle } from 'lucide-angular';
+import { LucideAngularModule, ArrowLeft, ChevronRight, Briefcase, User, MapPin, Phone, FileText, Mail, AlertCircle } from 'lucide-angular';
 import { Dialog } from '@angular/cdk/dialog';
 import { EmployeeResponseDTO } from '../../types/dtos/employee-response.dto';
 import { EmployeeService } from '../../services/employee.service';
-import { PageLayoutComponent } from '../../../../shared/components/page-layout/page-layout.component';
+import { PersonDocumentService } from '../../services/person-document.service';
+import { PersonDocumentDTO } from '../../../../shared/types/dtos/person-document.dto';
+import { forkJoin, Observable, of } from 'rxjs';
+import { switchMap } from 'rxjs/operators';
 import { CardComponent } from '../../../../shared/components/card/card.component';
 import { ButtonDirective } from '../../../../shared/directives/button.directive';
 import { SectionHeaderComponent } from '../../components/student-detail-dialog/section-header.component';
@@ -29,7 +32,6 @@ import { buildUfSelectOptions, formatUfSigla } from '../../../../shared/utils/uf
     CommonModule,
     RouterModule,
     LucideAngularModule,
-    PageLayoutComponent,
     CardComponent,
     ButtonDirective,
     SectionHeaderComponent,
@@ -42,9 +44,14 @@ export class EmployeeDetailComponent implements OnInit {
   private router = inject(Router);
   private dialog = inject(Dialog);
   private employeeService = inject(EmployeeService);
+  private personDocumentService = inject(PersonDocumentService);
   private userService = inject(UserManagementService);
   private authService = inject(AuthService);
   private lookupService = inject(LookupService);
+
+  get canManageEmployees(): boolean {
+    return this.authService.hasAnyRole(ROLES.GERENCIAR_FUNCIONARIOS);
+  }
 
   employee = signal<EmployeeResponseDTO | null>(null);
   availableUsers = signal<SystemUser[]>([]);
@@ -54,6 +61,7 @@ export class EmployeeDetailComponent implements OnInit {
 
   icons = {
     arrowLeft: ArrowLeft,
+    chevronRight: ChevronRight,
     briefcase: Briefcase,
     user: User,
     mapPin: MapPin,
@@ -204,6 +212,21 @@ export class EmployeeDetailComponent implements OnInit {
           },
         ],
       },
+      documents: {
+        title: 'Editar Documentos',
+        initialData: {
+          cpf: this.getDocumentValue(1),
+          rg: this.getDocumentValue(2),
+          nis: this.getDocumentValue(4),
+          birthCertificateNumber: this.getDocumentValue(3),
+        },
+        formConfig: [
+          { name: 'cpf', label: 'CPF', type: 'text' },
+          { name: 'rg', label: 'RG', type: 'text' },
+          { name: 'nis', label: 'NIS', type: 'text' },
+          { name: 'birthCertificateNumber', label: 'Nº da Certidão de Nasc.', type: 'text' },
+        ],
+      },
     };
 
     if (editFormDataCatalog[section]) {
@@ -213,6 +236,11 @@ export class EmployeeDetailComponent implements OnInit {
 
       dialogRef.closed.subscribe((result: any) => {
         if (result) {
+          if (section === 'documents') {
+            this.updateDocuments(result);
+            return;
+          }
+
           let updateDto: UpdateEmployeeDTO = {};
 
           if (section === 'personal') {
@@ -258,7 +286,7 @@ export class EmployeeDetailComponent implements OnInit {
               this.employee.set(updatedEmployee);
               this.notification.success('Dados atualizados com sucesso!');
             },
-            error: (err) => {
+            error: (err: any) => {
               console.error('Erro ao atualizar funcionário', err);
               this.notification.error('Erro ao atualizar dados.');
             },
@@ -286,6 +314,68 @@ export class EmployeeDetailComponent implements OnInit {
 
   get documents(): any[] {
     return this.employee()?.person?.documents || [];
+  }
+
+  private getDocumentValue(typeId: number): string {
+    return this.documents.find((d) => d.documentTypeId === typeId)?.number || '';
+  }
+
+  private updateDocuments(result: any): void {
+    const emp = this.employee();
+    const personId = emp?.person?.id;
+    if (!emp || !personId) return;
+
+    this.personDocumentService
+      .getDocuments(personId)
+      .pipe(
+        switchMap((documents: PersonDocumentDTO[]) => {
+          const observables: Observable<any>[] = [];
+          this.handleDocumentUpdate(observables, personId, documents, 1, result.cpf);
+          this.handleDocumentUpdate(observables, personId, documents, 2, result.rg);
+          this.handleDocumentUpdate(observables, personId, documents, 4, result.nis);
+          this.handleDocumentUpdate(observables, personId, documents, 3, result.birthCertificateNumber);
+          return forkJoin(observables.length > 0 ? observables : [of(null)]);
+        }),
+      )
+      .subscribe({
+        next: () => {
+          this.notification.success('Documentos atualizados com sucesso!');
+          this.employeeService.getEmployeeById(emp.id).subscribe((updated) => this.employee.set(updated));
+        },
+        error: (err: any) => {
+          console.error('Erro ao atualizar documentos', err);
+          this.notification.error('Erro ao atualizar documentos.');
+        },
+      });
+  }
+
+  private handleDocumentUpdate(
+    observables: Observable<any>[],
+    personId: number,
+    documents: PersonDocumentDTO[],
+    typeId: number,
+    newValue: string,
+  ): void {
+    const trimmed = newValue?.trim() || '';
+    const existingDoc = documents.find((d) => d.documentTypeId === typeId);
+
+    if (trimmed && !existingDoc) {
+      observables.push(
+        this.personDocumentService.createDocument(personId, {
+          documentTypeId: typeId,
+          number: trimmed,
+        }),
+      );
+    } else if (trimmed && existingDoc && trimmed !== existingDoc.number) {
+      observables.push(
+        this.personDocumentService.updateDocument(personId, existingDoc.id, {
+          documentTypeId: typeId,
+          number: trimmed,
+        }),
+      );
+    } else if (!trimmed && existingDoc) {
+      observables.push(this.personDocumentService.deleteDocument(personId, existingDoc.id));
+    }
   }
 
   getDocumentName(typeId: number): string {

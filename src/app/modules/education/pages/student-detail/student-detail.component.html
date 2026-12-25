@@ -1,10 +1,14 @@
-<app-page-layout
-  [title]="student() ? student()!.personData.personName : 'Detalhes do Estudante'"
-  description="Visualize as informações detalhadas e o histórico do estudante"
->
-  <lucide-icon page-icon [img]="icons.users" size="24" class="text-primary" />
+<div class="space-y-6">
+  <!-- Compact Top Breadcrumb + Back Action (Stitch G Suite) -->
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 text-sm text-muted-foreground">
+      <a routerLink="/students" class="hover:text-foreground transition-colors">Alunos</a>
+      <lucide-icon [img]="icons.chevronRight" [size]="15" />
+      <span class="text-foreground font-medium">
+        {{ student() ? name : 'Detalhes do Estudante' }}
+      </span>
+    </nav>
 
-  <div page-actions>
     <button
       appButton
       variant="secondary"
@@ -42,7 +46,7 @@
 
           <div class="flex flex-col gap-1">
             <div class="flex flex-wrap items-center gap-2.5">
-              <h3 class="text-xl font-semibold text-foreground">{{ name }}</h3>
+              <h1 class="font-display text-2xl font-semibold tracking-tight text-foreground">{{ name }}</h1>
               <app-badge [contentClass]="getStatusColor(currentStudent.status)">
                 {{
                   currentStudent.status === 'active'
@@ -100,4 +104,4 @@
       </div>
     </div>
   }
-</app-page-layout>
+</div>

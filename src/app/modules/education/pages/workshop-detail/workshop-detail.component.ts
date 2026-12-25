@@ -1,15 +1,13 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
-import { LucideAngularModule, ArrowLeft, Briefcase, Calendar, MapPin, Users, Clock, Link, Pencil, Trash2, Plus, UserPlus, UserMinus, CheckSquare, AlertCircle } from 'lucide-angular';
+import { LucideAngularModule, ArrowLeft, ChevronRight, Briefcase, Calendar, MapPin, Users, Clock, Link, Pencil, Trash2, Plus, UserPlus, UserMinus, CheckSquare, AlertCircle } from 'lucide-angular';
 import { Dialog } from '@angular/cdk/dialog';
 import { Workshop, WorkshopParticipant, WorkshopSession } from '../../types/workshop.type';
 import { WorkshopService } from '../../services/workshop.service';
-import { PageLayoutComponent } from '../../../../shared/components/page-layout/page-layout.component';
 import { CardComponent } from '../../../../shared/components/card/card.component';
 import { BadgeComponent } from '../../../../shared/components/badge/badge.component';
 import { ButtonDirective } from '../../../../shared/directives/button.directive';
-import { SectionHeaderComponent } from '../../components/student-detail-dialog/section-header.component';
 import { DynamicFormDialogComponent } from '../../../../shared/components/dynamic-form-dialog/dynamic-form-dialog.component';
 import { WorkshopSessionFormDialogComponent } from '../../components/workshop-session-form-dialog/workshop-session-form-dialog.component';
 import { WorkshopPresenceDialogComponent } from '../../components/workshop-presence-dialog/workshop-presence-dialog.component';
@@ -30,11 +28,9 @@ import { confirmAction } from '../../../../shared/utils/confirm-action.util';
     CommonModule,
     RouterModule,
     LucideAngularModule,
-    PageLayoutComponent,
     CardComponent,
     BadgeComponent,
     ButtonDirective,
-    SectionHeaderComponent,
     PaginationComponent,
   ],
   templateUrl: './workshop-detail.component.html',
@@ -101,6 +97,7 @@ export class WorkshopDetailComponent implements OnInit {
 
   icons = {
     arrowLeft: ArrowLeft,
+    chevronRight: ChevronRight,
     briefcase: Briefcase,
     calendar: Calendar,
     mapPin: MapPin,

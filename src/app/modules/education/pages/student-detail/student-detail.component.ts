@@ -1,10 +1,9 @@
 import { Component, inject, OnInit, signal, WritableSignal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
-import { LucideAngularModule, ArrowLeft, Users, AlertCircle } from 'lucide-angular';
+import { LucideAngularModule, ArrowLeft, ChevronRight, AlertCircle } from 'lucide-angular';
 import { Student } from '../../types/student.type';
 import { StudentService } from '../../services/student.service';
-import { PageLayoutComponent } from '../../../../shared/components/page-layout/page-layout.component';
 import { AvatarComponent, AvatarFallbackComponent } from '../../../../shared/components/avatar/avatar.component';
 import { BadgeComponent } from '../../../../shared/components/badge/badge.component';
 import { TabsComponent } from '../../../../shared/components/tab/tabs.component';
@@ -24,7 +23,6 @@ import { ROLES } from '../../../../core/constants/roles';
     CommonModule,
     RouterModule,
     LucideAngularModule,
-    PageLayoutComponent,
     AvatarComponent,
     AvatarFallbackComponent,
     BadgeComponent,
@@ -76,7 +74,7 @@ export class StudentDetailComponent implements OnInit {
 
   icons = {
     arrowLeft: ArrowLeft,
-    users: Users,
+    chevronRight: ChevronRight,
     alertCircle: AlertCircle,
   };
 

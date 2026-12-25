@@ -3,6 +3,7 @@ import { provideZonelessChangeDetection } from '@angular/core';
 import { EmployeeDetailComponent } from './employee-detail.component';
 import { ActivatedRoute, provideRouter } from '@angular/router';
 import { EmployeeService } from '../../services/employee.service';
+import { PersonDocumentService } from '../../services/person-document.service';
 import { UserManagementService } from '../../../admin/services/user-management.service';
 import { AuthService } from '../../../../core/services/auth.service';
 import { Dialog } from '@angular/cdk/dialog';
@@ -13,6 +14,7 @@ describe('EmployeeDetailComponent', () => {
   let component: EmployeeDetailComponent;
   let fixture: ComponentFixture<EmployeeDetailComponent>;
   let mockEmployeeService: jasmine.SpyObj<EmployeeService>;
+  let mockPersonDocumentService: jasmine.SpyObj<PersonDocumentService>;
   let mockUserService: jasmine.SpyObj<UserManagementService>;
   let mockAuthService: jasmine.SpyObj<AuthService>;
   let mockDialog: jasmine.SpyObj<Dialog>;
@@ -59,6 +61,14 @@ describe('EmployeeDetailComponent', () => {
     mockEmployeeService = jasmine.createSpyObj('EmployeeService', ['getEmployeeById', 'updateEmployee']);
     mockEmployeeService.getEmployeeById.and.returnValue(of(dummyEmployee));
     mockEmployeeService.updateEmployee.and.returnValue(of({ ...dummyEmployee, systemUserId: 7 }));
+    mockPersonDocumentService = jasmine.createSpyObj('PersonDocumentService', [
+      'getDocuments',
+      'createDocument',
+      'updateDocument',
+      'deleteDocument',
+    ]);
+    mockPersonDocumentService.getDocuments.and.returnValue(of([]));
+    mockPersonDocumentService.createDocument.and.returnValue(of(undefined));
     mockUserService = jasmine.createSpyObj('UserManagementService', ['getAll']);
     mockUserService.getAll.and.returnValue(
       of({
@@ -94,6 +104,7 @@ describe('EmployeeDetailComponent', () => {
           },
         },
         { provide: EmployeeService, useValue: mockEmployeeService },
+        { provide: PersonDocumentService, useValue: mockPersonDocumentService },
         { provide: UserManagementService, useValue: mockUserService },
         { provide: AuthService, useValue: mockAuthService },
         { provide: Dialog, useValue: mockDialog },
@@ -138,6 +149,20 @@ describe('EmployeeDetailComponent', () => {
     expect(mockEmployeeService.updateEmployee).toHaveBeenCalledWith(
       5,
       jasmine.objectContaining({ systemUserId: 7 }),
+    );
+  });
+
+  it('deve permitir editar documentos do funcionário', () => {
+    mockDialog.open.and.returnValue({
+      closed: of({ cpf: '12345678900', rg: '', nis: '', birthCertificateNumber: '' }),
+    } as any);
+
+    component.editData('documents');
+
+    expect(mockPersonDocumentService.getDocuments).toHaveBeenCalledWith(50);
+    expect(mockPersonDocumentService.createDocument).toHaveBeenCalledWith(
+      50,
+      jasmine.objectContaining({ documentTypeId: 1, number: '12345678900' }),
     );
   });
 });
