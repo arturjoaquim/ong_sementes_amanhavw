@@ -1,60 +1,56 @@
 <div class="grid grid-cols-1 xl:grid-cols-2 gap-6 items-start">
   @if (canViewSensitiveData) {
-    <!-- Coluna Esquerda -->
-    <div class="flex flex-col gap-6">
-      <!-- Dados da Família -->
-      <app-card contentClass="p-6">
-        <app-section-header [showEditButton]="canEditStudent" (edit)="editData('family')">
-          Dados da Família
-        </app-section-header>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
-          <app-detail-field label="Tipo de Domicílio" [value]="dwellingType" />
-          <app-detail-field label="CRAS" [value]="family?.crasName || 'Não informado'" />
+    <!-- Dados da Família -->
+    <app-card contentClass="p-6">
+      <app-section-header [showEditButton]="canEditStudent" (edit)="editData('family')">
+        Dados da Família
+      </app-section-header>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+        <app-detail-field label="Tipo de Domicílio" [value]="dwellingType" />
+        <app-detail-field label="CRAS" [value]="family?.crasName || 'Não informado'" />
+        <app-detail-field
+          label="Vencimento das Informações"
+          [value]="(family?.informationExpirationDate | date: 'dd/MM/yyyy') || 'Não informado'"
+        />
+        @if (family?.familyEvaluation) {
+          <div class="sm:col-span-2">
+            <app-detail-field label="Avaliação Familiar" [value]="family!.familyEvaluation" />
+          </div>
+        }
+      </div>
+    </app-card>
+
+    <!-- Vivência Domiciliar -->
+    <app-card contentClass="p-6">
+      <app-section-header [showEditButton]="canEditStudent" (edit)="editData('dwelling')">
+        Vivência Domiciliar
+      </app-section-header>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+        <app-detail-field label="Estado Civil dos Pais" [value]="parentsMaritalStatus" />
+
+        @if (dwelling?.parentsMaritalStatusId === 2 || dwelling?.parentsMaritalStatusId === 3) {
           <app-detail-field
-            label="Vencimento das Informações"
-            [value]="(family?.informationExpirationDate | date: 'dd/MM/yyyy') || 'Não informado'"
+            label="Contato com Cônjuge Separado"
+            [value]="dwelling!.hasSeparatedParentContact ? 'Sim' : 'Não'"
           />
-          @if (family?.familyEvaluation) {
-            <div class="sm:col-span-2">
-              <app-detail-field label="Avaliação Familiar" [value]="family!.familyEvaluation" />
-            </div>
-          }
-        </div>
-      </app-card>
+        }
 
-      <!-- Vivência Domiciliar -->
-      <app-card contentClass="p-6">
-        <app-section-header [showEditButton]="canEditStudent" (edit)="editData('dwelling')">
-          Vivência Domiciliar
-        </app-section-header>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
-          <app-detail-field label="Estado Civil dos Pais" [value]="parentsMaritalStatus" />
+        <app-detail-field
+          label="Permanece Sozinho em Casa"
+          [value]="dwelling?.staysHomeAlone ? 'Sim' : 'Não'"
+        />
 
-          @if (dwelling?.parentsMaritalStatusId === 2 || dwelling?.parentsMaritalStatusId === 3) {
-            <app-detail-field
-              label="Contato com Cônjuge Separado"
-              [value]="dwelling!.hasSeparatedParentContact ? 'Sim' : 'Não'"
-            />
-          }
-
-          <app-detail-field
-            label="Permanece Sozinho em Casa"
-            [value]="dwelling?.staysHomeAlone ? 'Sim' : 'Não'"
-          />
-
-          @if (dwelling?.description) {
-            <div class="sm:col-span-2">
-              <app-detail-field label="Observações sobre a Vivência" [value]="dwelling!.description" />
-            </div>
-          }
-        </div>
-      </app-card>
-    </div>
+        @if (dwelling?.description) {
+          <div class="sm:col-span-2">
+            <app-detail-field label="Observações sobre a Vivência" [value]="dwelling!.description" />
+          </div>
+        }
+      </div>
+    </app-card>
   }
 
-  <!-- Coluna Direita (ou coluna única quando dados sensíveis ocultos) -->
-  <div class="flex flex-col gap-6" [class.xl:col-span-2]="!canViewSensitiveData">
-    <!-- Responsável Legal -->
+  <!-- Responsável Legal (linha inteira) -->
+  <div class="xl:col-span-2">
     <app-card contentClass="p-6">
       <app-section-header [showEditButton]="false">Responsável Legal</app-section-header>
       <div class="space-y-3">
@@ -103,9 +99,11 @@
         </div>
       }
     </app-card>
+  </div>
 
-    <!-- Membros da Família -->
-    @if (canManageGuardians) {
+  <!-- Membros da Família (linha inteira) -->
+  @if (canManageGuardians) {
+    <div class="xl:col-span-2">
       <app-card contentClass="p-6">
         <app-section-header [showEditButton]="false">Membros da Família</app-section-header>
         @if (familyMembersPagination.totalElements() > 0) {
@@ -132,9 +130,11 @@
           </button>
         </div>
       </app-card>
-    }
+    </div>
+  }
 
-    <!-- Histórico de Visitas Domiciliares -->
+  <!-- Histórico de Visitas Domiciliares (linha inteira) -->
+  <div class="xl:col-span-2">
     <app-card contentClass="p-6">
       <app-section-header (edit)="editData('visits')" [showEditButton]="false">
         Histórico de Visitas Domiciliares
