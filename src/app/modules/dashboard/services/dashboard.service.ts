@@ -12,7 +12,7 @@ import { MemoryCacheService } from '../../../core/services/memory-cache.service'
 })
 export class DashboardService {
   private static readonly CACHE_PREFIX = 'dashboard:';
-  private static readonly CACHE_TTL_MS = 60_000;
+  private static readonly CACHE_TTL_MS = environment.cache.defaultTtlMs;
 
   private readonly http = inject(HttpClient);
   private readonly cache = inject(MemoryCacheService);

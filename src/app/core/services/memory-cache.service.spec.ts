@@ -37,4 +37,18 @@ describe('MemoryCacheService', () => {
     service.clear();
     expect(service.get('workshops:q=in')).toBeNull();
   });
+
+  it('deve ignorar cache quando ttlMs for menor ou igual a zero', () => {
+    let calls = 0;
+    const loader = () => {
+      calls += 1;
+      return of({ ok: true });
+    };
+
+    service.getOrLoad('disabled:key', 0, loader).subscribe();
+    service.getOrLoad('disabled:key', 0, loader).subscribe();
+
+    expect(calls).toBe(2);
+    expect(service.get('disabled:key')).toBeNull();
+  });
 });
