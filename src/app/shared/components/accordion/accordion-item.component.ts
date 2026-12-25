@@ -7,50 +7,60 @@ import { LucideAngularModule, ChevronDown, Pencil, Trash2 } from 'lucide-angular
   standalone: true,
   imports: [CommonModule, LucideAngularModule],
   template: `
-    <div class="border border-gray-200 rounded-lg">
-      <div class="w-full flex items-center justify-between p-4 text-left">
+    <div class="border border-border rounded-md bg-card overflow-hidden">
+      <div class="w-full flex items-center justify-between px-4 py-3 text-left transition-colors hover:bg-[#f2f3fd]/40">
         <button
-          class="grow cursor-pointer text-left bg-transparent border-0 p-0"
+          type="button"
+          class="grow cursor-pointer text-left bg-transparent border-0 p-0 text-sm font-medium text-foreground"
           (click)="toggled.emit()"
-          (keydown.enter)="toggled.emit()"
-          (keydown.space)="toggled.emit()"
         >
           <ng-content select="app-accordion-header"></ng-content>
         </button>
 
-        <div class="flex items-center gap-3 ml-4">
+        <div class="flex items-center gap-1.5 ml-3 shrink-0">
           @if (showEditButton()) {
             <button
+              type="button"
               (click)="edit.emit(); $event.stopPropagation()"
-              class="text-gray-500 hover:text-blue-600 transition-colors cursor-pointer"
+              class="p-1.5 rounded-full text-muted-foreground hover:bg-[#e8f0fe] hover:text-primary transition-colors cursor-pointer"
               title="Editar"
+              aria-label="Editar"
             >
-              <lucide-icon [img]="icons.pencil" [size]="16"></lucide-icon>
+              <lucide-icon [img]="icons.pencil" [size]="15"></lucide-icon>
             </button>
           }
 
           @if (showRemoveButton()) {
             <button
+              type="button"
               (click)="remove.emit(); $event.stopPropagation()"
-              class="text-gray-500 hover:text-red-600 transition-colors cursor-pointer"
+              class="p-1.5 rounded-full text-muted-foreground hover:bg-red-50 hover:text-red-600 transition-colors cursor-pointer"
               title="Remover"
+              aria-label="Remover"
             >
-              <lucide-icon [img]="icons.trash2" [size]="16"></lucide-icon>
+              <lucide-icon [img]="icons.trash2" [size]="15"></lucide-icon>
             </button>
           }
-        </div>
 
-        <lucide-icon
-          [img]="icons.chevronDown"
-          [size]="20"
-          class="text-gray-500 transition-transform ml-3 cursor-pointer"
-          [class.rotate-180]="isOpen()"
-          (click)="toggled.emit()"
-        ></lucide-icon>
+          <button
+            type="button"
+            (click)="toggled.emit()"
+            class="p-1.5 rounded-full text-muted-foreground hover:bg-[#e8f0fe] hover:text-primary transition-colors cursor-pointer"
+            [attr.aria-expanded]="isOpen()"
+            aria-label="Expandir ou recolher"
+          >
+            <lucide-icon
+              [img]="icons.chevronDown"
+              [size]="18"
+              class="transition-transform"
+              [class.rotate-180]="isOpen()"
+            ></lucide-icon>
+          </button>
+        </div>
       </div>
 
       @if (isOpen()) {
-        <div class="p-4 border-t border-gray-200 bg-gray-50">
+        <div class="p-4 border-t border-border bg-muted/20">
           <ng-content select="app-accordion-body"></ng-content>
         </div>
       }

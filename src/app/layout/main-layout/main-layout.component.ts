@@ -34,7 +34,7 @@ import { ToastModule } from 'primeng/toast';
         styleClass="!z-[100]"
         [style]="{ marginTop: '4.5rem' }"
       />
-      <p-confirmDialog [style]="{ width: '450px' }" />
+      <p-confirmDialog [style]="{ width: '450px', maxWidth: '92vw' }" />
 
       @if (isMobileMenuOpen()) {
         <div

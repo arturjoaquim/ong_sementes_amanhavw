@@ -12,7 +12,6 @@ import { ButtonDirective } from '../../../../shared/directives/button.directive'
 import { StudentGeneralDetailComponent } from '../../components/student-detail-dialog/student-general-detail.component';
 import { StudentFamilyDetailComponent } from '../../components/student-detail-dialog/student-family-detail.component';
 import { StudentHealthDetailComponent } from '../../components/student-detail-dialog/student-health-detail.component';
-import { StudentAcademicDetailComponent } from '../../components/student-detail-dialog/student-academic-detail.component';
 import { SchoolGradeMap } from '../../../../shared/utils/lookup.enums';
 import { AuthService } from '../../../../core/services/auth.service';
 import { ROLES } from '../../../../core/constants/roles';
@@ -32,7 +31,6 @@ import { ROLES } from '../../../../core/constants/roles';
     StudentGeneralDetailComponent,
     StudentFamilyDetailComponent,
     StudentHealthDetailComponent,
-    StudentAcademicDetailComponent,
   ],
   templateUrl: './student-detail.component.html',
 })
@@ -71,7 +69,6 @@ export class StudentDetailComponent implements OnInit {
     ) {
       items.push({ id: 'health', label: 'Saúde' });
     }
-    items.push({ id: 'academic', label: 'Acadêmico' });
     return items;
   }
 

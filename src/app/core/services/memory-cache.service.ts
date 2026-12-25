@@ -27,6 +27,10 @@ export class MemoryCacheService {
   }
 
   set<T>(key: string, value: T, ttlMs: number): void {
+    if (ttlMs <= 0) {
+      this.store.delete(key);
+      return;
+    }
     this.store.set(key, {
       value,
       expiresAt: Date.now() + ttlMs,
@@ -34,6 +38,9 @@ export class MemoryCacheService {
   }
 
   getOrLoad<T>(key: string, ttlMs: number, loader: () => Observable<T>): Observable<T> {
+    if (ttlMs <= 0) {
+      return loader();
+    }
     const cached = this.get<T>(key);
     if (cached !== null) {
       return of(cached);

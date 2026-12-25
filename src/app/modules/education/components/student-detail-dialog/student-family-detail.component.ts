@@ -45,6 +45,8 @@ import { createPaginationState } from '../../../../shared/utils/pagination-state
 import { AuthService } from '../../../../core/services/auth.service';
 import { ROLES } from '../../../../core/constants/roles';
 import { NotificationService } from '../../../../shared/services/notification.service';
+import { ConfirmationService } from 'primeng/api';
+import { confirmAction } from '../../../../shared/utils/confirm-action.util';
 
 @Component({
   selector: 'app-student-family-detail',
@@ -66,6 +68,7 @@ import { NotificationService } from '../../../../shared/services/notification.se
 })
 export class StudentFamilyDetailComponent {
   private readonly notification = inject(NotificationService);
+  private readonly confirmationService = inject(ConfirmationService, { optional: true });
   @Input({ required: true }) student!: WritableSignal<Student>;
   private dialog = inject(Dialog);
   private studentService = inject(StudentService);
@@ -371,18 +374,23 @@ export class StudentFamilyDetailComponent {
   }
 
   removeGuardian(guardianId: number): void {
-    if (confirm('Tem certeza que deseja remover este responsável?')) {
+    confirmAction(this.confirmationService, {
+      header: 'Remover responsável',
+      message: 'Tem certeza que deseja remover este responsável?',
+      acceptLabel: 'Remover',
+      accept: () => {
         this.studentGuardianService.removeGuardian(this.student().id, guardianId).subscribe({
-            next: () => {
-                this.notification.success('Responsável removido com sucesso!');
-                this.studentService.getStudentDetailsById(this.student().id).subscribe(s => this.student.set(s));
-            },
-            error: (err) => {
-                console.error('Erro ao remover responsável', err);
-                this.notification.error('Erro ao remover responsável.');
-            }
+          next: () => {
+            this.notification.success('Responsável removido com sucesso!');
+            this.studentService.getStudentDetailsById(this.student().id).subscribe(s => this.student.set(s));
+          },
+          error: (err) => {
+            console.error('Erro ao remover responsável', err);
+            this.notification.error('Erro ao remover responsável.');
+          },
         });
-    }
+      },
+    });
   }
 
   addFamilyMember(): void {
@@ -479,21 +487,26 @@ export class StudentFamilyDetailComponent {
   }
 
   onDeleteFamilyMember(familyMember: FamilyMember) {
-    if (confirm('Tem certeza que deseja remover este membro?')) {
-        const familyId = this.family?.id;
-        if (!familyId) return;
+    const familyId = this.family?.id;
+    if (!familyId) return;
 
+    confirmAction(this.confirmationService, {
+      header: 'Remover membro da família',
+      message: 'Tem certeza que deseja remover este membro?',
+      acceptLabel: 'Remover',
+      accept: () => {
         this.familyMemberService.removeMember(familyId, Number(familyMember.id)).subscribe({
-            next: () => {
-                this.notification.success('Membro removido com sucesso!');
-                this.familyMembersPagination.reload();
-            },
-            error: (err) => {
-                console.error('Erro ao remover membro', err);
-                this.notification.error('Erro ao remover membro.');
-            }
+          next: () => {
+            this.notification.success('Membro removido com sucesso!');
+            this.familyMembersPagination.reload();
+          },
+          error: (err) => {
+            console.error('Erro ao remover membro', err);
+            this.notification.error('Erro ao remover membro.');
+          },
         });
-    }
+      },
+    });
   }
 
   // Helpers para imutabilidade (não mais usados para atualização direta, mas úteis se quisermos otimizar UI)

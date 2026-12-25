@@ -17,7 +17,7 @@ export interface DynamicFormDialogData {
   standalone: true,
   imports: [CommonModule, LucideAngularModule, DynamicFormComponent, ButtonDirective],
   template: `
-    <div class="bg-white rounded-lg shadow-xl p-6 w-[600px]">
+    <div class="bg-white rounded-lg shadow-xl p-4 sm:p-6 w-[min(92vw,600px)] max-h-[90vh] overflow-y-auto">
       <h3 class="text-lg font-semibold text-gray-900 mb-4">{{ data.title }}</h3>
 
       <app-dynamic-form
@@ -27,7 +27,7 @@ export interface DynamicFormDialogData {
         (submitted)="save($event)"
       ></app-dynamic-form>
 
-      <div class="flex justify-end gap-3 mt-6">
+      <div class="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 sm:gap-3 mt-6">
         <button appButton variant="outline" type="button" (click)="close()">Cancelar</button>
         <button appButton type="submit" form="dynamic-form" [disabled]="dynamicForm.form!.invalid">
           Salvar

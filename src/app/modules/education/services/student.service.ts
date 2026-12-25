@@ -20,7 +20,7 @@ import { MemoryCacheService } from '../../../core/services/memory-cache.service'
 })
 export class StudentService {
   private static readonly CACHE_PREFIX = 'students:';
-  private static readonly CACHE_TTL_MS = 30_000;
+  private static readonly CACHE_TTL_MS = environment.cache.defaultTtlMs;
 
   private http = inject(HttpClient);
   private cache = inject(MemoryCacheService);

@@ -25,7 +25,7 @@ export interface GlobalSearchResponse {
 export class GlobalSearchService {
   static readonly MIN_QUERY_LENGTH = 2;
   private static readonly CACHE_PREFIX = 'global-search:';
-  private static readonly CACHE_TTL_MS = 30_000;
+  private static readonly CACHE_TTL_MS = environment.cache.defaultTtlMs;
 
   private readonly http = inject(HttpClient);
   private readonly cache = inject(MemoryCacheService);

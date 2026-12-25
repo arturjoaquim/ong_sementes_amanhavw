@@ -35,6 +35,16 @@
         </div>
       </app-card>
     }
+    <!-- Dados Escolares -->
+    <app-card contentClass="p-6">
+      <app-section-header [showEditButton]="canEditStudent" (edit)="editData('academic')">Dados Escolares</app-section-header>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+        <app-detail-field label="Instituição de Ensino" [value]="education?.institution || 'Não informado'" />
+        <app-detail-field label="Nível de Estudo" [value]="studyLevel" />
+        <app-detail-field label="Período/Série" [value]="academicPeriod" />
+        <app-detail-field label="Situação" [value]="educationStatus" />
+      </div>
+    </app-card>
   </div>
 
   <!-- Coluna Direita -->

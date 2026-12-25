@@ -73,8 +73,8 @@
       <!-- Tab: Dados Pessoais -->
       @if (activeTab === 'personal') {
         <h4 class="font-semibold text-gray-900">Dados Pessoais</h4>
-        <div class="grid grid-cols-2 gap-4">
-          <div class="w-full mb-2 col-span-2">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="w-full mb-2 sm:col-span-2">
             <label class="app-label pb-1" for="name-input"
               >Nome Completo <span class="text-red-500">*</span></label
             >
@@ -154,7 +154,7 @@
           </div>
         </div>
 
-        <div formArrayName="documents" class="grid grid-cols-2 gap-4">
+        <div formArrayName="documents" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           @for (
             doc of $any(studentForm.get('personData.documents')).controls || [];
             track $index
@@ -185,7 +185,7 @@
 
         <h4 class="font-semibold text-gray-900 mt-5">Endereço</h4>
         <div formGroupName="address">
-          <div class="grid grid-cols-2 gap-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div class="w-full mb-2">
               <label class="app-label pb-1" for="zipCode-input"
                 >CEP <span class="text-red-500">*</span></label
@@ -286,7 +286,7 @@
 
       <!-- Tab educação -->
       @if (activeTab === 'academic') {
-        <div formGroupName="education" class="grid grid-cols-2 gap-4 col-span-2">
+        <div formGroupName="education" class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:col-span-2">
           <div class="w-full mb-2">
             <label class="app-label pb-1" for="institutionName-input"
               >Nome da Instituição <span class="text-red-500">*</span></label
@@ -364,7 +364,7 @@
     <!-- Tab dados de inscrição -->
     @if (activeTab === 'subscribe') {
       <div formGroupName="enrollmentData" class="space-y-4">
-        <div class="grid grid-cols-2 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div class="w-full mb-2">
             <label class="app-label pb-1" for="enrollmentDate-input"
               >Data de Matrícula <span class="text-red-500">*</span></label
@@ -457,7 +457,7 @@
     <!-- Tab: Dados de Saúde -->
     @if (activeTab === 'health') {
       <div formGroupName="healthData" class="space-y-4">
-        <div class="grid grid-cols-2 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div class="w-full mb-2">
             <label class="app-label pb-1" for="ubsName-input">UBS de Referência</label>
             <input class="app-input" id="ubsName-input" formControlName="ubsName" />
@@ -475,7 +475,7 @@
         </div>
 
         <!-- Apontamentos Médicos -->
-        <div class="col-span-2 mt-6 border-t pt-4">
+        <div class="sm:col-span-2 mt-6 border-t pt-4">
           <h4 class="font-semibold text-gray-900 mb-4">Medicamentos Contínuos</h4>
           <div class="flex justify-end mb-4">
             <button appButton type="button" variant="outline" (click)="addMedicalNote()">
@@ -516,7 +516,7 @@
         </div>
 
         <!-- Tratamentos e Medicamentos -->
-        <div class="col-span-2 mt-6 border-t pt-4">
+        <div class="sm:col-span-2 mt-6 border-t pt-4">
           <h4 class="font-semibold text-gray-900 mb-4">Tratamentos Médicos</h4>
           <div class="flex justify-end mb-4">
             <button appButton type="button" variant="outline" (click)="addMedicalTreatment()">
@@ -564,7 +564,7 @@
     @if (activeTab === 'family') {
       <div formGroupName="dwellingCondition" class="space-y-4">
         <h4 class="font-semibold text-gray-900">Cotidiano Domiciliar</h4>
-        <div class="grid grid-cols-2 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div class="w-full mb-2">
             <label class="app-label pb-1" for="parentsMaritalStatusId-select"
               >Estado Civil dos Pais</label
@@ -604,7 +604,7 @@
               >
             </div>
           </div>
-          <div class="col-span-2">
+          <div class="sm:col-span-2">
             <label class="app-label pb-1" for="dwelling-description-input"
               >Observações cotidiano domiciliar do aluno</label
             >
@@ -619,7 +619,7 @@
 
         <div formGroupName="family" class="mt-6 border-t pt-4">
           <h4 class="font-semibold text-gray-900 mb-4">Dados da Família</h4>
-          <div class="grid grid-cols-2 gap-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div class="w-full mb-2">
               <label class="app-label pb-1" for="typeDwellingId-select">Tipo de Moradia</label>
               <ng-select
@@ -729,12 +729,12 @@
       </div>
     }
 
-    <div class="flex items-center justify-between gap-3 pt-4 mt-6 border-t">
+    <div class="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-3 pt-4 mt-6 border-t">
       <button appButton type="button" variant="outline" [disabled]="isSubmitting()" (click)="cancel()">
         Cancelar
       </button>
 
-      <div class="flex items-center gap-3">
+      <div class="flex flex-wrap items-center justify-end gap-2 sm:gap-3">
         @if (!isFirstStep) {
           <button
             appButton

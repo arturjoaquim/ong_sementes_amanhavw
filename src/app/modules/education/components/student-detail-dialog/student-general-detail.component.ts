@@ -18,7 +18,15 @@ import {
   DynamicFormDialogComponent,
   DynamicFormDialogData,
 } from '../../../../shared/components/dynamic-form-dialog/dynamic-form-dialog.component';
-import { EnrollmentOriginMap } from '../../../../shared/utils/lookup.enums';
+import {
+  EducationStatus,
+  EducationStatusMap,
+  EnrollmentOriginMap,
+  Period,
+  PeriodMap,
+  SchoolGrade,
+  SchoolGradeMap,
+} from '../../../../shared/utils/lookup.enums';
 import { StudentService } from '../../services/student.service';
 import { PersonDocumentService } from '../../services/person-document.service';
 import { forkJoin, of, Observable } from 'rxjs';
@@ -80,6 +88,18 @@ export class StudentGeneralDetailComponent implements OnInit {
     const enrollmentOriginOptions = Object.values(EnrollmentOriginMap).map((origin) => ({
       value: origin.id,
       viewValue: origin.descricao,
+    }));
+    const schoolGradeOptions = Object.values(SchoolGrade).map((grade) => ({
+      value: grade.id,
+      viewValue: grade.descricao,
+    }));
+    const periodOptions = Object.values(Period).map((period) => ({
+      value: period.id,
+      viewValue: period.descricao,
+    }));
+    const educationStatusOptions = Object.values(EducationStatus).map((status) => ({
+      value: status.id,
+      viewValue: status.descricao,
     }));
 
     const editFormDataCatalog: Record<string, DynamicFormDialogData> = {
@@ -208,6 +228,34 @@ export class StudentGeneralDetailComponent implements OnInit {
           { name: 'birthCertificatePage', label: 'Folha (Certidão)', type: 'text' },
         ],
       },
+      academic: {
+        title: 'Editar Dados Escolares',
+        initialData: this.education,
+        formConfig: [
+          { name: 'institution', label: 'Nome da Instituição', type: 'text', required: true },
+          {
+            name: 'educationLevelId',
+            label: 'Ano letivo',
+            type: 'select',
+            required: true,
+            options: schoolGradeOptions,
+          },
+          {
+            name: 'periodId',
+            label: 'Período',
+            type: 'select',
+            required: true,
+            options: periodOptions,
+          },
+          {
+            name: 'educationStatusId',
+            label: 'Status',
+            type: 'select',
+            required: true,
+            options: educationStatusOptions,
+          },
+        ],
+      },
     };
 
     if (editFormDataCatalog[section]) {
@@ -241,6 +289,28 @@ export class StudentGeneralDetailComponent implements OnInit {
               case 'enrollment':
                 updatedStudent = { ...currentStudent, ...result };
                 break;
+              case 'academic': {
+                const academicResult = result as {
+                  institution: string;
+                  educationLevelId: number;
+                  periodId: number;
+                  educationStatusId: number;
+                };
+                updatedStudent = {
+                  ...currentStudent,
+                  personData: {
+                    ...currentStudent.personData,
+                    education: {
+                      id: currentStudent.personData.education?.id || 0,
+                      institution: academicResult.institution,
+                      educationLevelId: academicResult.educationLevelId,
+                      periodId: academicResult.periodId,
+                      educationStatusId: academicResult.educationStatusId,
+                    },
+                  },
+                };
+                break;
+              }
               case 'address':
                 const { number, state, zipCode, ...restAddress } = result as any;
                 updatedStudent = {
@@ -472,5 +542,25 @@ export class StudentGeneralDetailComponent implements OnInit {
 
   get zipCode(): string {
     return this.student().personData.address?.cep || 'Não informado';
+  }
+
+  // --- Getters para Dados Escolares ---
+  get education() {
+    return this.student().personData.education;
+  }
+
+  get studyLevel(): string {
+    if (!this.education?.educationLevelId) return 'N/A';
+    return SchoolGradeMap[this.education.educationLevelId]?.descricao || 'N/A';
+  }
+
+  get academicPeriod(): string {
+    if (!this.education?.periodId) return 'N/A';
+    return PeriodMap[this.education.periodId]?.descricao || 'N/A';
+  }
+
+  get educationStatus(): string {
+    if (!this.education?.educationStatusId) return 'N/A';
+    return EducationStatusMap[this.education.educationStatusId]?.descricao || 'N/A';
   }
 }

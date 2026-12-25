@@ -20,7 +20,7 @@ export interface AttendanceListDownloadResponse {
 })
 export class WorkshopService {
   private static readonly CACHE_PREFIX = 'workshops:';
-  private static readonly CACHE_TTL_MS = 30_000;
+  private static readonly CACHE_TTL_MS = environment.cache.defaultTtlMs;
 
   private http = inject(HttpClient);
   private cache = inject(MemoryCacheService);
